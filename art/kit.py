@@ -49,7 +49,7 @@ def lattice(g, x, z, w, h, y, col, n=5, lit=True):
 
 def rawshan(g, x, z, w=1.9, h=2.5, d=.75, y=0, col=SEAG, lit=True):
     """The carved wooden balcony-window of the Red Sea coast."""
-    dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .16); lit and g.lamp(x, y - d - .5, z + 1.2, .5)
+    dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .16); lit and g.lamp(x, y - d - .5, z + 1.2, .5); g.eyebox((x, y - d / 2 - .1, z + 1.12), (w + .4, d + .4, 2.3))
     g.box((x, y - d/2, z + .1), (w + .16, d + .1, .16), dk, .03); g.box((x, y - d/2, z + .42), (w, d, .52), col, .03)
     for i in range(3): g.box((x - w/3 + w/3 * i, y - d - .015, z + .42), (w/3 - .12, .04, .34), lt, .015)
     n = 3
@@ -91,7 +91,7 @@ def palm(g, x, y, z, h=6., lean=(0, 0), fr=15, sc=1., dates=True, lf=15, scars=T
     for i in range(int(h * 3.2) if scars else 0):                                              # old leaf-scars
         t = (i + .5) / (h * 3.2); p = np.array([np.interp(t * n, range(n + 1), [q[k] for q in P]) for k in range(3)]); rr = (.25 - .10 * t) * sc
         g.lathe([(rr * 1.0, -.05), (rr * 1.32, .06), (rr * .96, .11)], mix(mix(WOOD, STONE, .55), WHITE, R(0, .15)), 7, p, a0=R(0, 6), var=.07)
-    top = np.array(P[-1]); g.colbox((x, y, z + 1), (.5, .5, 2))
+    top = np.array(P[-1]); g.colbox((x, y, z + 1), (.5, .5, 2)); scars and [g.eyebox(tuple((np.array(a) + b) / 2), (.42 * sc, .42 * sc, h / n)) for a, b in zip(P[2:], P[3:])]
     for i in range(fr):
         a = i * 2.399 + R(-.2, .2); e = mix(1.15, -.25, (i / fr) ** .9) + R(-.1, .1); L = R(2.3, 2.9) * sc; m = 9; q = [top]; ang = e
         for j in range(m): q.append(q[-1] + np.array([math.cos(a) * math.cos(ang), math.sin(a) * math.cos(ang), math.sin(ang)]) * L / m); ang -= .19 + .02 * j
@@ -184,7 +184,7 @@ def windtower(g, x, y, z, w=1.9, h=4.2, col=WHITE, near=True):
             for s in (-.3, .3) if near else (): g.tube([(s * w, -w / 2 + .1, z + h * .97), (s * w, -w / 2 - .5, z + h * .97)], .045, WOOD, 5)
 
 def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
-    for sx, sy, ww, dd in ((0, -1, w, t), (0, 1, w, t), (-1, 0, t, d - 2 * t), (1, 0, t, d - 2 * t)): g.box((sx * (w - t) / 2, sy * (d - t) / 2, z + h / 2), (ww, dd, h), col, .04 if near else 0, cell=1.1 if near else 9)
+    for sx, sy, ww, dd in ((0, -1, w, t), (0, 1, w, t), (-1, 0, t, d - 2 * t), (1, 0, t, d - 2 * t)): g.box((sx * (w - t) / 2, sy * (d - t) / 2, z + h / 2 - .05), (ww, dd, h + .1), col, .04 if near else 0, cell=1.1 if near else 9)
     g.box((0, -d / 2 - .03, z + .02), (w + .14, .2, .12), mix(col, SAND, .3), .03)
     n = max(3, int(w / step)); s = w / n
     for i in range(n):

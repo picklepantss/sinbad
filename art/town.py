@@ -192,7 +192,7 @@ def build():
         for i in range(5): m.blob((-1.2 + i * .6, -.05, 1.8), .09, C('#e0a24a'), 1)
         m.box((-.2, -2.0, .35), (2.0, .9, .5), PALEW, .03, solid=True); 
         for i in range(12): x, y = -1.0 + .155 * i, -2.0 + .1 * (i % 2); m.blob((x, y, .66), (.07, .3, .05), mix(C('#9fc3cc'), WHITE, R(0, .4)), 2, .03); m.add([[x, y + .27, .66], [x - .08, y + .42, .67], [x + .08, y + .42, .67]], [(0, 1, 2)], C('#6f9aa8'))
-    m.mark('fisher', 24.4, 1.75, Q, 0)
+    m.mark('fisher', 25.0, .15, Q, 0)
     # tea corner on the west
     for x, y in ((-29.5, 8.2), (-26.8, 6.6), (-29.2, 5.2)):
         m.lathe([(.05, 0), (.42, .02), (.42, .06), (.12, .1), (.1, .4), (.5, .44), (.52, .48), (.5, .5)], C('#b9824e'), 12, (x, y, Q)); m.colbox((x, y, Q + .25), (.8, .8, .5)); m.lathe([(.1, 0), (.14, .08), (.09, .17), (.04, .2)], C('#e6c05a'), 9, (x, y, Q + .5)); 
@@ -295,7 +295,7 @@ if __name__ == '__main__':
     cg = Geo('town')
     for g in gs:
         if g.cV: cg.cF += [tuple(i + cg.cn for i in f) for f in g.cF]; cg.cV += g.cV; cg.cn += g.cn_ if hasattr(g, 'cn_') else sum(len(v) for v in g.cV)
-    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('town', obs + [col], P); print('  done', round(time.time() - t, 1), 's')
+    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('town', obs + [col, veil(gs, 'town_eye')], P); print('  done', round(time.time() - t, 1), 's')
     if '-look' in sys.argv:
         for o in bpy.data.objects:
             if o.name.endswith('_solid'): o.hide_render = True

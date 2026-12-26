@@ -11,7 +11,7 @@ const { sin, cos, PI, random, hypot, atan2, min, max, abs } = Math, V = new THRE
 const NAMES = { orange: 'the orange', pepper: 'the red pepper', bread: 'the light loaf', fish: 'the fish', book: 'the book', fig: 'the fig', kite: 'the kite', sock: 'the sock', hat: 'the hat', boot: 'the boot', bottle: 'the bottle', feather: 'the feather', puffball: 'the puffball', sign: 'the sign', eggshell: 'the eggshell', biscuit: 'the biscuit', card: 'the card', rose: 'the rose' };
 export class Appetite {
   constructor(G) {
-    this.G = G; G.goat.onPlace = () => { if (G.player.ride) G.player.unride(); }; this.list = []; this.live = cel(); this.pen = ink({ width: 1.2 }); this.sprites = []; this.pics = {}; this.busy = null; this.mouthful = null; const g = G.goat; g.hot = 0; g.float = 0; this.breath = glow('#ff9a3c', 1.5, 0); this.breath.visible = false; G.W.scene.add(this.breath); g.b.face.eaten = (G.save.get().eaten || []).slice(); this.t = 0;
+    this.G = G; G.goat.onPlace = () => { if (G.player.ride) G.player.unride(); }; this.list = []; this.live = cel({ side: THREE.DoubleSide }); this.pen = ink({ width: 1.2 }); this.sprites = []; this.pics = {}; this.busy = null; this.mouthful = null; const g = G.goat; g.hot = 0; g.float = 0; this.breath = glow('#ff9a3c', 1.5, 0); this.breath.visible = false; G.W.scene.add(this.breath); g.b.face.eaten = (G.save.get().eaten || []).slice(); this.t = 0;
   }
   piece(n) { const W = this.G.W, src = W.treats[n] || W.small[n === 'biscuit' ? 'bread' : n], g = new THREE.Group(), a = src.clone(), b = src.clone(); a.material = this.live; a.castShadow = true; b.material = this.pen; g.add(a, b); return g; }
   // o: { n, at: [x, y, z], parent, r, back: seconds until there is another, then(), say, look: false }

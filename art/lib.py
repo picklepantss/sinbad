@@ -38,10 +38,11 @@ def _noise3(p, f, s):
                 w = np.abs(1 - dx - q[..., 0]) * np.abs(1 - dy - q[..., 1]) * np.abs(1 - dz - q[..., 2]); out = out + h * w
     return out * 2 - 1
 
+BOXF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
 class Geo:
     """A pile of painted geometry, with a transform stack."""
     def __init__(s, name):
-        s.name = name; s.V = []; s.F = []; s.Col = []; s.Sw = []; s.Gl = []; s.n = 0; s.M = [Matrix.Identity(4)]; s.cV = []; s.cF = []; s.cn = 0; s.pts = {}; s.lamps = []; s.awn = []
+        s.name = name; s.V = []; s.F = []; s.Col = []; s.Sw = []; s.Gl = []; s.n = 0; s.M = [Matrix.Identity(4)]; s.cV = []; s.cF = []; s.cn = 0; s.pts = {}; s.lamps = []; s.awn = []; s.eV = []; s.eF = []
     @contextmanager
     def at(s, x=0, y=0, z=0, rz=0, sc=1, rx=0, ry=0):
         m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
@@ -101,7 +102,10 @@ class Geo:
     def colbox(s, c, size):
         cx, cy, cz = c; hx, hy, hz = (q / 2 for q in size)
         v = [[cx + sx * hx, cy + sy * hy, cz + sz * hz] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-        s.solid(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        s.solid(v, BOXF)
+    def eyebox(s, c, size):
+        """A box only the camera feels."""
+        n = len(s.eV); s.eV += s.xf([[c[k] + q[k] * size[k] / 2 for k in range(3)] for q in ((a, b, e) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1))]).tolist(); s.eF += [tuple(i + n for i in f) for f in BOXF]
     def prism(s, prof, y0, y1, col, edge=None, solid=False, cap=True, **k):
         """Extrude an x-z outline (counter-clockwise seen from the front, -y) between two depths."""
         P = np.asarray(prof, float); n = len(P); a = np.c_[P[:, 0], np.full(n, y0), P[:, 1]]; b = np.c_[P[:, 0], np.full(n, y1), P[:, 1]]
@@ -201,6 +205,11 @@ def bake_ao(objs, dist=2.6, samples=48, tint='#5a5f9c', strength=.85, extra=()):
         me.color_attributes['Col'].data.foreach_set('color_srgb', c.ravel()); me.color_attributes.remove(me.color_attributes['AO']); me.color_attributes.active_color = me.color_attributes['Col']
     print(f'  shade baked in {time.time() - t:.1f}s')
 
+def veil(gs, name):
+    """What only the camera bumps into: carved windows and palm trunks. People pass, the view does not."""
+    V = []; F = []
+    for g in gs: F += [tuple(k + len(V) for k in f) for f in g.eF]; V += g.eV
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); ob.hide_render = True; return ob
 def collider(g):
     V = np.concatenate(g.cV); me = bpy.data.meshes.new(g.name + '_solid'); me.from_pydata(V.tolist(), [], g.cF); ob = bpy.data.objects.new(g.name + '_solid', me); bpy.context.collection.objects.link(ob); return ob
 

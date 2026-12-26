@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #stick i{position:absolute;inset:28px;border-radius:50%;background:rgba(255,244,220,.72)}
 #act,#jump,#mute{position:fixed;z-index:5;border:0;color:var(--cream);cursor:pointer;font:700 19px/1 Baloo,sans-serif}
 #act{left:50%;bottom:calc(var(--b) + 21vh);transform:translateX(-50%);background:rgba(36,26,44,.78);border-radius:999px;padding:11px 20px 9px 12px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+body.dark :is(#act,#goat){opacity:0!important;pointer-events:none!important}
 #act kbd{font:700 15px/1 Baloo,sans-serif;background:var(--gold);color:var(--ink);border-radius:8px;padding:6px 9px 4px}
 #jump{display:none;right:calc(var(--r) + 6px);bottom:calc(var(--b) + 12px);width:74px;height:74px;border-radius:50%;background:rgba(36,26,44,.42);border:2.5px solid rgba(255,244,220,.5);place-items:center}
 #goat{position:fixed;z-index:5;border:0;color:var(--cream);cursor:pointer;font:700 17px/1 Baloo,sans-serif;right:calc(var(--r) + 4px);bottom:calc(var(--b) + 6px);background:rgba(36,26,44,.62);border-radius:999px;padding:9px 18px 7px 10px;display:flex;gap:9px;align-items:center;transition:opacity .3s}

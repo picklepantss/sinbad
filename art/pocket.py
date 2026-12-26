@@ -93,7 +93,7 @@ def canopy(g, x0, x1, y0, y1, z, col, col2=None, sag=.42, along='x', ropes=True)
 
 def balcony(g, x, z, w=1.7, d=1.05, col=SEAG, y=0, cloth=None, h=2.15):
     """An open one, with a tall lit doorway behind, for somebody to lean out of and disagree."""
-    dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .2); pane(g, arch(w * .72, h, 10, x=x, z=z), y - .015); frame(g, w * .72, h, y, mix(WHITE, SAND, .3), x, z, .13, .08); g.box((x, y - d / 2, z - .07), (w, d, .16), dk, .03); g.colbox((x, y - d / 2, z - .07), (w, d, .16)); g.colbox((x, y - d + .05, z + .4), (w, .1, .8)); g.lamp(x, y - .5, z + 1.5, .7)
+    dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .2); pane(g, arch(w * .72, h, 10, x=x, z=z), y - .015); frame(g, w * .72, h, y, mix(WHITE, SAND, .3), x, z, .13, .08); g.box((x, y - d / 2, z - .07), (w, d, .16), dk, .03); g.colbox((x, y - d / 2, z - .07), (w, d, .16)); g.colbox((x, y - d + .05, z + .4), (w, .1, .8)); g.lamp(x, y - .06, z + h - .22, .7)
     for s in (-1, 1): g.prism([(x + s * (w / 2 - .22) - .06, z - .12), (x + s * (w / 2 - .22) + .06, z - .12), (x + s * (w / 2 - .22) + .06, z - .5), (x + s * (w / 2 - .22) - .06, z - .8)][::1], y - d * .55, y, dk)
     n = int(w / .2)
     for i in range(n + 1): g.box((x - w / 2 + .05 + (w - .1) * i / n, y - d + .05, z + .42), (.05, .05, .84), lt, 0, cell=9)
@@ -172,8 +172,9 @@ def build():
     steps(i, -5.4, 51, 52.4, G0, G1, 4.0)
     with i.at(-2.4, 57, 0, rz=-Z_): steps(i, 0, 0, 1.4, G1, G2, 4.0)
     flags(o, -5, 11, 63.5, 76.5, G2, .95); o.colbox((3, 70, G2 - 1.5), (16, 13, 3)); i.colbox((-1.7, 57, G1 - 1.6), (2, 4, 3))
-    # a gutter of small stones down the middle of the lane, worn by everybody
-    for k in range(13): i.box((-5.4 + R(-.08, .08), 45.8 + k * .4, G0 + .012), (.3, .34, .03), mix(STONE, C('#8f9aa0'), R(0, .6)), .01, cell=9)
+
+    spare = Geo('spare')                                                       # there was a gutter here. It looked like a ladder. Its dice are still rolled, so that nothing else in town moves
+    for k in range(13): spare.box((-5.4 + R(-.08, .08), 45.8 + k * .4, G0 + .012), (.3, .34, .03), mix(STONE, C('#8f9aa0'), R(0, .6)), .01, cell=9)
 
     # ------------------------------------------------------------------ the gate, and the wall you can walk
     zg = 11.8; gx = -5.4
@@ -383,7 +384,7 @@ if __name__ == '__main__':
     if '-nobake' not in sys.argv: [setattr(e, 'hide_render', True) for e in ex]; bake_ao(obs); [setattr(e, 'hide_render', False) for e in ex]
     cg = Geo('pocket')
     for g in gs: cg.cF += [tuple(k + cg.cn for k in f) for f in g.cF]; cg.cV += g.cV; cg.cn += sum(len(v) for v in g.cV)
-    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('pocket', obs + [col] + ex, P); print('  done', round(time.time() - t, 1), 's')
+    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('pocket', obs + [col, veil(gs, 'pocket_eye')] + ex, P); print('  done', round(time.time() - t, 1), 's')
     if '-look' in sys.argv:
         for e in ex: e.hide_render = True
         p = shots(); V = dict(gate=((-4.4, 27, 7.0), (-5.4, 43, 8.4), 26), lane=((-5.4, 45.6, 6.7), (-5.4, 56, 7.3), 24), back=((-5.5, 54.5, 7.6), (-5.3, 44, 6.9), 28), upper=((-6.8, 57, 7.5), (5, 57, 8.4), 24), yard=((4.2, 62.6, 8.3), (1.8, 72, 8.6), 22), yard2=((9.5, 75.5, 8.6), (0, 66, 8.4), 22), garden=((7.2, 57.6, 8.4), (12, 53, 7.6), 22), roofs=((-9, 72, 16), (-3, 44, 9), 24), top=((22, 30, 34), (0, 62, 7), 26))
