@@ -1,9 +1,10 @@
 """What stands behind Port Marjan: a few hundred plain houses climbing a hill, one palace that got all the gold, and the desert.
 
 Ordinary houses are small, pale and crowded, and no two roofs are level. Only the palace shows off. Where the town stops, the sand starts.
-Nobody can walk here. It is all for looking at, so every piece is as cheap as it can be and still cast a good shadow.
+Nobody can walk here (the way up to the palace is in hill.py). It is all for looking at, so every piece is as cheap as it can be and still cast a good shadow.
 """
 from kit import *
+from hill import lie, taken
 HONEY, ROSE, PANE = C('#ecd8ae'), C('#dcb38a'), C('#46597c')
 
 def inside(x, y, e=0): return -19 - e < x < 18.8 + e and 38 < y < 85.5 + e                                             # the walled town has this ground to itself (pocket.py)
@@ -15,7 +16,8 @@ def dunes(x, y):
 def ground(x, y):
     k = 1 - float(smooth(20, 34, abs(x + .1))); y0 = y; y = y - 36 * k if y > 44 else y
     z = 4.6 + 15 * smooth(44, 92, y + 3 * math.sin(x * .07)) * (.75 + .25 * math.sin(x * .045 + 1)) + 9 * smooth(80, 130, y) + 2.0 * float(noise3([x, y, 0], .06, 2)) * smooth(46, 60, y) - 7.5 * smooth(44, 92, abs(x - 2)) * smooth(-10, 30, y)
-    wild = max(float(smooth(66, 96, abs(x - 1)) * smooth(50, 84, y0)), float(smooth(122, 160, y0))); return z + wild * (15 * dunes(x, y0)[0] + 9 * smooth(130, 230, y0) - 2) - 60 * smooth(225, 268, abs(x))
+    wild = max(float(smooth(66, 96, abs(x - 1)) * smooth(50, 84, y0)), float(smooth(122, 160, y0))); z += wild * (15 * dunes(x, y0)[0] + 9 * smooth(130, 230, y0) - 2) - 60 * smooth(225, 268, abs(x))
+    r = math.hypot(x - 3, y0 - 127.5); z = min(z, 11.6) * (1 - float(smooth(23, 34, r))) + z * float(smooth(23, 34, r)); top = lie(x, y0); return z if top is None else min(z, top)                     # a shelf cut for the palace, and a bed for the road up to it
 
 def desert(f):
     """The hill the town stands on, turning into sand on both sides and behind."""
@@ -66,7 +68,7 @@ def crowd(f):
         x = -70 + R(0, 3); edge = 70 - max(0, (y - 74)) * .55 + 4 * math.sin(row * 2.1)
         while x < edge:
             w, d, h = R(2.9, 5.2), R(4.4, 5.6), R(2.7, 5.4) + (R(1.2, 2.6) if R() < .14 else 0); cx, cy = x + w / 2, y + R(-.9, .9); x += w + (R(1.0, 2.6) if R() < .20 else R(.02, .22))
-            if cx < -edge or inside(cx, cy, 3.4) or (cx - 3) ** 2 + (cy - 112) ** 2 < 24 ** 2: continue
+            if cx < -edge or inside(cx, cy, 3.4) or taken(cx, cy, w) or (cx - 3) ** 2 + (cy - 127.5) ** 2 < 26 ** 2: continue
             c = mix(pick([LIME, LIME, HONEY, CHALK, CHALK, mix(LIME, PINK, .45), mix(LIME, APRI, .6)]), SAND, R(0, .30))
             with f.at(cx, cy, ground(cx, cy), rz=R(-.07, .07)): dwelling(f, w, d, h, c, abs(cx) < 44 and y < 74)
             n += 1
@@ -90,7 +92,7 @@ def neighbours(f, T):
     return n
 
 def palace(g, x, y, z):
-    """Where the Sultan lives, presumably. Nobody in Port Marjan has ever been asked in. Round, because nobody told the builder to stop."""
+    """Where the Sultan lives, presumably. Round, because nobody told the builder to stop. Its front door is in hill.py."""
     hi = mix(HONEY, WHITE, .35); gilt = C('#dfa53e')
     def ball(px, py, pz, r, col, seg=14):                                                                            # a small dome on a drum, without the trimmings
         g.lathe([(r * 1.06, 0), (r * 1.06, .14 * r), (r * .94, .16 * r), (r * .94, .5 * r), (r * 1.06, .54 * r), (r * 1.14, .84 * r), (r * 1.06, 1.14 * r), (r * .8, 1.46 * r), (r * .42, 1.76 * r), (r * .1, 2.02 * r), (r * .05, 2.5 * r), (.01, 2.7 * r)], np.array([hi, hi, HONEY, HONEY, mix(col, WOOD, .25), col, mix(col, WHITE, .12), mix(col, WHITE, .28), mix(col, WHITE, .4), GOLD, GOLD, GOLD]), seg, (px, py, pz))
@@ -111,27 +113,22 @@ def palace(g, x, y, z):
                 with g.at(math.sin(q) * r, -math.cos(q) * r, h * .58 + 1.1 * (i % 2), rz=q): P = keel(.62, 1.5, 6); g.add([(u, -.07, v) for u, v in P], [tuple(range(len(P)))], PANE, glow=1 if R() < .7 else 0, var=0, blotch=0)
         ball(px, py, base + h, r * .88, col)
     seed(1001)
-    with g.at(x, y, z):
+    with g.at(x, y, z, sc=1.12):
         for r, z0, h, n, w, wh, zz in ((16.5, 0, 9.5, 14, 1.9, 4.0, 3.6), (11.8, 9.5, 7.0, 11, 1.6, 3.4, 1.9), (7.6, 16.5, 5.2, 9, 1.3, 2.7, 1.3)):                       # three drums, like a cake somebody important ordered
-            g.lathe([(r * 1.05, z0 - (9 if z0 == 0 else .2)), (r * 1.01, z0 + h * .3), (r, z0 + h - 1.5)], np.array([HONEY * .93, HONEY, HONEY]), 44, (0, 0, 0)); g.lathe([(r, z0 + h - 1.5), (r + .5, z0 + h - .9), (r + .5, z0 + h), (r - .8, z0 + h), (0, z0 + h + .02)], np.array([hi, hi, hi, HONEY, HONEY]), 44)
+            gap = .24 if z0 == 0 else 0; g.lathe([(r * 1.05, z0 - (9 if z0 == 0 else .2)), (r * 1.01, z0 + h * .3), (r, z0 + h - 1.5)], np.array([HONEY * .93, HONEY, HONEY]), 44, (0, 0, 0), a0=-math.pi / 2 + gap, a1=1.5 * math.pi - gap);         # the bottom one has a hole in it for the front door g.lathe([(r, z0 + h - 1.5), (r + .5, z0 + h - .9), (r + .5, z0 + h), (r - .8, z0 + h), (0, z0 + h + .02)], np.array([hi, hi, hi, HONEY, HONEY]), 44)
             g.lathe([(r * 1.012, z0 + h - 2.05), (r * 1.012, z0 + h - 1.62)], ROSE, 44); teeth(r + .15, z0 + h, int(r * 3.0), hi, -2.0, 2.0); ring(r * 1.004, n, w, wh, z0 + zz - .4, -1.75, 1.75)
         dome(g, 0, 0, 21.6, 6.2, gilt, ribs=22, solid=False, tall=1.02)
         for a, dist, r, h, c in ((-1.52, 16.8, 2.5, 13, gilt), (-.98, 17.2, 2.1, 10.8, HONEY), (.98, 17.2, 2.1, 11.6, HONEY), (1.50, 16.6, 2.9, 17.5, gilt)): tower(a, dist, r, h, c)
         for a, dist, r, h, c in ((-1.25, 11.6, 1.8, 7.6, gilt), (-.52, 12.2, 1.35, 6.2, HONEY), (.52, 12.2, 1.35, 6.2, HONEY), (1.2, 11.4, 1.6, 9.8, gilt)): tower(a, dist, r, h, c, 9.5, 3)
         tower(2.3, 9.0, 1.5, 17, gilt, 12, 3); [ball(6.4 * math.sin(a), -6.4 * math.cos(a), 21.6, 1.15, c) for a, c in ((-1.3, gilt), (-.66, HONEY), (.66, HONEY), (1.3, gilt))]
-        with g.at(0, -16.6, 0):                                                                                       # the gate, which is mostly for being looked down from
-            g.box((0, -.4, 5.0), (9.2, 4.4, 17), HONEY, .12, cell=4); P = keel(4.8, 9.2, 14, 0, .2); g.add([(p, -2.64, q) for p, q in P], [tuple(range(len(P)))], PANE, glow=1, var=0); alfiz(g, 4.8, 9.2, -2.62, hi, 0, .2, 1.2, .34, tile=LAPIS); g.box((0, -2.66, 12.35), (8.6, .16, .9), LAPIS, .02, cell=9)
-            for i in range(9): q = -3.8 + i * .95; g.add([(q - .26, -2.76, 12.35), (q, -2.76, 12.05), (q + .26, -2.76, 12.35), (q, -2.76, 12.65)], [(0, 1, 2, 3)], mix(GOLD, WHITE, .3), var=0, blotch=0)
-            for i in range(8): q = -4.1 + i * 1.17; g.prism([(q - .38, 13.4), (q + .38, 13.4), (q + .38, 13.9), (q, 14.5), (q - .38, 13.9)], -2.5, -2.1, hi, hi)
-            for s in (-1, 1): g.lathe([(1.4, -7), (1.3, 13.2), (1.6, 13.8), (1.6, 14.6), (1.1, 14.6)], np.array([HONEY * .94, HONEY, hi, hi, hi]), 14, (s * 5.0, -1.6, 0)); ball(s * 5.0, -1.6, 14.6, 1.25, gilt)
     for i in range(26):                                                                                               # the only garden in sight, and it is behind a wall
-        a = R(-1.7, 1.7); q = R(20, 25); px, py = x + q * math.sin(a), y - q * math.cos(a)
-        if not inside(px, py, 1.5): palm(g, px, py, ground(px, py) - .3, R(5.5, 9), (R(-1, 1), R(-1, 1)), 9, dates=False, lf=8, scars=False) if i % 2 else leaves(g, (px, py, ground(px, py) + .7), (R(1.6, 2.6), R(1.6, 2.4), R(1.2, 2.0)), mix(LEAF, DEEP, R(.1, .5)), 46, .8)
+        a = R(-1.9, 1.9); q = R(21, 27); px, py = x + q * math.sin(a), y - q * math.cos(a)
+        if py > 107.6 and not inside(px, py, 1.5): palm(g, px, py, ground(px, py) - .3, R(5.5, 9), (R(-1, 1), R(-1, 1)), 9, dates=False, lf=8, scars=False) if i % 2 else leaves(g, (px, py, ground(px, py) + .7), (R(1.6, 2.6), R(1.6, 2.4), R(1.2, 2.0)), mix(LEAF, DEEP, R(.1, .5)), 46, .8)
 
 def skyline(f):
-    desert(f); n = crowd(f); palace(f, 3, 112, 13.5); seed(12)
+    desert(f); n = crowd(f); palace(f, 3, 127.5, 12.4); seed(12)
     for x, y, h, r in ((-33, 60, 21, 1.2), (52, 78, 20, 1.2)): spire(f, x, y, ground(x, y) - 1, h, r)
-    for i in range(26): x, y = R(-72, 74), R(49, 100); inside(x, y, 3) or palm(f, x, y, ground(x, y) - .3, R(5, 8.5), (R(-1, 1), R(-1, 1)), 9, dates=False, lf=8, scars=False)
+    for i in range(26): x, y = R(-72, 74), R(49, 100); inside(x, y, 3) or taken(x, y, 1) or palm(f, x, y, ground(x, y) - .3, R(5, 8.5), (R(-1, 1), R(-1, 1)), 9, dates=False, lf=8, scars=False)
     for i in range(14): x, y = pick([-1, 1]) * R(74, 104), R(56, 74); palm(f, x, y, ground(x, y) - .3, R(4.5, 7.5), (R(-1.4, 1.4), R(-1, 1)), 9, dates=False, lf=8, scars=False)                                                # the last of the green
     for i in range(25):                                                                                               # the way the camels go, along the crest, out and out of sight
         t = i / 24; x = -96 - 118 * t; y = 104 + 30 * t + 6 * math.sin(t * 7); f.mark(f'trail{i}', x, y, max(ground(x + a, y + b) for a in (-2, 0, 2) for b in (-2, 0, 2)) - .3)

@@ -12,6 +12,7 @@ export const light = {                                   // one light for everyt
   beamK: { value: 0 }, beamDir: { value: new THREE.Vector3(0, 0, 1) }, beamPos: { value: new THREE.Vector3(-61, 18.35, 17) },
   time: { value: 0 }, wind: { value: 1 }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
 };
+light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize();
 // afternoon -> sunset -> dusk -> night. `sky` is light from above, `ground` bounced light from below.
 const HOURS = [
   { t: 0, sun: [-.62, .56, .50], sunCol: '#fff0cd', sunK: 1.02, sky: '#8f9bc9', skyK: .60, ground: '#b79a94', gK: .46, haze: '#cde4e6', hazeSun: '#f1efdc', hazeK: .0020, night: 0, ink: '#33222e' },
@@ -20,14 +21,35 @@ const HOURS = [
   { t: 3, sun: [.62, .60, .48], sunCol: '#a9c6f2', sunK: .60, sky: '#40589a', skyK: .60, ground: '#34406f', gK: .42, haze: '#2a56a0', hazeSun: '#4478bc', hazeK: .0024, night: 1, ink: '#161328' },
 ];
 const A = new THREE.Color(), B = new THREE.Color();
-export function setHour(t) {
-  t = Math.max(0, Math.min(3, t)); const i = Math.min(2, Math.floor(t)), k = t - i, a = HOURS[i], b = HOURS[i + 1], m = (n, kn) => { A.set(a[n]); B.set(b[n]); if (kn) { A.multiplyScalar(a[kn]); B.multiplyScalar(b[kn]); } return A.lerp(B, k); };
-  light.sunDir.value.fromArray(a.sun).lerp(new THREE.Vector3().fromArray(b.sun), k).normalize(); if (t > 2 && t < 3) light.sunDir.value.y = Math.max(.2, light.sunDir.value.y), light.sunDir.value.normalize(); light.sunBase.copy(light.sunDir.value);
-  light.sunCol.value.copy(m('sunCol', 'sunK')).multiplyScalar(t > 2 && t < 3 ? 1 - .55 * Math.sin(k * Math.PI) : 1); light.sky.value.copy(m('sky', 'skyK')); light.ground.value.copy(m('ground', 'gK')); light.haze.value.copy(m('haze')); light.hazeSun.value.copy(m('hazeSun')); light.inkCol.value.copy(m('ink'));
-  light.hazeK.value = a.hazeK + (b.hazeK - a.hazeK) * k; light.night.value = a.night + (b.night - a.night) * k; sky.mix.value = t; light.hour = t;
+const S1 = new THREE.Vector3();
+function between(a, b, k, dim) {
+  const m = (n, kn) => { A.set(a[n]); B.set(b[n]); if (kn) { A.multiplyScalar(a[kn]); B.multiplyScalar(b[kn]); } return A.lerp(B, k); }, d = light.sunDir.value;
+  d.fromArray(a.sun).lerp(S1.fromArray(b.sun), k).normalize(); if (dim) d.y = Math.max(.2, d.y), d.normalize(); light.sunBase.copy(d);
+  light.sunCol.value.copy(m('sunCol', 'sunK')).multiplyScalar(dim ? 1 - .55 * Math.sin(k * Math.PI) : 1); light.sky.value.copy(m('sky', 'skyK')); light.ground.value.copy(m('ground', 'gK')); light.haze.value.copy(m('haze')); light.hazeSun.value.copy(m('hazeSun')); light.inkCol.value.copy(m('ink'));
+  light.hazeK.value = a.hazeK + (b.hazeK - a.hazeK) * k; light.night.value = a.night + (b.night - a.night) * k;
 }
+export function setHour(t) { t = Math.max(0, Math.min(3, t)); const i = Math.min(2, Math.floor(t)), k = t - i; between(HOURS[i], HOURS[i + 1], k, t > 2 && t < 3); sky.mix.value = t; sky.dawn.value = 0; sky.moon.value.copy(MOON); sky.sunP.value.copy(SUNK); lamps.on.value = 3; lamps.off.value = -3; lamps.win.value = 1; }
+// Whoever stays long enough gets a whole day of it. `mix` is where that hour stands on the evening's scale: morning is an evening the other way round.
+const DAY = [
+  { h: 0, ...HOURS[3], sun: [.06, .82, .50], mix: 3 },
+  { h: 4.5, ...HOURS[3], sun: [-.60, .48, .52], mix: 3 },
+  { h: 5.35, sun: [.74, .20, .58], sunCol: '#a59ccc', sunK: .40, sky: '#6272b0', skyK: .62, ground: '#565a8c', gK: .44, haze: '#67779f', hazeSun: '#b48fa4', hazeK: .0028, night: .80, ink: '#1f1933', mix: 2 },
+  { h: 6.3, sun: [.90, .19, .42], sunCol: '#ffc7a4', sunK: 1.0, sky: '#8590c8', skyK: .62, ground: '#a48f9c', gK: .45, haze: '#bfc4d2', hazeSun: '#ffd3b6', hazeK: .0027, night: .22, ink: '#2e1f33', mix: 1.05 },
+  { h: 7.7, sun: [.80, .38, .50], sunCol: '#ffeaca', sunK: 1.02, sky: '#8b9ccf', skyK: .61, ground: '#b29b9e', gK: .46, haze: '#cadde6', hazeSun: '#f6ead8', hazeK: .0022, night: 0, ink: '#33222e', mix: .22 },
+  { h: 9.4, sun: [.60, .62, .50], sunCol: '#fff3da', sunK: 1.05, sky: '#90a0d0', skyK: .62, ground: '#bca49a', gK: .48, haze: '#d2e8ea', hazeSun: '#f2f1e2', hazeK: .0019, night: 0, ink: '#33222e', mix: 0 },
+  { h: 12.2, sun: [.06, .90, .43], sunCol: '#fff8e8', sunK: 1.10, sky: '#93a5d6', skyK: .66, ground: '#c4ac9a', gK: .52, haze: '#d8edee', hazeSun: '#f2f4e6', hazeK: .0018, night: 0, ink: '#33222e', mix: 0 },
+  { h: 15.6, ...HOURS[0], mix: 0 }, { h: 18, ...HOURS[1], mix: 1 }, { h: 19.1, ...HOURS[2], mix: 2 }, { h: 20.3, ...HOURS[3], mix: 3 }, { h: 24, ...HOURS[3], sun: [.06, .82, .50], mix: 3 } ];
+export function setDay(h) {
+  h = ((h % 24) + 24) % 24; let i = 0; while (DAY[i + 1].h <= h) i++; const a = DAY[i], b = DAY[i + 1], k = (h - a.h) / (b.h - a.h); between(a, b, k, a.mix + b.mix > 4.5 && a.mix !== b.mix); const mix = a.mix + (b.mix - a.mix) * k; sky.mix.value = mix; sky.dawn.value = h < 12 ? 1 : 0;
+  { const e = h < 12 ? (h - 6.0) * .16 : (18.25 - h) * .16; sky.sunP.value.set(h < 12 ? .95 : -.95, Math.max(-.2, Math.min(.6, e)), .31).normalize(); }                   // the disc itself: up out of one side of the harbour, down into the other
+  { const p = Math.max(0, Math.min(1, ((h < 12 ? h + 24 : h) - 19) / 10.8)); sky.moon.value.set(Math.cos(p * 2.6 + .28) * .9, .20 + .52 * Math.sin(p * Math.PI), .46).normalize(); }
+  lamps.on.value = h < 12 ? 3 : (h - 17.7) / 2.1; lamps.off.value = h > 12 ? -3 : (h - 5.3) / 1.7; lamps.win.value = h < 12 ? h < 4 ? Math.max(.07, .30 - h * .09) : h < 6.4 ? .07 + (h - 4) * .16 : Math.max(0, .45 - (h - 6.4) * .5) : h < 20 ? Math.max(0, (h - 17.4) / 2.6) : h < 21.6 ? 1 : 1 - (h - 21.6) * .29; return mix;
+}
+// Who is lit. The street lamps go on one after another, in the order the lamplighter gets to them, and out again the same way; windows when there is somebody behind them.
+export const lamps = { on: { value: 3 }, off: { value: -3 }, win: { value: 1 }, home: { value: new Float32Array(32).fill(1) } };
+export const LAMPS = `uniform float lampsOn, lampsOff; float lampWay(vec3 p){ return p.z < -44. ? clamp(p.z + 78., 0., 34.) * .01 : p.z < -25. ? .35 + .01 * (abs(p.x + 5.4) * .45 + max(0., p.z + 44.) * .6) : .55 + .01 * abs(p.x + 4.4); } float lampLit(vec3 p){ float s = lampWay(p); return smoothstep(s, s + .02, lampsOn) * (1. - smoothstep(s, s + .02, lampsOff)); }`;
+export const lampUni = { lampsOn: lamps.on, lampsOff: lamps.off };
 
-light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize();
 const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
 const COMMON = `
 uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,starK,beamK,time,celLift; uniform sampler2D brush;
@@ -59,33 +81,45 @@ float cleanShadow(float bias){
 // lanterns that can be lit one at a time (only what lives in the nest pays for them)
 const FIRELIGHT = `{ float F = 0.; for (int i = 0; i < FIRES; i++) { if (fires[i].w < .01) continue; vec3 df = fires[i].xyz - vW; float lf = length(df); F += fires[i].w * (.42 + .75 * max(0., dot(n, df / lf))) * smoothstep(13., 1.5, lf) / (1. + lf * lf * .055); } F *= 1.9; F = F / (1. + F * .72); col += alb * vec3(1.20, .74, .36) * F; col /= 1. + max(vec3(0.), col - .62) * .62; }`;
 const uni = extra => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...light, ...extra });
-delete light.hour;
+
+// an open door is a hole in a wall. There are never more than a few of them open where you can see
+export const holes = { n: 4, a: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1, 0, .5, 1)) } };
 
 export function painted(opt = {}) {
-  const u = uni({ glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 } });
+  const u = uni({ glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 }, ...lampUni, winK: lamps.win, home: lamps.home, ...(opt.defines?.HOLES ? { holeA: holes.a, holeB: holes.b } : {}) });
   const m = new THREE.ShaderMaterial({
     uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true, defines: { ...(opt.defines || {}) },
     vertexShader: `
 #include <common>
 #include <shadowmap_pars_vertex>
-uniform float time, wind, swayK; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+attribute float wid; uniform float time, wind, swayK, winK, home[32]; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
 void main(){
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
   vec3 transformed = position; vec4 w0 = modelMatrix * vec4(transformed, 1.); float s = uv.x * swayK;
+#ifdef LEAVES
+  if (uv.x > .985) s = 0.;                                      // a door is not a curtain
+#endif
   w0.xyz += s * wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
   vec4 worldPosition = w0; vec4 mvPosition = viewMatrix * w0; gl_Position = projectionMatrix * mvPosition;
   #include <shadowmap_vertex>
-  vW = w0.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vSway = uv.x;
+  vW = w0.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vSway = s; if (wid > .5) { int id = int(wid + .5); if (id > 15) vGlow *= home[id - 16]; else { float q = fract(float(id) * .618) * .92; vGlow *= smoothstep(q, q + .06, winK); } }
 }`,
     fragmentShader: `
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
-${COMMON}${SHADOW}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
+${COMMON}${LAMPS}${SHADOW}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
 uniform vec3 glowCol; uniform float flash; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+#ifdef HOLES
+uniform vec4 holeA[HOLES], holeB[HOLES];
+bool gone(vec3 p){ for (int i = 0; i < HOLES; i++) { vec3 d = p - holeA[i].xyz; if (d.y < .13 || d.y > 3.2) continue; float r = holeB[i].z, z = d.x * holeB[i].y + d.z * holeB[i].x, u = abs(d.x * holeB[i].x - d.z * holeB[i].y) / r; if (z > .2 || z < -2.5) continue; if (z < -.1) { if (u * r < r + .19 && d.y < 2.8) return true; continue; } if (u > 1.) continue; if (d.y < holeB[i].w + r * sqrt(1. - u * u) * (1. + .34 * max(0., 1. - 1.4 * u))) return true; } return false; }
+#endif
 void main(){
+#ifdef HOLES
+  if (gone(vW)) discard;
+#endif
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 an = abs(n); vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy;
   vec3 b1 = texture2D(brush, q * .115).rgb - .5; vec3 b2 = texture2D(brush, q.yx * .43 + .31).rgb - .5; float big = b1.r, dry = b2.g, tooth = b2.b;
   vec3 alb = vC.rgb; alb *= 1. + big * .42 + dry * .20 + tooth * .10; alb *= mix(vec3(.95, .99, 1.07), vec3(1.05, 1., .93), clamp(.5 + big * 1.6, 0., 1.));      // strokes shift warm and cool, not only light and dark
@@ -93,7 +127,7 @@ void main(){
   vec3 amb = mix(ground, sky, n.y * .5 + .5) * (1. + .12 * dry); vec3 col = alb * (amb + sunCol * lit);
   col += alb * sky * .22 * smoothstep(.25, .0, abs(lit - .5)) ;                                                                                    // a wet edge where light meets shade
   float mn = smoothstep(.4, 1., night); float dye = (max(vC.r, max(vC.g, vC.b)) - min(vC.r, min(vC.g, vC.b))) / max(.05, max(vC.r, max(vC.g, vC.b))); dye *= 1. - smoothstep(.50, .62, vC.g / max(.02, vC.r)) * step(vC.g, vC.r); col = mix(col, dot(col, vec3(.25, .60, .15)) * vec3(.26, .74, 2.35), (.90 - .50 * smoothstep(.48, .92, dye)) * mn);      // by moonlight a pale wall, or a dune, is as blue as the sky; what has been dyed or has leaves keeps a little of itself
-  float w = vC.a * smoothstep(.15, .9, night); w = mix(w, w * w * 1.15, mn); col += alb * mix(warm, vec3(1., .66, .20), mn) * w * (1.25 + .5 * big);                             // and a lamp is a pool you walk through, not a wash over the wall
+  float w = vC.a * smoothstep(.15, .9, night) * lampLit(vW); w = mix(w, w * w * 1.15, mn); col += alb * mix(warm, vec3(1., .66, .20), mn) * w * (1.25 + .5 * big);                             // and a lamp is a pool you walk through, not a wash over the wall
   vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
   col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
@@ -147,6 +181,66 @@ void main(){
 }`.replace('THIN', opt.thin ? 'col = mix(col, alb * lightT * vec3(.90, .80, .62), smoothstep(.0, -.12, dot(n, key)) * (.3 + .7 * sh));      // paper, with the sun behind it' : '').replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
 }
 
+// ---------------------------------------------------------------- indoors
+// A room has its own weather: what comes in at the window, what the lamps do, and a warm sort of dusk everywhere else.
+// Each point of it was asked in Blender how much window it can see (uv.x) and how much lamp (alpha). The sun itself is
+// worked out here, through the real shape of each window, so that a patch of it crosses the carpet as the day goes on.
+const WITHIN = [
+  { h: 0, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 },
+  { h: 4.6, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .45, pane: '#2c4c86', lampK: 1 },
+  { h: 5.5, amb: '#5d6390', aK: .62, win: '#a3a9d4', wK: .60, sun: '#c9b6d8', sK: .0, pane: '#a6a4cc', lampK: .8 },
+  { h: 6.5, amb: '#8a7c8c', aK: .60, win: '#f2cdb8', wK: .86, sun: '#ffc896', sK: 1.35, pane: '#ffe2cc', lampK: .25 },
+  { h: 8.5, amb: '#94858a', aK: .62, win: '#f0ead9', wK: 1.02, sun: '#ffe4b4', sK: 1.75, pane: '#fff6e2', lampK: 0 },
+  { h: 12.2, amb: '#9c8c88', aK: .64, win: '#f6f1e2', wK: 1.10, sun: '#fff0cc', sK: 1.85, pane: '#fffbef', lampK: 0 },
+  { h: 15.6, amb: '#99877f', aK: .62, win: '#f5e6c8', wK: 1.02, sun: '#ffdca0', sK: 1.75, pane: '#fff2d4', lampK: 0 },
+  { h: 17.8, amb: '#83707c', aK: .58, win: '#f0b98c', wK: .84, sun: '#ffae66', sK: 1.45, pane: '#ffd09a', lampK: .35 },
+  { h: 19.0, amb: '#4c5384', aK: .60, win: '#7f86bf', wK: .50, sun: '#b59ab8', sK: .0, pane: '#6673ae', lampK: 1 },
+  { h: 20.3, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 }, { h: 24, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 } ];
+export const indoor = { amb: { value: c('#998') }, win: { value: c('#fff') }, sunIn: { value: c('#fff') }, paneCol: { value: c('#fff') }, dirIn: { value: new THREE.Vector3(.5, .6, -.6).normalize() }, lampI: { value: 0 }, fireI: { value: 1 }, panes: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, paneZ: { value: -2.5 }, want: 0 };
+export function setIndoor(h) {
+  h = ((h % 24) + 24) % 24; let i = 0; while (WITHIN[i + 1].h <= h) i++; const a = WITHIN[i], b = WITHIN[i + 1], k = (h - a.h) / (b.h - a.h), m = (o, n, q) => { A.set(a[n]).multiplyScalar(q ? a[q] : 1); B.set(b[n]).multiplyScalar(q ? b[q] : 1); o.value.copy(A.lerp(B, k)); };
+  m(indoor.amb, 'amb', 'aK'); m(indoor.win, 'win', 'wK'); m(indoor.sunIn, 'sun', 'sK'); m(indoor.paneCol, 'pane'); indoor.want = a.lampK + (b.lampK - a.lampK) * k; const day = h > 5.6 && h < 19, u = day ? (h - 6) / 12.6 : (((h + 6) % 24) - .6) / 11.4, e = Math.sin(Math.PI * Math.max(.04, Math.min(.96, u)));
+  indoor.dirIn.value.set(Math.cos(Math.PI * u) * (day ? .95 : .55), .30 + .85 * e, -.62).normalize();
+}
+export function room(opt = {}) {
+  const { want, ...I } = indoor, u = uni({ ...I, patchK: { value: opt.patch ?? 1 }, tint: { value: c(opt.tint || '#ffffff') } });
+  return new THREE.ShaderMaterial({ uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true,
+    vertexShader: `
+#include <common>
+#include <shadowmap_pars_vertex>
+varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vWin;
+void main(){
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  vec3 transformed = position; vec4 worldPosition = modelMatrix * vec4(transformed, 1.); vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition;
+  #include <shadowmap_vertex>
+  vW = worldPosition.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vWin = uv.x;
+}`,
+    fragmentShader: `
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+${COMMON}${SHADOW}
+uniform vec3 amb, win, sunIn, paneCol, dirIn, tint; uniform float lampI, fireI, patchK, paneZ; uniform vec4 panes[6]; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vWin;
+float patchAt(vec3 p){                                       // stand here and look back at the sun: is there a window in the way?
+  if (dirIn.z > -.05) return 0.; float t = (paneZ - p.z) / dirIn.z; if (t < .02) return 0.; vec2 q = p.xy + dirIn.xy * t; float s = 0., b = .012 + t * .012;
+  for (int i = 0; i < 6; i++) { vec4 w = panes[i]; float r = abs(w.z); if (r < .01) continue; float u = abs(q.x - w.x) / r, y = q.y - w.y; if (u > 1.05 || y < -.05 || y > w.w + .2) continue; float top = w.w - r * 1.187 + r * sqrt(max(0., 1. - u * u)) * (1. + .34 * max(0., 1. - 1.4 * u)); float k = smoothstep(top + b, top - b, y) * smoothstep(1. + b / r, 1. - b / r, u) * smoothstep(-b, b, y); if (w.z > 0.) { float st = r * .385; vec2 g = abs(fract(vec2(q.x - w.x + y, q.x - w.x - y) / st / 1.414) - .5) * st * 1.414; k *= mix(1., smoothstep(.012 - b * .3, .026 + b, min(g.x, g.y)), step(y, w.w * .56)); } s += k; }
+  return min(1., s); }
+void main(){
+  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 an = abs(n); vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy;
+  vec3 b1 = texture2D(brush, q * .17).rgb - .5; vec3 b2 = texture2D(brush, q.yx * .61 + .31).rgb - .5; float big = b1.r, dry = b2.g, tooth = b2.b;
+  vec3 alb = vC.rgb * tint; alb *= 1. + big * .34 + dry * .16 + tooth * .08; alb *= mix(vec3(.96, .99, 1.05), vec3(1.04, 1., .94), clamp(.5 + big * 1.6, 0., 1.));
+  float sh = softShadow(vec2(big, dry) * .0035, 0.); float w = vWin * (1. + big * .5 + dry * .25);
+  vec3 col = alb * (amb * (.86 + .14 * n.y + .10 * dry) + win * w * mix(.62, 1., sh));
+  float p = patchK * patchAt(vW + n * .01) * smoothstep(.02, .22, dot(n, dirIn) + big * .16) * smoothstep(.25, .6, sh + dry * .3); col += alb * sunIn * p * (.92 + .5 * big);
+  float a = vC.a * lampI; col += alb * mix(vec3(1.18, .70, .33), vec3(1.10, .80, .46), smoothstep(.35, .95, vC.a)) * a * (1.55 + .7 * big) * mix(.80, 1., sh);
+  float g = vGlow; if (g > .001) { vec3 gl = vC.a > .995 ? vec3(1.05, .74, .36) * (.25 + .95 * max(lampI, .0)) * (.7 + .5 * dot(vC.rgb, vec3(.4))) : paneCol * (.80 + .25 * vC.rgb) * (1. + .22 * big); col = mix(col, gl, g); }
+  col /= 1. + max(vec3(0.), col - .72) * .55; gl_FragColor = vec4(col, 1.);
+  #include <colorspace_fragment>
+}` });
+}
+
 // The ink line: the figure again, slightly swollen, seen only from behind. It swells and thins like a pen.
 export function ink(opt = {}) {
   return new THREE.ShaderMaterial({
@@ -173,12 +267,13 @@ void main(){ vec3 col = mix(inkCol, vC * inkCol * 3.2, .35); gl_FragColor = vec4
 }
 
 // ---------------------------------------------------------------- sky
-export const sky = { a: { value: null }, b: { value: null }, n: { value: null }, mix: { value: 0 }, moon: { value: new THREE.Vector3(.80, .36, .42).normalize() }, sunP: { value: new THREE.Vector3(-.95, .035, -.31 * -1).normalize() } };
+const MOON = new THREE.Vector3(.80, .36, .42).normalize(), SUNK = new THREE.Vector3(-.95, .035, .31).normalize();
+export const sky = { a: { value: null }, b: { value: null }, n: { value: null }, mix: { value: 0 }, dawn: { value: 0 }, moon: { value: MOON.clone() }, sunP: { value: SUNK.clone() } };
 export const SKYFN = `
-uniform sampler2D skyA, skyB, skyN; uniform float skyMix;
+uniform sampler2D skyA, skyB, skyN; uniform float skyMix, skyDawn;
 vec3 skyAt(vec3 d){ float u = atan(d.x, d.z) / 6.2831853 + .5; float e = asin(clamp(d.y, -1., 1.)) * 57.29578; float v = clamp((e + 4.) / 86., .012, .995); vec2 q = vec2(u, v);
-  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); n = mix(n, dot(n, vec3(.3, .5, .2)) * vec3(.20, .68, 2.5), .62); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
-export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix };
+  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, skyDawn > .5 ? vec2(1. - q.x, q.y) : q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; if (skyDawn > .5) b = mix(b, dot(b, vec3(.3, .5, .2)) * vec3(1.02, .97, 1.10), .42) + vec3(.03, .02, .05); vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); n = mix(n, dot(n, vec3(.3, .5, .2)) * vec3(.20, .68, 2.5), .62); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
+export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn };
 export function skyDome() {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...light, ...skyUni, moon: sky.moon, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
     fragmentShader: `${COMMON}${SKYFN}

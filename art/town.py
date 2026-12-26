@@ -1,6 +1,7 @@
 """Port Marjan: quay, market, stair street, upper square, mole and lighthouse."""
 from kit import *
 from skyline import skyline, neighbours
+import hill
 S = __import__('tempfile').gettempdir() + '/'
 Q, T = 1.2, 5.2                                              # heights of the quay and of the upper square
 
@@ -75,12 +76,13 @@ def build():
     q.colbox((10, -7, Q - .57), (2.8, 15, 1.0)); lantern(q, 8.75, -14.3, Q + .71, 1.4, cord=0); q.mark('jetty', 10, -11.5, Q, 0); q.mark('board', 11.2, -12.4, Q, math.pi / 2); q.mark('mooring', 13.2, -11.2, 0, math.pi)
 
     # ------------------------------------------------------------------ the row of houses along the quay (front walls at y = 13)
-    with house(r, -29, 17, 7.6, 8, 6.2, PINK, par=1) as h:
-        door(r, -1.9, y=h.f, z=.4 - .4, col=INDIGO); window(r, 1.6, 1.1, 1.0, 1.4, h.f, INDIGO, pots=True); rawshan(r, .1, 3.0, 2.6, y=h.f, col=SEAG); coralstone(r, -2.9, 3.9, h.f)
+    GR = Q - .02                                                               # they stand on the quay. For a long time they stood in it, up to the door handles
+    with house(r, -29, 17, 7.6, 8, 6.2, PINK, par=1, z=GR) as h:
+        door(r, -1.9, y=h.f, col=INDIGO); window(r, 1.6, 1.1, 1.0, 1.4, h.f, INDIGO, pots=True); rawshan(r, .1, 3.0, 2.6, y=h.f, col=SEAG); coralstone(r, -2.9, 3.9, h.f)
         with h.side(1): window(r, -1.2, 3.2, .8, 1.3, col=INDIGO)
         with r.at(0, 0, 6.2): awning(r, -1, 3, 2.4, 4.2, 3.2, .4, SAFF, WHITE, 8)
         pot(r, 2.6, -2.4, 6.2, .3, plant=True)
-    with house(r, -20.6, 17, 7.6, 8, 8.8, WHITE, par=0) as h:
+    with house(r, -20.6, 17, 7.6, 8, 8.8, WHITE, par=0, z=GR) as h:
         door(r, 1.9, 1.25, 2.4, h.f, C('#a5443a')); lattice(r, -1.6, 1.0, 1.7, 1.2, h.f - .02, SEAG, 6); rawshan(r, -1.7, 3.1, 2.4, y=h.f, col=C('#8a5a3c')); rawshan(r, 1.8, 3.1, 2.1, y=h.f, col=C('#8a5a3c')); beams(r, 6.6, h.f, 6.15, 8)
         for i in (-2.4, 0, 2.4): window(r, i, 6.5, .8, 1.3, h.f, C('#8a5a3c'))
         windtower(r, 1.6, 1.8, 8.8, 2.0, 4.4)
@@ -88,8 +90,9 @@ def build():
     # alley with an arch over it
     r.box((-15.5, 14.0, 5.2), (2.8, 1.3, 1.9), CHALK, .05); r.prism([(-16.9, 4.3)] + [(-15.5 - 1.15 * math.cos(a), 3.0 + 1.0 * math.sin(a) + .30 * max(0, 1 - 1.6 * abs(math.cos(a)))) for a in np.linspace(0, math.pi, 9)] + [(-14.1, 4.3)], 13.4, 14.6, CHALK); window(r, -15.5, 4.75, .7, 1.0, 13.34, TEAL, shut=False)
     r.box((-15.5, 20, 2.4), (2.8, .4, 5), mix(CHALK, STONE, .3), .05, solid=True); r.box((-15.5, 13.8, Q + 1.0), (.01, .01, .01), CHALK, 0); pot(r, -16.3, 14.8, Q, .36, plant=True); lantern(r, -15.5, 13.9, 3.55, 1.5)
-    with house(r, -10.6, 17, 7, 8, 7.0, APRI, par=2) as h:
-        for i in (-2, 0, 2): pane(r, keel(1.3, 2.3, 8, i, .1), h.f - .012, True); r.lamp(i, h.f - .7, 1.2, .8); alfiz(r, 1.3, 2.3, h.f, mix(LIME, SAND, .2), i, .1, .24, .11, tile=LAPIS if i else GLAZE)
+    with house(r, -10.6, 17, 7, 8, 7.0, APRI, par=2, z=GR) as h:
+        for i in (-2, 0, 2): r_ = r if i else du; pane(r_, keel(1.3, 2.3, 8, i, .1), h.f - .012, True); r.lamp(i, h.f - .7, 1.2, .8); alfiz(r_, 1.3, 2.3, h.f, mix(LIME, SAND, .2), i, .1, .24, .11, tile=LAPIS if i else GLAZE)
+        leaves_(r, 0, 1.3, 2.35, h.f, C('#33718a'), 0)
         rawshan(r, 1.3, 3.3, 2.2, y=h.f, col=C('#33718a')); window(r, -1.9, 3.6, .95, 1.5, h.f, C('#33718a'), pots=True); beams(r, 6, h.f, 6.0, 6)
         with h.side(1):
             window(r, -1.6, 3.4, .8, 1.3, col=C('#33718a')); window(r, 1.4, 4.4, .8, 1.3, col=C('#33718a')); coralstone(r, .2, 1.6, n=9)
@@ -101,23 +104,24 @@ def build():
     for x0, x1, y1 in ((-17, -14, 20), (14.5, 16.9, 21)):                            # paving for the two blind alleys
         n = 6; r.add([[x0, 12.2, Q - .035], [x1, 12.2, Q - .035], [x1, y1, Q - .035], [x0, y1, Q - .035]], [(0, 1, 2, 3)], mix(STONE, DEEP, .45))
         for i in range(n): ya, yb = 12.3 + (y1 - 12.3) * i / n, 12.3 + (y1 - 12.3) * (i + 1) / n; r.add([[x0, ya, Q - .02], [x1, ya, Q - .02], [x1, yb - .05, Q - .02], [x0, yb - .05, Q - .02]], [(0, 1, 2, 3)], mix(STONE, C('#d8c9ae'), .3 + .4 * (i % 2)))
-    with house(r, 2.6, 18, 9, 10, 9.4, WHITE, par=1) as h:                                                                                    # the khan: three deep arches
-        for i in (-2.9, 0, 2.9): pane(r, keel(2.1, 3.0, 8, i, .05), h.f - .012, True); r.lamp(i, h.f - .8, 1.5, 1.2); alfiz(r, 2.1, 3.0, h.f, mix(LIME, SAND, .3), i, .05, .33, .17, tile=GLAZE if i else LAPIS)
+    with house(r, 2.6, 18, 9, 10, 9.4, WHITE, par=1, z=GR) as h:                                                                                    # the khan: three deep arches
+        for i in (-2.9, 0, 2.9): r_ = r if i else du; pane(r_, keel(2.1, 3.0, 8, i, .05), h.f - .012, True); r.lamp(i, h.f - .8, 1.5, 1.2); alfiz(r_, 2.1, 3.0, h.f, mix(LIME, SAND, .3), i, .05, .33, .17, tile=GLAZE if i else LAPIS)
+        leaves_(r, 0, 1.9, 2.9, h.f, C('#a5443a'), 0)                                  # wide enough for a camel with opinions
         rawshan(r, 0, 4.0, 3.2, 2.5, .95, h.f, C('#3f8f80')); window(r, -3.2, 4.4, .9, 1.5, h.f, C('#3f8f80')); window(r, 3.2, 4.4, .9, 1.5, h.f, C('#3f8f80'))
         for i in (-3.3, -1.1, 1.1, 3.3): window(r, i, 7.0, .75, 1.2, h.f, C('#3f8f80'), shut=False)
         beams(r, 8, h.f, 6.75, 10)
-        with h.side(3): rawshan(r, -1, 4.6, 1.9, col=C('#3f8f80')); window(r, 2.6, 5.4, .8, 1.3, col=C('#3f8f80')); door(r, 2.4, 1.0, 2.0, col=C('#c2483c'), z=1.55); window(r, -3.6, 2.2, .7, 1.1, col=C('#3f8f80'))
+        with h.side(3): rawshan(r, -1, 4.6, 1.9, col=C('#3f8f80')); window(r, 2.6, 5.4, .8, 1.3, col=C('#3f8f80')); door(du, 2.4, 1.0, 2.0, col=C('#c2483c'), z=.37); window(r, -3.6, 2.2, .7, 1.1, col=C('#3f8f80'))
         with r.at(0, 0, 9.4): awning(r, 1.8, 4, 2.5, 4.4, 3.4, .5, C('#2d7f9a'), WHITE, 8)
         windtower(r, -2.9, 2.8, 9.4, 1.8, 3.6)
-    with house(r, 11.2, 17, 6.8, 8, 6.6, SKYW, par=0) as h:
+    with house(r, 11.2, 17, 6.8, 8, 6.6, SKYW, par=0, z=GR) as h:
         door(r, 0, 1.2, 2.3, h.f, SAFF * .92); window(r, -2.1, 1.1, .9, 1.4, h.f, MADDER, pots=True); window(r, 2.1, 1.1, .9, 1.4, h.f, MADDER); rawshan(r, -1.2, 3.1, 2.4, y=h.f, col=C('#b5574a')); window(r, 1.9, 3.5, .95, 1.5, h.f, MADDER); coralstone(r, 2.2, 5.4, h.f, 5)
         pot(r, 2, -2, 6.6, .34, plant=True); pot(r, 1.2, -2.6, 6.6, .24, plant=True)
     r.box((15.7, 18, 2.6), (2.2, .4, 5), CHALK, .05, solid=True); lampline(r, (14.6, 13.3, 4.6), (16.9, 13.3, 4.4), 3, .35); pot(r, 15.2, 15.5, Q, .4, plant=True); crate(r, 16.2, 16, Q, .7)
-    with house(r, 20.4, 17.2, 7.2, 8.4, 8.4, WHITE, par=2) as h:
+    with house(r, 20.4, 17.2, 7.2, 8.4, 8.4, WHITE, par=2, z=GR) as h:
         pane(r, keel(1.9, 2.4, 8, -1.5, .1), h.f - .012); alfiz(r, 1.9, 2.4, h.f, C('#d3a27e'), -1.5, .1, .26, .13, tile=GLAZE); door(r, 1.9, 1.1, 2.2, h.f, SEAG); rawshan(r, -1.6, 3.4, 2.3, y=h.f, col=C('#5f7f9e')); window(r, 1.9, 3.7, .9, 1.5, h.f, C('#5f7f9e'), pots=True)
         for i in (-2.2, 0, 2.2): window(r, i, 6.1, .75, 1.2, h.f, C('#5f7f9e'))
         dome(r, 1.5, 1.5, 8.4, 1.45, C('#d59a45'))
-    with house(r, 29.4, 17, 8, 8, 5.8, PINK, par=1) as h:
+    with house(r, 29.4, 17, 8, 8, 5.8, PINK, par=1, z=GR) as h:
         door(r, -2.3, 1.2, 2.2, h.f, TEAL); window(r, .2, 1.1, 1, 1.4, h.f, TEAL); window(r, 2.4, 1.1, 1, 1.4, h.f, TEAL); rawshan(r, .9, 2.9, 2.9, y=h.f, col=SEAG); windtower(r, -2.2, 1.5, 5.8, 1.9, 4.8, PINK)
         with h.side(1): rawshan(r, -1, 2.9, 2.0, col=SEAG)
     r.box((34.7, 14, 1.9), (2.8, 1.0, 3.6), CHALK, .06, solid=True); parapet(r, 1, 1, 0, CHALK) if False else None; r.colbox((36.3, 7, 3), (.6, 14, 6)); r.colbox((-34.4, 11, 3), (.6, 8, 6))
@@ -147,10 +151,10 @@ def build():
         door(du, 0, 1.8, 3.2, h.f, C('#2f7f93')); [window(du, i, 1.4, 1, 1.8, h.f, C('#2f7f93'), shut=False) for i in (-4.4, -2.5, 2.5, 4.4)]; dome(du, 0, 0, 6.0, 3.7); dome(du, -4.4, -2.4, 6, 1.2); dome(du, 4.4, -2.4, 6, 1.2)
         for i in range(-5, 6): du.box((i * 1.02, h.f - .02, 4.55), (.8, .05, .5), C('#4a9aac') if i % 2 else C('#e0b45c'), .01)
     with house(du, 14, 43.2, 8, 7, 7.4, SKYW, z=T) as h: door(du, 2, y=h.f, col=MADDER); rawshan(du, -1.4, 3.2, 2.8, y=h.f, col=INDIGO); window(du, 2.3, 3.7, .9, 1.4, h.f, INDIGO, pots=True); window(du, -1.5, 1.1, 1.1, 1.4, h.f, INDIGO); windtower(du, 2, 1.5, 7.4, 1.8, 4)
-    with house(u, 23.4, 42, 8, 8, 5.4, WHITE, z=T, par=2) as h: door(u, 0, y=h.f, col=SEAG); window(u, -2.3, 1.1, 1, 1.4, h.f, SEAG); window(u, 2.3, 1.1, 1, 1.4, h.f, SEAG); rawshan(u, 0, 3.0, 2.4, y=h.f, col=SEAG)
-    u.colbox((-24.6, 33, T + 1), (1, 18, 4)); u.colbox((28.4, 33, T + 1), (1, 18, 4)); u.colbox((23.6, 40.4, T + 1), (10.4, 1.2, 4)); u.colbox((-21.6, 40.4, T + 1), (6.6, 1.2, 4))
+    with house(du, 23.4, 42, 8, 8, 5.4, WHITE, z=T, par=2) as h: door(du, 0, y=h.f, col=SEAG); window(du, -2.3, 1.1, 1, 1.4, h.f, SEAG); window(du, 2.3, 1.1, 1, 1.4, h.f, SEAG); rawshan(du, 0, 3.0, 2.4, y=h.f, col=SEAG)
+    u.colbox((-24.6, 33, T + 1), (1, 18, 4)); u.colbox((28.4, 33, T + 1), (1, 16, 4)); u.colbox((-21.6, 40.4, T + 1), (6.6, 1.2, 4))
     # the slots between neighbours are walled up, a step below the lower roof: nowhere to fall down and be stuck
-    for g, x0, x1, y0, y1, z0, h in ((r, -25.25, -24.35, 13.7, 20.9, 0, 5.7), (r, 7.05, 7.85, 13.7, 20.9, 0, 6.1), (r, 23.95, 25.45, 13.9, 20.9, 0, 5.3), (r, -7.15, -6.35, 13.5, 20.9, 0, 6.4), (r, -2.45, -1.85, 13.5, 22.9, 0, 6.4), (r, -34.1, -32.75, 13.8, 20.9, 0, 2.7), (r, 33.35, 36.1, 14.0, 20.9, 0, 2.7), (du, -14.55, -13.35, 40.2, 46, T - Q, 6.0), (du, -5.45, -3.55, 40.9, 46, T - Q, 5.4), (du, 8.35, 10.05, 40.9, 46, T - Q, 5.4), (du, 17.95, 19.45, 40.2, 46, T - Q, 4.8), (du, -25.2, -23.4, 40.2, 46, T - Q, 4.8), (u, 27.3, 28.9, 40.2, 46, T - Q, 4.8)):
+    for g, x0, x1, y0, y1, z0, h in ((r, -25.25, -24.35, 13.7, 20.9, 0, 5.7), (r, 7.05, 7.85, 13.7, 20.9, 0, 6.1), (r, 23.95, 25.45, 13.9, 20.9, 0, 5.3), (r, -7.15, -6.35, 13.5, 20.9, 0, 6.4), (r, -2.45, -1.85, 13.5, 22.9, 0, 6.4), (r, -34.1, -32.75, 13.8, 20.9, 0, 2.7), (r, 33.35, 36.1, 14.0, 20.9, 0, 2.7), (du, -14.55, -13.35, 40.2, 46, T - Q, 6.0), (du, -5.45, -3.55, 40.9, 46, T - Q, 5.4), (du, 8.35, 10.05, 40.9, 46, T - Q, 5.4), (du, 17.95, 19.45, 40.2, 46, T - Q, 4.8), (du, -25.2, -23.4, 40.2, 46, T - Q, 4.8), (du, 27.3, 28.9, 40.2, 46, T - Q, 4.8)):
         g.box(((x0 + x1) / 2, (y0 + y1) / 2, Q + z0 + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
     # the back lane: a shelf of washing and pots between the roofs and the square
     LZ = 4.0
@@ -163,7 +167,7 @@ def build():
     u.mark('slipper', -12.05, 23.2, LZ + 1.05); u.mark('lane', -10, 22.6, LZ)
     for x, y, n, s in ((-23.2, 38.9, 5, 1.1), (12.5, 39.5, 4, 1.), (27.2, 37.2, 5, 1.1), (-23.3, 26.2, 3, .9)): jars(m, x, y, T, n, s)
     # telescope terrace, pots, benches
-    for x, y in ((-22, 26.5), (-1, 26.5), (6, 26.6), (17, 26.5), (26, 27), (1.3, 39.6), (8, 39.2), (19, 39)): pot(u, x, y, T, R(.3, .45), plant=True)
+    for x, y in ((-22, 26.5), (-1, 26.5), (6, 26.6), (17, 26.5), (26, 27), (1.3, 39.6), (10.6, 39.6), (19, 39)): pot(u, x, y, T, R(.3, .45), plant=True)
     for x in (12, 20): u.box((x, 27.0, T + .24), (2.4, .7, .48), mix(CHALK, SAND, .4), .06, solid=True)
     lampline(u, (-3.0, 29.0, T + 4.6), (-9.6, 31, T + 4.8), 6, .7, (LIT, C('#ff9a6a'), C('#9fe0c8'), C('#f0a0b0'))); u.tube([(-3, 29, T), (-3, 29, T + 4.7)], .06, WOOD, 7); u.tube([(9, 29, T), (9, 29, T + 4.7)], .06, WOOD, 7); lampline(u, (-3, 29, T + 4.6), (9, 29, T + 4.6), 9, .9, (LIT, C('#ff9a6a'), C('#9fe0c8')))
     palm(u, 20.5, 33.5, T, 7.4, (1.0, -.5)); palm(u, 24.6, 35.5, T, 6.2, (.4, -.9)); palm(u, -21.5, 36.6, T, 6.8, (-.7, -.8)); u.mark('scope', 15.9, 28, T, 0)
@@ -294,22 +298,22 @@ def build():
     # ------------------------------------------------------------------ either side of the old town's gate (the gate itself is in pocket.py)
     seed(77)
     with house(u, -21.7, 43, 6.6, 7, 6.2, PINK, z=T) as h: door(u, 1.4, y=h.f, col=C('#8a4a7a')); window(u, -1.6, 1.1, 1, 1.4, h.f, TEAL, pots=True); rawshan(u, -.6, 3.1, 2.4, y=h.f, col=SEAG)
-    with house(u, 6.2, 45, 12, 9, 6.0, WHITE, z=T, par=1) as h:                                                      # the bath house with its big dome
-        door(u, 0, 1.8, 3.2, h.f, C('#2f7f93')); [window(u, i, 1.4, 1, 1.8, h.f, C('#2f7f93'), shut=False) for i in (-4.4, -2.5, 2.5, 4.4)]; dome(u, 0, 0, 6.0, 3.6, ribs=20, tall=.86); dome(u, -4.4, -2.4, 6, 1.15); dome(u, 4.4, -2.4, 6, 1.15)
-        for i in range(-5, 6): c = [LAPIS, GLAZE][i % 2]; u.box((i * 1.02, h.f - .02, 4.55), (1.0, .05, .5), c, .01); u.add([(i * 1.02 - .2, h.f - .06, 4.55), (i * 1.02, h.f - .06, 4.37), (i * 1.02 + .2, h.f - .06, 4.55), (i * 1.02, h.f - .06, 4.73)], [(0, 1, 2, 3)], mix(GOLD, WHITE, .3), var=0)
     with house(u, 15.85, 43.2, 6.8, 7, 7.4, SKYW, z=T) as h: door(u, 1.7, y=h.f, col=MADDER); rawshan(u, -1.2, 3.2, 2.6, y=h.f, col=INDIGO); window(u, 2.1, 3.7, .9, 1.4, h.f, INDIGO, pots=True); window(u, -1.4, 1.1, 1.1, 1.4, h.f, INDIGO); windtower(u, 1.6, 1.5, 7.4, 1.8, 4)
-    for x0, x1, y0, y1, h in ((-25.4, -24.6, 40.2, 46, 4.8), (12.0, 12.6, 40.2, 46.4, 5.4), (19.1, 19.6, 40.2, 46, 4.8)): u.box(((x0 + x1) / 2, (y0 + y1) / 2, T + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
-    for k in (q, r, u, l, f, m): P.update(k.pts)
-    return [q, r, u, m, l, f], P
+    for x0, x1, y0, y1, h in ((-25.4, -24.6, 40.2, 46, 4.8), (12.0, 12.6, 42.0, 46.4, 5.4)): u.box(((x0 + x1) / 2, (y0 + y1) / 2, T + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
+    # ------------------------------------------------------------------ and what makes it a town (hill.py)
+    import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning); hill.school(u, T, pocket.rugflat); hill.avenue(h, T, flags, pocket.archwall); hill.terrace(h, flags, pocket.archwall, pocket.rugflat, steps); hill.gatehouse(h, pocket.archwall)
+    for k in (q, r, u, l, f, m, h): P.update(k.pts)
+    return [q, r, u, m, l, f, h, *hill.gateleaves()], P
 
 if __name__ == '__main__':
-    reset(); t = time.time(); gs, P = build(); print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []) + [[23.6, 10.0, 2.0, 2.2]]; obs = [to_object(g, lamps) for g in gs]
+    reset(); t = time.time(); gs, P = build(); X = [g for g in gs if g.name.startswith('x_')]; gs = [g for g in gs if g not in X]; print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []) + [[23.6, 10.0, 2.0, 2.2]]; obs = [to_object(g, lamps) for g in gs]
     if '-nobake' not in sys.argv: bake_ao(obs)
+    ex = [to_object(g, .5) for g in X]                                             # whatever moves
     cg = Geo('town')
     for g in gs:
         if g.cV: cg.cF += [tuple(i + cg.cn for i in f) for f in g.cF]; cg.cV += g.cV; cg.cn += g.cn_ if hasattr(g, 'cn_') else sum(len(v) for v in g.cV)
-    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('town', obs + [col, veil(gs, 'town_eye')], P); print('  done', round(time.time() - t, 1), 's')
+    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); P['_doors'] = sum((g.doors for g in gs), []); export('town', obs + [col, veil(gs, 'town_eye')] + ex, P); print('  done', round(time.time() - t, 1), 's')
     if '-look' in sys.argv:
         for o in bpy.data.objects:
-            if o.name.endswith('_solid'): o.hide_render = True
+            if o.name.endswith('_solid') or o.name.startswith('x_'): o.hide_render = True
         look(S + 'town1.jpg', (12, -30, 7), (0, 14, 6), 30); look(S + 'town2.jpg', (-24, -2, 3.2), (-8, 14, 4), 26); look(S + 'town3.jpg', (-36, -36, 8), (-60, -15, 9), 30); look(S + 'town4.jpg', (24, 27, 7.4), (-10, 36, 7), 26)

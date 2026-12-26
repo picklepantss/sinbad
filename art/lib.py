@@ -42,7 +42,7 @@ BOXF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1
 class Geo:
     """A pile of painted geometry, with a transform stack."""
     def __init__(s, name):
-        s.name = name; s.V = []; s.F = []; s.Col = []; s.Sw = []; s.Gl = []; s.n = 0; s.M = [Matrix.Identity(4)]; s.cV = []; s.cF = []; s.cn = 0; s.pts = {}; s.lamps = []; s.awn = []; s.eV = []; s.eF = []
+        s.name = name; s.V = []; s.F = []; s.Col = []; s.Sw = []; s.Gl = []; s.n = 0; s.M = [Matrix.Identity(4)]; s.cV = []; s.cF = []; s.cn = 0; s.pts = {}; s.lamps = []; s.awn = []; s.doors = []; s.eV = []; s.eF = []
     @contextmanager
     def at(s, x=0, y=0, z=0, rz=0, sc=1, rx=0, ry=0):
         m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
@@ -55,13 +55,14 @@ class Geo:
         p = s.xf([[x, y, z]])[0]; d = np.array(s.M[-1])[:3, :3] @ [math.sin(rz), -math.cos(rz), 0]
         s.pts[name] = [round(float(p[0]), 3), round(float(p[2]), 3), round(float(-p[1]), 3), round(math.atan2(d[0], -d[1]), 3)]
     def lamp(s, x, y, z, k=1.): s.lamps.append([*s.xf([[x, y, z]])[0], k])
-    def add(s, v, f, col, sway=0, glow=0, solid=False, var=.03, blotch=.05):
+    def add(s, v, f, col, sway=0, glow=0, solid=False, var=.03, blotch=.05, leaf=False):
         v = np.asarray(v, float); w = s.xf(v); n = len(v); col = np.asarray(col, float)
         if col.ndim == 1: col = np.repeat(col[None], n, 0)
         col = col * (1 + noise3(w, .55, 3)[:, None] * blotch + R(-var, var))
         flip = np.linalg.det(np.array(s.M[-1])[:3, :3]) < 0
+        # (a sway of exactly 1 means: this is part of a door)
         s.V.append(w); s.F += [tuple(int(i) + s.n for i in (q[::-1] if flip else q)) for q in f]; s.Col.append(np.clip(col, 0, 1))
-        s.Sw.append(np.broadcast_to(np.asarray(sway, float), n).copy()); s.Gl.append(np.broadcast_to(np.asarray(glow, float), n).copy()); s.n += n
+        s.Sw.append(np.ones(n) if leaf else np.minimum(np.broadcast_to(np.asarray(sway, float), n), .97).copy()); s.Gl.append(np.broadcast_to(np.asarray(glow, float), n).copy()); s.n += n
         if solid: s.solid(v, f)
     def solid(s, v, f):
         v = s.xf(v); s.cV.append(v); s.cF += [tuple(int(i) + s.cn for i in q) for q in f]; s.cn += len(v)

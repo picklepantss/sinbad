@@ -200,7 +200,7 @@ def build():
     for x in (-9.3, -1.5):                                                                                            # square towers either side, each with a blind arch, a screened window and a belt of tiles
         w.box((x, 43.25, (G0 - .6 + zg) / 2), (3.1, 4.1, zg - G0 + .6), gc, .06, cell=1.1, blotch=.06); w.colbox((x, 43.25, (G0 - .6 + zg) / 2), (3.1, 4.1, zg - G0 + .6)); w.box((x, 43.25, G0 + .2), (3.2, 4.2, .6), mix(gc, STONE, .5), .05, cell=2.)
         with w.at(x, 41.2, G0):
-            alfiz(w, 1.5, 3.9, 0, mix(LIME, SAND, .25), 0, .7, .34, .10, tile=GLAZE); P_ = keel(1.5, 3.9, 10, 0, .7); w.add([(a, -.012, b) for a, b in P_], [tuple(range(len(P_)))], mix(gc, CORAL, .35), var=0); window(w, 0, 2.6, .62, 1.05, -.012, C('#8a5a3c'), shut=False)
+            alfiz(w, 1.5, 4.6, 0, mix(LIME, SAND, .25), 0, 0, .34, .10, tile=GLAZE); P_ = keel(1.5, 4.6, 10, 0, 0); x > -5 and leaves_(w, 0, 1.0, 1.95, -.012, C('#8a5a3c'), 0); w.add([(a, -.012, b) for a, b in P_], [tuple(range(len(P_)))], mix(gc, CORAL, .35), var=0); window(w, 0, 2.6, .62, 1.05, -.012, C('#8a5a3c'), shut=False)
             for k in range(6): w.box((-1.27 + k * .508, -.05, 5.35), (.42, .06, .42), [LAPIS, GLAZE][k % 2], .02, cell=9); q = -1.27 + k * .508; w.add([(q - .12, -.09, 5.35), (q, -.09, 5.23), (q + .12, -.09, 5.35), (q, -.09, 5.47)], [(0, 1, 2, 3)], mix(GOLD, WHITE, .3), var=0)
             for z in (5.05, 5.65): w.box((0, -.06, z), (3.2, .12, .09), mix(LIME, SAND, .2), .02)
         merlons(w, x - 1.55, x + 1.55, zg, 41.37, gc, step=.62)
@@ -219,7 +219,7 @@ def build():
     with w.at(-12.35, 44.2, 0, rz=-Z_): steps(w, 0, 0, 1.6, WK, zg, 2.3, mix(wc, WHITE, .2)); w.box((0, .8, 5.6), (2.4, 1.6, 9.2), wc, .04, cell=1.3)
     w.colbox((-11.55, 44.2, 5.4), (1.6, 2.4, 9.9)); w.box((-10.95, 42.9, 11.5), (.5, .3, 1.2), wc, .04)
     with w.at(-11.65, 43.1, 0): w.box((0, 0, 11.2), (1.6, .3, 1.5), wc, .05, solid=True)
-    curtain(w, -17.5, -15.5, 45.4, 84, 'W'); curtain(w, -15.5, 15.3, 82, 84, 'N'); curtain(w, 15.3, 17.3, 47.0, 84, 'E')
+    curtain(w, -17.5, -15.5, 45.4, 84, 'W'); curtain(w, -15.5, 15.3, 82, 84, 'N', gap=(10.75, 12.25)); curtain(w, 15.3, 17.3, 47.0, 84, 'E')
     for x, y in ((-17.0, 44.0), (-16.8, 83.2), (16.6, 83.2), (16.6, 47.2)): tower(w, x, y, 1.75, 1.5, WK + .5, wc, 10)
     for x, z in ((-16.2, 6.6), (-13.6, 8.9), (-15.0, 9.3)): bare(w, x, z, 43.0, 7)
     # stairs to the top, just inside on the left
@@ -407,7 +407,7 @@ if __name__ == '__main__':
     if '-nobake' not in sys.argv: [setattr(e, 'hide_render', True) for e in ex]; bake_ao(obs); [setattr(e, 'hide_render', False) for e in ex]
     cg = Geo('pocket')
     for g in gs: cg.cF += [tuple(k + cg.cn for k in f) for f in g.cF]; cg.cV += g.cV; cg.cn += sum(len(v) for v in g.cV)
-    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); export('pocket', obs + [col, veil(gs, 'pocket_eye')] + ex, P); print('  done', round(time.time() - t, 1), 's')
+    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); P['_doors'] = sum((g.doors for g in gs), []); export('pocket', obs + [col, veil(gs, 'pocket_eye')] + ex, P); print('  done', round(time.time() - t, 1), 's')
     if '-look' in sys.argv:
         for e in ex: e.hide_render = True
         p = shots(); V = dict(gate=((-4.4, 27, 7.0), (-5.4, 43, 8.4), 26), lane=((-5.4, 45.6, 6.7), (-5.4, 56, 7.3), 24), back=((-5.5, 54.5, 7.6), (-5.3, 44, 6.9), 28), upper=((-6.8, 57, 7.5), (5, 57, 8.4), 24), yard=((4.2, 62.6, 8.3), (1.8, 72, 8.6), 22), yard2=((9.5, 75.5, 8.6), (0, 66, 8.4), 22), garden=((7.2, 57.6, 8.4), (12, 53, 7.6), 22), roofs=((-9, 72, 16), (-3, 44, 9), 24), top=((22, 30, 34), (0, 62, 7), 26))

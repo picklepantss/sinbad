@@ -41,7 +41,7 @@ class Skin(Geo):
 
 H = V3(1, 0, 0), V3(0, 1, 0)
 def person(name, p):
-    g = Skin(name); h = p['h']; hd = p.get('head', .15); leg = p.get('leg', .46) * h; sw = p.get('sw', .115) * h; hw = p.get('hw', .085) * h; zn = h - 2 * hd * .97; belly = p.get('belly', 0); skin = C(p['skin']); hair = C(p.get('hair') or '#2b2636'); top, bot, trim = C(p['top']), C(p['bot']), C(p['trim']); child = p.get('child', False); fat = p.get('fat', 1.)
+    g = Skin(name); h = p['h']; hd = p.get('head', .15); leg = p.get('leg', .46) * h; sw = p.get('sw', .115) * h; hw = p.get('hw', .085) * h; zn = h - 2 * hd * .97; belly = p.get('belly', 0); skin = C(p['skin']); hair = C(p.get('hair') or '#2b2636'); top, bot, trim = C(p['top']), C(p['bot']), C(p['trim']); child = p.get('child', False); fat = p.get('fat', 1.); rd = p.get('round', 0)
     zs = lambda t: leg + (zn - leg) * t; B = {}                                              # joints
     lean = p.get('lean', 0.) * h
     B['hips'] = (None, V3(0, 0, leg)); B['spine'] = ('hips', V3(0, -lean * .25, zs(.28))); B['chest'] = ('spine', V3(0, -lean * .6, zs(.60))); B['neck'] = ('chest', V3(0, -lean, zs(.97))); B['head'] = ('neck', V3(0, -lean * 1.1, zn + hd * .12)); hc = V3(0, -lean * 1.1 - .01, zn + hd * .97)
@@ -53,8 +53,10 @@ def person(name, p):
     # ---- feet and legs
     for s, k in ((1, 'L'), (-1, 'R')):
         t, kn, an = J['l' + k]; foot = {'foot' + k: 1.}; fw = .032 * h * (1.15 if child else 1); fl = .105 * h; sc = C(p.get('shoe', '#7a4a35')); c0 = V3(an[0], an[1], 0)
-        g.loft([(c0 + [0, .026 * h, .026 * h], V3(fw * .5, 0, 0), V3(0, .008 * h, .016 * h), foot), (c0 + [0, .012 * h, .026 * h], V3(fw * .92, 0, 0), V3(0, 0, .026 * h), foot), (c0 + [0, -.03 * h, .023 * h], V3(fw, 0, 0), V3(0, 0, .024 * h), foot), (c0 + [0, -.065 * h, .019 * h], V3(fw * 1.06, 0, 0), V3(0, 0, .02 * h), foot), (c0 + [0, -fl * .93, .017 * h], V3(fw * .72, 0, 0), V3(0, 0, .014 * h), foot), (c0 + [0, -fl, .017 * h], V3(fw * .3, 0, 0), V3(0, 0, .007 * h), foot)], sc, 10)
-        g.limb(an + [0, 0, -.012 * h], an + [0, 0, .075 * h], [.027 * h, .024 * h, .026 * h], skin if not p.get('boots') else sc, foot, {'shin' + k: 1.}, 9)
+        peg = p.get('peg') == k
+        if peg: g.loft([(V3(kn[0], kn[1], z), V3(r * h, 0, 0), V3(0, r * h, 0), {'shin' + k: 1.}) for z, r in ((0, .017), (.02 * h, .021), (leg * .30, .024), (leg * .46, .033), (leg * .56, .040))], C('#a9764a'), 10)
+        else: g.loft([(c0 + [0, .026 * h, .026 * h], V3(fw * .5, 0, 0), V3(0, .008 * h, .016 * h), foot), (c0 + [0, .012 * h, .026 * h], V3(fw * .92, 0, 0), V3(0, 0, .026 * h), foot), (c0 + [0, -.03 * h, .023 * h], V3(fw, 0, 0), V3(0, 0, .024 * h), foot), (c0 + [0, -.065 * h, .019 * h], V3(fw * 1.06, 0, 0), V3(0, 0, .02 * h), foot), (c0 + [0, -fl * .93, .017 * h], V3(fw * .72, 0, 0), V3(0, 0, .014 * h), foot), (c0 + [0, -fl, .017 * h], V3(fw * .3, 0, 0), V3(0, 0, .007 * h), foot)], sc, 10)
+        if not peg: g.limb(an + [0, 0, -.012 * h], an + [0, 0, .075 * h], [.027 * h, .024 * h, .026 * h], skin if not p.get('boots') else sc, foot, {'shin' + k: 1.}, 9)
         wt, ws_ = {'thigh' + k: 1.}, {'shin' + k: 1.}; pw = p.get('pants', 1.) * min(1.12, max(.62, hw / (.088 * h))) * {'robe': .74, 'coat': .86, 'tunic': .84}.get(p['fit'], 1.)
         zz = [leg + .012 * h, leg * .86, leg * .70, leg * .53, leg * .38, leg * .25, .088 * h, .070 * h]; rr = [.066, .074, .070, .062, .062, .064, .046, .034]; R_ = []
         if p['fit'] in ('tunic', 'robe'):                                                     # legs stay inside the cloth when they swing; below the hem they are as wide as they like
@@ -63,11 +65,14 @@ def person(name, p):
             else: zz, rr = zip(*[(z, r) for z, r in zip(zz, rr) if z < leg * .5])                # nobody sees a knee under a robe, so there isn’t one
             def slim(z, r): lim = hw * .93 * (1 + ff * max(0, (leg * 1.05 - z) / leg) ** .8); return r if z < tl - .02 * h else min(r, max(.028 * h, lim - .66 * hw) / (h * pw), lim * .80 / (h * pw))
             rr = [slim(z, r) for z, r in zip(zz, rr)]
+        if peg: zz, rr = zip(*([(z, r) for z, r in zip(zz, rr) if z > leg * .52] + [(leg * .50, .052)]))        # trouser rolled up over it, as he likes it seen
         for z, r in zip(zz[::-1], rr[::-1]): f = (z - an[2]) / (t[2] - an[2]); c = np.array([np.interp(z, [an[2], kn[2], t[2]], [an[0], kn[0], t[0]]), np.interp(z, [an[2], kn[2], t[2]], [an[1], kn[1], 0]), z]); wv = mixw(ws_, wt, float(smooth(kn[2] - .06 * h, kn[2] + .06 * h, z))); wv = mixw(wv, hips, .6 * float(smooth(leg * .84, leg, z))); R_.append((c, V3(r * h * pw, 0, 0), V3(0, r * h * pw, 0), wv))
         g.loft(R_, bot, 12)
     # ---- the trunk
     def sect(z):                                                                              # half width, half depth, centre-y of the bare body at height z
-        t = (z - leg) / (zn - leg); w = np.interp(t, [-.12, 0, .22, .5, .78, .93, 1.0], [hw * 1.02, hw * 1.1, hw * (1.0 + belly * .5), sw * .92 * (1 + belly * .25), sw * 1.0, sw * .62, .034 * h]); d = np.interp(t, [-.12, 0, .22, .5, .78, .93, 1.0], [hw * .82, hw * .86, hw * (.84 + belly * .9), sw * .74 * (1 + belly * .7), sw * .62, sw * .46, .034 * h]); y = -lean * float(np.interp(t, [0, .28, .6, .97], [0, .25, .6, 1.])) - belly * hw * .32 * math.exp(-((t - .28) / .26) ** 2); return w * fat, d * fat, y
+        t = (z - leg) / (zn - leg); w = np.interp(t, [-.12, 0, .22, .5, .78, .93, 1.0], [hw * 1.02, hw * 1.1, hw * (1.0 + belly * .5), sw * .92 * (1 + belly * .25), sw * 1.0, sw * .62, .034 * h]); d = np.interp(t, [-.12, 0, .22, .5, .78, .93, 1.0], [hw * .82, hw * .86, hw * (.84 + belly * .9), sw * .74 * (1 + belly * .7), sw * .62, sw * .46, .034 * h]); y = -lean * float(np.interp(t, [0, .28, .6, .97], [0, .25, .6, 1.])) - belly * hw * .32 * math.exp(-((t - .28) / .26) ** 2)
+        if rd: q = (t - .36) / (.66 if t > .36 else .62); e = math.sqrt(max(0, 1 - q * q)); e = max(e, 1 - .10 * min(1, -q)) if q < 0 and p['fit'] in ('robe', 'tunic') else e; w, d, y = max(w * fat, rd * h * e), max(d * fat, rd * h * .98 * e), -lean * float(np.interp(t, [0, .28, .6, .97], [0, .25, .6, 1.])) - rd * h * .20 * e; return w, d, y
+        return w * fat, d * fat, y
     def wz(z): t = (z - leg) / (zn - leg); w = mixw(hips, spine, float(smooth(.05, .32, t))); return mixw(w, chest, float(smooth(.4, .66, t)))
     Zs = [leg - .02 * h] + [zs(t) for t in (.08, .22, .36, .5, .64, .78, .87, .94, 1.0)]
     shirt = C(p.get('shirt', p['top'])); g.loft([((0, sect(z)[2], z), V3(sect(z)[0] * .95, 0, 0), V3(0, sect(z)[1] * .95, 0), wz(z)) for z in Zs], shirt, 18)
@@ -93,9 +98,15 @@ def person(name, p):
     elif fit == 'robe': drape(.062 * h, p.get('flare', .55), top, pad=1.1, hem=trim)
     elif fit == 'tunic': drape(p.get('hemz', .30) * h, .32, top, pad=1.1, hem=trim)
     elif fit == 'vest': drape(leg * .97, .1, top, gap=.55, topz=.88, inner=trim, pad=1.1, n=3)
-    if p.get('apron'): ac = C(p['apron']); w_, d_, y_ = sect(leg); g.add([(x * w_ * 1.05 * (1 + .25 * (1 - q)), y_ - d_ * (1.22 + belly * .55) * (1 - .18 * x * x) - .02 - .03 * (1 - q), .2 * h + (zs(.24) - .2 * h) * q) for q in np.linspace(0, 1, 7) for x in np.linspace(-.8, .8, 7)], [(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(6) for j in range(6)], ac, w=[legw(x * w_, .2 * h + (zs(.24) - .2 * h) * q, .2 * h) if q < .6 else wz(.2 * h + (zs(.24) - .2 * h) * q) for q in np.linspace(0, 1, 7) for x in np.linspace(-.8, .8, 7)])
+    if p.get('apron') and rd:                                                                  # tied over the top of it, hanging down the front like a flag on a hill
+        ac = C(p['apron']); V_, W_ = [], []
+        for q in np.linspace(0, 1, 11):
+            z = .20 * h + (zs(.60) - .20 * h) * q; w_, d_, y_ = sect(max(z, leg - .02 * h)); f_ = 1 + .32 * max(0, (leg * 1.05 - z) / leg) ** .8
+            for x in np.linspace(-1, 1, 11): a = -math.pi / 2 + x * (.86 - .30 * float(smooth(.55, 1, q))); V_.append((w_ * 1.17 * f_ * math.cos(a), y_ + d_ * 1.17 * f_ * math.sin(a), z)); W_.append(wz(z) if z > leg else legw(w_ * math.cos(a), z, .2 * h))
+        g.add(V_, [(i * 11 + j, i * 11 + j + 1, (i + 1) * 11 + j + 1, (i + 1) * 11 + j) for i in range(10) for j in range(10)], ac, w=W_)
+    elif p.get('apron'): ac = C(p['apron']); w_, d_, y_ = sect(leg); g.add([(x * w_ * 1.05 * (1 + .25 * (1 - q)), y_ - d_ * (1.22 + belly * .55) * (1 - .18 * x * x) - .02 - .03 * (1 - q), .2 * h + (zs(.24) - .2 * h) * q) for q in np.linspace(0, 1, 7) for x in np.linspace(-.8, .8, 7)], [(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(6) for j in range(6)], ac, w=[legw(x * w_, .2 * h + (zs(.24) - .2 * h) * q, .2 * h) if q < .6 else wz(.2 * h + (zs(.24) - .2 * h) * q) for q in np.linspace(0, 1, 7) for x in np.linspace(-.8, .8, 7)])
     if p.get('sash'):
-        sc = C(p['sash']); z0 = zs(p.get('sashz', .17)); k = 1.17 if fit in ('robe', 'tunic') else .94 if fit == 'vest' else 1.04; w, d, y = sect(z0); tk = .021 * h; g.loft([((0, y, z0 - tk), V3(w * k, 0, 0), V3(0, d * k, 0), wz(z0)), ((0, y, z0 - tk * .5), V3(w * k * 1.05, 0, 0), V3(0, d * k * 1.06, 0), wz(z0)), ((0, y, z0 + tk * .5), V3(w * k * 1.05, 0, 0), V3(0, d * k * 1.06, 0), wz(z0)), ((0, y, z0 + tk), V3(w * k, 0, 0), V3(0, d * k, 0), wz(z0))], sc, 18)
+        sc = C(p['sash']); z0 = zs(p.get('sashz', .17)); k = 1.115 if rd else 1.17 if fit in ('robe', 'tunic') else .94 if fit == 'vest' else 1.04; w, d, y = sect(z0); tk = .021 * h; g.loft([((0, y, z0 - tk), V3(w * k, 0, 0), V3(0, d * k, 0), wz(z0)), ((0, y, z0 - tk * .5), V3(w * k * 1.05, 0, 0), V3(0, d * k * 1.06, 0), wz(z0)), ((0, y, z0 + tk * .5), V3(w * k * 1.05, 0, 0), V3(0, d * k * 1.06, 0), wz(z0)), ((0, y, z0 + tk), V3(w * k, 0, 0), V3(0, d * k, 0), wz(z0))], sc, 18)
         fy = y - d * k * 1.08
         with g.on(hips=1.): g.blob((.026 * h, fy, z0), (.021 * h, .016 * h, .018 * h), sc, 1, 0); g.lock([(.026 * h, fy - .004, z0), (.036 * h, fy - .016, z0 - .06 * h), (.040 * h, fy - .008, z0 - .13 * h)], [.012 * h, .019 * h, .022 * h], sc, .35)
     # ---- arms and hands
@@ -298,7 +309,7 @@ def camel(name, p):
     t0 = V3(0, 1.02, .78); g.limb(t0, t0 + V3(0, .16, -.30), [.035, .028, .022], c1, {'tail': 1.}, None, 8); g.cur = {'tail': 1.}; g.lock([t0 + V3(0, .15, -.27), t0 + V3(0, .19, -.38), t0 + V3(0, .18, -.52)], [.03, .055, .006], c2, .7)
     return g
 
-def rig(g, x=0):
+def rig(g, far=0):
     """Blender armature, vertex groups and mesh for one figure."""
     ar = bpy.data.armatures.new(g.name + '_rig'); ao = bpy.data.objects.new(g.name, ar); bpy.context.collection.objects.link(ao); bpy.context.view_layer.objects.active = ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); kids = {}
     for n, (par, pos) in g.B.items(): kids.setdefault(par, []).append(n)
@@ -311,7 +322,10 @@ def rig(g, x=0):
     for i, w in enumerate(g.W): [ob.vertex_groups[k].add([i], float(q), 'REPLACE') for k, q in w.items() if q > .01]
     mat = bpy.data.materials.get('paint') or bpy.data.materials.new('paint'); mat.use_nodes = True; nt = mat.node_tree
     if 'Vcol' not in nt.nodes: n = nt.nodes.new('ShaderNodeVertexColor'); n.name = 'Vcol'; n.layer_name = 'Col'; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); nt.links.new(n.outputs[0], b.inputs[0])
-    me.materials.append(mat); md = ob.modifiers.new('rig', 'ARMATURE'); md.object = ao; ob.parent = ao; return [ao, ob]
+    me.materials.append(mat); out = [ao, ob]
+    if far: lo = ob.copy(); lo.data = me.copy(); lo.name = lo.data.name = g.name + '_lo'; bpy.context.collection.objects.link(lo); m = lo.modifiers.new('few', 'DECIMATE'); m.ratio = far; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = lo; lo.select_set(True); bpy.ops.object.modifier_apply(modifier='few'); out.append(lo)
+    for o in out[1:]: md = o.modifiers.new('rig', 'ARMATURE'); md.object = ao; o.parent = ao
+    return out
 
 SK = ['#dda277', '#c08556', '#e9b98c', '#a56d47', '#cb9162']
 CAST = dict(
@@ -342,6 +356,32 @@ CAST = dict(
     sami=dict(h=1.00, head=.172, leg=.35, sw=.11, hw=.092, skin=SK[4], hair='#241f2c', top='#e6b04a', bot='#33508a', trim='#c2483c', fit='tunic', style='wrap', band='#5f7fae', band2='#e6b04a', child=True, nose=.075, slv=.85, sash='#c2483c', wide=1.0, hemz=.17),
     noor=dict(h=1.40, head=.156, leg=.40, sw=.110, hw=.092, skin=SK[4], hair='#ece8e4', top='#4f8a62', bot='#3f6a4e', trim='#f0c8c0', fit='robe', style='scarf', band='#f3efe0', fringe='#ece8e4', hoop=1, nose=.13, lean=.06, belly=.25, sash='#c9a56a', slv=.7, roll='#f0c8c0', flare=.5),
     tariq=dict(h=1.74, head=.152, leg=.46, sw=.118, hw=.088, skin=SK[2], hair='#33262c', top='#b9a7c9', bot='#6a5a7a', trim='#efe2c4', fit='tunic', style='short', line=.50, beard='full', nose=.13, slv=.95, cuff=1.4, sash='#6a5a7a', hemz=.26),
+)
+# everybody else who lives here
+MORE = dict(
+    # ---- at the top of the hill
+    bahir=dict(round=.232, h=1.47, head=.172, leg=.36, sw=.132, hw=.130, skin=SK[2], hair='#8d8a92', top='#a8323f', bot='#7a2434', trim='#dba63a', fit='robe', flare=.26, style='great', band='#f5efe2', band2='#2f6f8a', beard='full', beardc='#a09aa0', tash=.8, nose=.15, nosered=.2, belly=.5, sash='#dba63a', sashz=.20, slv=.95, cuff=1.12, roll='#dba63a', armw=1.0, wide=1.0),
+    latif=dict(h=1.92, head=.146, leg=.50, sw=.088, hw=.066, lean=.075, skin=SK[1], hair='#d9d4d6', top='#33446f', bot='#2b3658', trim='#d9c9a0', fit='robe', flare=.35, style='tallcap', band='#2b2f4a', band2='#e6d9b8', beard='long', beardc='#d9d4d6', nose=.21, slv=1., cuff=2.3, armw=.8, jaw=-.05),
+    jabir=dict(h=2.04, head=.164, leg=.46, sw=.158, hw=.122, belly=.35, fat=1.10, armw=1.5, skin=SK[3], hair='#241f2c', top='#d2a24c', bot='#7a2f3a', trim='#7a2f3a', fit='tunic', hemz=.21, style='wrap', band='#7a2f3a', band2='#d2a24c', beard='full', tash=.9, nose=.15, slv=.62, sash='#7a2f3a', shoe='#4a2f35', wide=1.0),
+    # ---- up when everybody else is in bed
+    siraj=dict(h=2.12, head=.144, leg=.53, sw=.080, hw=.058, skin=SK[4], hair='#2b2636', top='#56689c', bot='#d9cba6', trim='#d9cba6', fit='tunic', hemz=.29, style='short', line=.46, nose=.16, slv=.86, armw=.74, sash='#d99a3a', pants=1.4, jaw=-.04),
+    masud=dict(h=1.66, head=.166, leg=.41, sw=.134, hw=.116, belly=.8, fat=1.08, skin=SK[1], hair='#5a5560', top='#55506e', bot='#8f8468', trim='#c9a24a', shirt='#e9dfc8', fit='coat', hemz=.12, style='wrap', band='#a9b0c4', band2='#55506e', tash=1.2, nose=.17, nosered=.35, sash='#c9a24a', slv=.95, cuff=1.4, wide=1.0, shoe='#4a2f35'),
+    huda=dict(h=1.64, head=.156, leg=.45, sw=.108, hw=.098, skin=SK[0], hair='#3a2a30', top='#d9a84e', bot='#8a6a3a', trim='#f3ead6', fit='robe', style='scarf', band='#f3ead6', fringe='#3a2a30', nose=.10, belly=.25, slv=.72, roll='#f3ead6', sash='#5f8f8a', flare=.45),
+    # ---- old
+    dunya=dict(h=1.25, head=.166, leg=.36, lean=.10, sw=.105, hw=.104, belly=.3, skin=SK[3], hair='#f2ede4', top='#8f3350', bot='#5a2338', trim='#e6b04a', fit='robe', style='scarf', band='#2f5f7a', fringe='#f2ede4', hoop=1, nose=.17, slv=.95, cuff=1.9, sash='#e6b04a'),
+    yasin=dict(h=1.70, head=.155, leg=.45, sw=.105, hw=.090, lean=.03, skin=SK[0], hair='#f2ede4', top='#efe9d8', bot='#d9d2bd', trim='#86a58c', fit='robe', style='wrap', band='#f7f2e6', band2='#7fa088', beard='long', beardc='#f7f2ea', nose=.14, belly=.3, slv=1., cuff=1.8, flare=.45),
+    jiddo=dict(h=1.46, head=.152, leg=.42, lean=.13, sw=.090, hw=.076, skin=SK[1], hair='#f7f2ea', top='#b3a27e', bot='#8f7f62', trim='#e9dfc8', fit='robe', style='wrap', band='#e9e4d4', band2='#8f7f62', beard='long', beardc='#f7f2ea', nose=.24, armw=.75, slv=.95, cuff=1.7, flare=.4),
+    safiya=dict(h=1.66, head=.152, leg=.47, sw=.090, hw=.078, skin=SK[2], hair='#c9c4c8', top='#6a5a84', bot='#4f4468', trim='#d6c6dc', fit='robe', style='scarf', band='#dcd3e4', fringe='#c9c4c8', nose=.13, slv=1., cuff=1.35, flare=.38),
+    ghali=dict(h=1.70, head=.155, leg=.47, sw=.122, hw=.086, skin=SK[3], hair='#8d8a92', top='#2f5f7e', bot='#e6d9b8', trim='#e6d9b8', shirt='#d3e0de', sleeve='#d3e0de', fit='vest', style='wrap', band='#c2583c', band2='#2f5f7e', beard='full', beardc='#8d8a92', nose=.17, armw=1.2, slv=.7, sash='#c2583c', peg='R', shoe='#5a3a2a'),
+    # ---- in the thick of it
+    hanan=dict(h=1.64, head=.155, leg=.46, sw=.096, hw=.080, skin=SK[3], hair='#2b2636', top='#4a8a7c', bot='#2f5f56', trim='#f0e0b8', fit='robe', flare=.42, style='scarf', band='#e9cfa6', fringe='#2b2636', nose=.09, slv=.95, cuff=1.4, sash='#f0e0b8'),
+    shukri=dict(round=.238, h=1.74, head=.166, leg=.40, sw=.150, hw=.148, belly=.5, armw=1.45, skin=SK[4], hair='#2b2636', top='#eef0e2', bot='#b5522e', trim='#b5522e', fit='tunic', hemz=.21, style='cap', band='#f3ede2', band2='#b5522e', tash=.8, nose=.14, slv=.6, apron='#e2b45a', wide=1.02),
+    nasrin=dict(round=.212, h=1.44, head=.166, leg=.38, sw=.132, hw=.142, belly=.4, armw=1.2, skin=SK[4], top='#b54a78', bot='#7a2f52', trim='#f0c866', fit='robe', style='scarf', band='#f0e0b8', fringe='#2b2636', hoop=1, nose=.11, slv=.8, cuff=1.05, roll='#f0c866', flare=.30, sash='#f0c866', sashz=.24, wide=1.0),
+    sabir=dict(h=1.62, head=.158, leg=.42, sw=.150, hw=.112, belly=.35, fat=1.08, armw=1.45, skin=SK[3], hair='#2b2636', top='#7f9a72', bot='#e6d3a8', trim='#e6d3a8', fit='vest', style='wrap', band='#e6d3a8', band2='#7f9a72', beard='full', nose=.15, slv=.3, sash='#5f7fae', wide=.98),
+    # ---- not finished growing
+    anis=dict(h=1.72, head=.158, leg=.52, sw=.082, hw=.062, armw=.78, skin=SK[4], hair='#3a2a2c', top='#e9dcb8', bot='#7f93a8', trim='#c9b684', fit='tunic', hemz=.37, style='short', line=.38, nose=.15, slv=.70, sash='#c2783c', pants=1.32, shoe='#8a5a3c'),
+    nawal=dict(h=1.50, head=.162, leg=.46, sw=.092, hw=.074, skin=SK[3], hair='#241f2c', top='#2f88a4', bot='#f0e4cc', trim='#f0e4cc', fit='tunic', hemz=.30, style='scarf', band='#ec9a3c', fringe='#241f2c', nose=.08, slv=.6, roll='#f0e4cc', sash='#ec9a3c', pants=1.15),
+    bulbul=dict(h=.80, head=.148, leg=.29, sw=.118, hw=.108, belly=.55, skin=SK[1], hair='#3a2a2c', top='#efcf5e', bot='#c96a83', trim='#f7efd8', fit='tunic', hemz=.17, style='short', line=.50, child=True, nose=.06, slv=.85, wide=1.03, pants=1.1),
 )
 BEASTS = dict(fulful=dict(kind='goat', s=1., c1='#f1ebdf', c2='#3d3a44', c3='#4a4048', earL=1., earR=-.4), cat=dict(kind='cat', s=.42, c1='#e09a4a', c2='#b9662f', c3='#f6ead6'), cat2=dict(kind='cat', s=.42, c1='#8f97a6', c2='#5b6476', c3='#f1ebdf'))
 
@@ -375,11 +415,13 @@ if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[1] == 'look':
     for n in [q for q in sys.argv[2:] if q == 'camel']:
         reset(); seed(5); rig(camel(n, CAMEL)); [look(shots() + f'{n}_{v}.png', e, (0, -1.4, 1.7) if v == 'face' else (0, -.25, .95), 60, (760, 620)) for v, e in (('front', (1.6, -5, 2.0)), ('side', (5.2, -.6, 1.6)), ('back', (-3, 4.4, 2.2)), ('face', (1.5, -3.6, 2.0)))]
     for n in [q for q in sys.argv[2:] if q != 'camel']:
-        reset(); seed(5); rig(person(n, CAST[n])); h = CAST[n]['h']
+        reset(); seed(5); D = {**CAST, **MORE}; rig(person(n, D[n])); h = D[n]['h']
         for v, e in (('front', (.6, -5, h * .7)), ('side', (5, -.3, h * .7)), ('back', (-.6, 5, h * .75))): look(shots() + f'{n}_{v}.png', e, (0, 0, h * .56), 60, (520, 760))
 elif __name__ == '__main__':
     reset(); t = time.time(); obs = []
-    for n, p in CAST.items(): seed(5); obs += rig(person(n, p))
+    for n, p in CAST.items(): seed(5); obs += rig(person(n, p), 0 if n in ('tamra', 'captain') else .2)
     for n, p in BEASTS.items(): seed(5); obs += rig(beast(n, p))
     seed(5); obs += rig(camel('camel', CAMEL))
-    export('people', obs); reset(); seed(5); obs = [to_object(o) for o in small()]; export('small', obs, {}); print('  done', round(time.time() - t, 1), 's')
+    export('people', obs); reset(); obs = []                                                  # the rest of the town only come in for those who stay long enough to meet them
+    for n, p in MORE.items(): seed(5); obs += rig(person(n, p), .2)
+    export('neighbours', obs); reset(); seed(5); obs = [to_object(o) for o in small()]; export('small', obs, {}); print('  done', round(time.time() - t, 1), 's')

@@ -126,8 +126,7 @@ def window(g, x, z, w=.8, h=1.3, y=0, col=TEAL, shut=True, lit=True, pots=False)
         a, b = pick([(MADDER, SAFF), (INDIGO, C('#d9c08a')), (C('#8a3a4a'), C('#e0c890')), (C('#3f7468'), C('#e0b45c'))]); q = w * .62; L = R(.5, .72)
         cloth(g, lambda u, v: [x + (u - .5) * q, y - .185 - .012 * math.sin(u * 9) * v, z + .005 - v * L], 5, [(0, .10, a), (.10, .17, b), (.17, .80, a), (.80, .87, b), (.87, 1, a)], lambda u, v: .12 * v); r2 = q * .24; g.add([(x + r2 * k, y - .205, z - L * .48 + r2 * j) for k, j in ((-1, 0), (0, -1), (1, 0), (0, 1))], [(0, 1, 2, 3)], b, sway=.06, var=0, blotch=0); g.add([(x - q / 2, y - .02, z + .012), (x - q / 2, y - .19, z + .012), (x + q / 2, y - .19, z + .012), (x + q / 2, y - .02, z + .012)], [(0, 1, 2, 3)], a, var=0)
 
-def door(g, x, w=1.15, h=2.25, y=0, col=TEAL, z=0):
-    """Two leaves of old wood under a point, studded, in a square of plaster with glazed corners."""
+def _olddoor(g, x, w, h, y, col, z):
     wd = mix(col, WOOD, .42); P = np.array(keel(w, h, 10, x, z)); c = np.array([mix(wd * .72, wd, (b - z) / h) for a, b in P]); g.add(np.c_[P[:, 0], np.full(len(P), y - .02), P[:, 1]], [tuple(range(len(P)))], c)
     for i in range(1, 6): g.box((x - w / 2 + w * i / 6, y - .03, z + h * .4), (.05 if i == 3 else .022, .05 if i == 3 else .03, h * .78), wd * (.55 if i == 3 else .66), 0)
     for q in (.42, 1.02, 1.6):
@@ -136,6 +135,24 @@ def door(g, x, w=1.15, h=2.25, y=0, col=TEAL, z=0):
     for s in (-1, 1): g.lathe([(.05, 0), (.065, .03), (0, .05)], GOLD, 8, (x + s * w * .1, y - .09, z + 1.18))
     alfiz(g, w, h, y, mix(LIME, SAND, .3), x, z, .22, .11, tile=GLAZE if float(np.dot(col, [.3, .5, .2])) < .38 else LAPIS); g.box((x, y - .22, z + .06), (w + .5, .5, .13), mix(STONE, WHITE, .3), .03)
 
+def door(g, x, w=1.15, h=2.25, y=0, col=TEAL, z=0):
+    """Two leaves of old wood under a point, studded, in a square of plaster with glazed corners. They open."""
+    _olddoor(Geo('scrap'), x, w, h, y, col, z); leaves_(g, x, w, h, y, col, z)          # doors used to be painted shut. That one is still made, and thrown away, so that the dice fall as they did
+@own
+def leaves_(g, x, w, h, y, col, z):
+    wd = mix(col, WOOD, .42); P = keel(w, h, 10, x, z); arc = P[2:]; top = arc[5]; M_ = g.M[-1]; k = dict(leaf=True)
+    for s, H_ in ((1, [(x, z), (x + w / 2, z)] + arc[:6]), (-1, [(x, z), top] + arc[6:] + [(x - w / 2, z)])):
+        n = len(H_); cc = np.array([mix(wd * .72, wd, (b - z) / h) for a, b in H_]); g.add([(a, y - .045, b) for a, b in H_], [tuple(range(n))], cc, **k); g.add([(a, y - .006, b) for a, b in H_], [tuple(range(n))[::-1]], cc * .86, **k)
+        for i in range(n): a, b = H_[i], H_[(i + 1) % n]; g.add([(b[0], y - .045, b[1]), (a[0], y - .045, a[1]), (a[0], y - .006, a[1]), (b[0], y - .006, b[1])], [(0, 1, 2, 3)], wd * .6, var=0, **k)
+        for i in (1, 2): g.box((x + s * w * i / 6, y - .052, z + h * .4), (.022, .03, h * .78), wd * .66, 0, **k)
+        g.box((x + s * .016, y - .058, z + h * .42), (.030, .04, h * .82), wd * .55, 0, **k)
+        for q in (.42, 1.02, 1.6):
+            if q > h - .35: continue
+            g.box((x + s * w * .238, y - .066, z + q), (w * .46, .03, .08), mix(col, DARKW, .55), .01, **k)
+            for i in range(4): u, v, r = x + s * w * (.06 + .12 * i), z + q, .024; g.add([(u - r, y - .084, v), (u, y - .084, v - r), (u + r, y - .084, v), (u, y - .084, v + r)], [(0, 1, 2, 3)], GOLD, var=0, blotch=0, **k)
+        g.blob((x + s * w * .1, y - .088, z + 1.17), (.045, .034, .045), GOLD, 1, 0, **k); g.tube([(x + s * w * .1 + .05 * math.sin(a), y - .115, z + 1.12 - .05 * math.cos(a)) for a in np.linspace(0, TAU, 9)], .010, GOLD, 4, cap=False, **k)
+    alfiz(g, w, h, y, mix(LIME, SAND, .3), x, z, .22, .11, tile=GLAZE if float(np.dot(col, [.3, .5, .2])) < .38 else LAPIS); g.box((x, y - .22, z + .06), (w + .5, .5, .13), mix(STONE, WHITE, .3), .03)
+    q = g.xf([[x, y, z]])[0]; d = np.array(M_)[:3, :3] @ [0, -1, 0]; g.doors.append([round(float(v), 3) for v in (q[0], q[2], -q[1], math.atan2(d[0], -d[1]), w, h)])
 def lattice(g, x, z, w, h, y, col, n=5, lit=True):
     g.add([[x - w/2, y, z], [x + w/2, y, z], [x + w/2, y, z + h], [x - w/2, y, z + h]], [(0, 1, 2, 3)], C('#2c4450') if not lit else C('#4e6a6a'), glow=.9 if lit else 0, var=0, blotch=0)
     bars(g, [(x - w/2, z), (x + w/2, z), (x + w/2, z + h), (x - w/2, z + h)], y - .02, col, w / n * .92, .016)
