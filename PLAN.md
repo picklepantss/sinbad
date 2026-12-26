@@ -87,6 +87,19 @@ Port Marjan is not a real place in a real year, and nobody is checking dates. Th
   slatted packing crates, a net that looked like a football goal.
 - The same goes for words. Nobody says "ten past four". A sign is by order of the Sultan, not the Management.
 
+### What we learned by looking at old Sinbad cartoons
+The mood of the places, not their characters, stories or drawings:
+- **Ordinary houses are plain, small and crowded.** Only one building shows off, and it is the palace. Tiles and gold
+  mean more when most walls have none.
+- **Night is blue**, deep and clear, with small warm pools round the lamps. Not black, not purple.
+- **Where the town stops, the sand starts.** There is always somebody very small walking along the top of a dune.
+- **People do things together, sitting on the ground**: a drum, a dish, clapping, somebody dancing badly.
+- Clay jars, everywhere, in every corner nobody else wanted.
+- A story starts with its name over a painted sea.
+
+So, on the quay: a camel who has seen it before, and does not care for goats. After dark: a party that has to be
+silent, because there is a baby awake just over the wall. When you find out what that baby likes, it stops being silent.
+
 ## How it should look
 The rule of old cel animation: **inked, flat-coloured people in front of soft painted places.**
 - Places: gouache. Visible brush, lights that break at the edge like dry paint, white walls that stay

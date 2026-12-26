@@ -95,8 +95,11 @@ export const ACTS = {
   cradle(T, t) { const q = sin(t * 1.5); arms(T, -.15, -.35, 1.35, -.17, .35, 1.32); T.aLy = -.9; T.aRy = .9; T.hdX = .30; T.hdY = .22; T.hdZ = .12; T.spZ = q * .07; T.hipY = q * .06; T.chX = -.04; T.hy = -.008 * abs(q); },
   // in time with the drums over the wall: one step to a beat
   dance(T, t) { const q = sin(t * 5.44), c = abs(q), l = Math.max(0, q), r = Math.max(0, -q); arms(T, -2.15 - .25 * q, -.30, .85 + .35 * c, -2.15 + .25 * q, .30, .85 + .35 * c); T.hipY = q * .20; T.hipZ = q * .09; T.spZ = -q * .12; T.hdZ = q * .15; T.hdX = -.10; T.lLx = -.45 * l; T.kL = .85 * l; T.lRx = -.45 * r; T.kR = .85 * r; },
-  clap(T, t) { const c = abs(sin(t * 5.44)), o = .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
+  clap(T, t) { const c = abs(sin(t * 5.44)), o = this.soft ? .20 + .10 * c : .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
   // a hand goes out over the board, thinks better of it, and comes back
+  sitDrum(T, t) { ACTS.sit.call(this, T, t); const k = this.soft ? .22 : 1, h = max(0, sin(t * 5.44)) ** 3 * k, q = max(0, -sin(t * 10.88 + 1)) ** 3 * k; arms(T, -.98 + .30 * h, -.42, .92 + .34 * h, -.98 + .30 * q, .42, .92 + .34 * q); T.aLy = -.35; T.aRy = .35; T.hdX = .10 + .10 * h; T.hdZ = sin(t * 2.72) * .12 * (.4 + .6 * k); T.spZ = sin(t * 2.72) * .06 * (.4 + .6 * k); },
+  // clapping, when there's a baby about, is done without the last bit
+  sitClap(T, t) { ACTS.sit.call(this, T, t); const c = abs(sin(t * 5.44)), o = this.soft ? .20 + .10 * c : .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .12; T.spZ = sin(t * 2.72) * .08; T.hdX = -.06; },
   chess(T, t) { ACTS.sit.call(this, T, t); const k = (t * .13 + (this.seed || 0)) % 1, out = smooth(.30, .42, k) * smooth(.68, .54, k), up = smooth(.74, .80, k) * smooth(.97, .90, k); arms(T, -.80, -.58, 2.05, lerp(-.38, -1.02, out), lerp(.34, -.02, out), lerp(1.05, .42, out) + .05 * sin(t * 3) * out); T.aLy = -.25; T.hdX = .30 - .42 * up; T.hdZ = -.10 + .16 * up; T.spX = .14 + .12 * out; },
   lean(T, t) { arms(T, -.62, -.10, .95); T.aLy = .25; T.aRy = -.25; T.spX = .22; T.hdX = -.06 + sin(t * .9) * .03; T.hz = -.03; T.hipZ = .05; },
   tug(T, t) { const q = sin(t * 5); arms(T, -1.15 - .30 * q, -.18, .75 + .5 * q, -1.15 + .30 * q, .18, .75 - .5 * q); T.spX = -.05 + .06 * q; T.chY = .10 * q; T.hdX = -.05; },
@@ -105,6 +108,22 @@ export const ACTS = {
   push(T, t) { const q = sin(t * 1.6); arms(T, -1.25, -.05, .55 + .25 * q); T.spX = .20 + .10 * q; T.lLx = -.35; T.kL = .4; T.lRx = .30; T.kR = .1; T.hy = -.03; T.hdX = -.08; },
 };
 
+// ---------------------------------------------------------------- four legs, not in use
+// A camel. He looks at you, finds he has seen enough, and shuts his eyes about it.
+export class Camel extends Rig {
+  constructor(src, face, opt = {}) { super(src, face, { ...opt, front: 0 }); this.t = Math.random() * 20; this.act = 'idle'; this.P = {}; this.pff = 0; this.bored = 0; this.seen = 0; this.lookAt = null; }
+  tick(dt) {
+    dt = min(dt, .05); this.t += dt; const t = this.t, T = { ny: sin(t * .21) * .35, n2: sin(t * .33 + 1) * .12, hy: sin(t * .29 + 2) * .15, hx: -.02, hz: 0, jx: -.05, jz: 0, nx: sin(t * .9) * .012, eL: 0, eR: 0, tz: sin(t * .8) * .12 };
+    const m = (t * .055) % 1, ch = smooth(.02, .06, m) * smooth(.80, .74, m), c = t * 5.2; T.jx += (.07 + .07 * sin(c)) * ch; T.jz = cos(c) * .13 * ch; T.hz = cos(c) * .02 * ch; if (m > .82 && m < .90) T.nx += sin((m - .82) / .08 * PI) * .06;      // round and round, then down
+    if (((t * .27) % 1) < .05) T.eL = .7; if (((t * .19 + .4) % 1) < .05) T.eR = .7; if (((t * .11) % 1) < .06) T.tz = sin(t * 14) * .6;
+    let shut = false; this.bored -= dt; if (this.lookAt) {
+      this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()), y = clamp(Math.atan2(v.x, v.z - .9), -1.9, 1.9), x = clamp(-Math.atan2(v.y - 1.9, Math.hypot(v.x, v.z - 1.2)), -.25, .55); this.seen += dt; if (this.seen > 4.2 && !this.busy && !this.stern) { this.seen = 0; this.bored = 3.4; }
+      if (this.bored > 0 && !this.busy) { shut = true; T.ny = y * .18; T.n2 = -Math.sign(y || 1) * .30; T.hy = -Math.sign(y || 1) * .35; T.hx = -.30; } else { T.ny = y * .38; T.n2 = y * .26; T.hy = y * .34; T.hx = x * .8; }
+    } else this.seen = 0;
+    if (this.pff > 0) { this.pff -= dt; T.jx = .10 + .10 * sin(t * 62); T.jz = sin(t * 41) * .10; T.hz = sin(t * 34) * .09; T.hx -= .16; shut = true; }
+    const P = this.P; for (const n in T) P[n] = damp(P[n] ?? T[n], T[n], this.pff > 0 || n[0] === 'j' ? 30 : n[0] === 'e' || n[0] === 't' ? 9 : 2.6, dt); this.turn('neck', P.nx, P.ny, 0); this.turn('neck2', 0, P.n2, 0); this.turn('head', P.hx, P.hy, P.hz); this.turn('jaw', P.jx, 0, P.jz); this.turn('tail', 0, 0, P.tz); this.turn('earL', 0, 0, -P.eL); this.turn('earR', 0, 0, P.eR); this.face.shut = shut; this.face.tick(dt);
+  }
+}
 // ---------------------------------------------------------------- four legs
 export class Beast extends Rig {
   constructor(src, face, opt = {}) { super(src, face, { ...opt, front: 0 }); this.goat = !!opt.goat; this.k = opt.goat ? 1 : .42; this.t = Math.random() * 9; this.phase = 0; this.speed = 0; this.act = 'idle'; this.P = {}; this.point = 0; this.chew = 0; }

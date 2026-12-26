@@ -32,6 +32,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}}
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;z-index:7;font:400 clamp(40px,7vw,92px)/1 Rakkas,serif;color:#fff6df;text-shadow:0 2px 0 #7b3328,0 4px 0 rgba(36,26,44,.6),0 8px 40px rgba(20,16,40,.7);pointer-events:none;animation:fade .9s;transition:opacity .7s;padding:6vw}
 #card small{display:block;font:500 clamp(18px,2.2vw,28px)/1.35 Baloo,sans-serif;margin-top:.5em;color:#ffe9bd;text-shadow:0 1px 10px rgba(20,16,40,.9),0 0 3px #1a1428}
+#card span{display:block;font-size:.72em;line-height:1.5;color:#ffe2a0;margin-bottom:.12em;text-shadow:0 2px 0 rgba(36,26,44,.7),0 6px 30px rgba(20,16,40,.6)}
+#card.tale{place-content:start center;padding-top:13vh}
+@media (min-aspect-ratio:1/1){#card.tale{place-content:start end;padding:9vh 13vw 0 0}}
 #card.out{opacity:0}
 @keyframes fade{from{opacity:0}}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2.5px solid rgba(255,244,220,.5);z-index:3;pointer-events:none}

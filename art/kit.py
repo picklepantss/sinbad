@@ -162,6 +162,19 @@ def pot(g, x, y, z, r=.2, col=None, plant=False, tall=1.):
     g.lathe([(r * .55, 0), (r * .95, r * .7 * tall), (r * .9, r * 1.2 * tall), (r * .62, r * 1.5 * tall), (r * .8, r * 1.72 * tall), (r * .5, r * 1.68 * tall)], col, 10, (x, y, z))
     if plant: tuft(g, x, y, z + r * 1.6 * tall, r * 1.9, pick([LEAF, OLIVE, C('#4d8a5a')]), 11, pick([None, C('#c8473f'), C('#f3efe0'), None]))
 
+@own
+def jars(g, x, y, z, n=4, s=1., solid=True):
+    """Water, oil, more water. Somebody carried every one of these up from the harbour on their head."""
+    spots = []
+    for i in range(60):
+        r = R(.17, .30) * s; a, q = R(0, TAU), R(0, .30 + .16 * n) * s; p = (x + q * math.cos(a), y + q * math.sin(a) * .62)
+        if len(spots) >= n or any(math.hypot(p[0] - u, p[1] - v) < (r + e) * .98 for u, v, e in spots): continue
+        spots.append((*p, r)); c = pick([C('#c67a55'), C('#b9664a'), C('#d6a06c'), C('#a8573a'), C('#cf8f66')]); h = r * R(2.5, 3.4); k = R(.86, 1.05); dk = c * .86
+        with g.at(*p, z, rx=R(-.05, .05), ry=R(-.05, .05), rz=R(0, 6)):
+            g.lathe([(r * .42, 0), (r * .70, h * .14), (r * k, h * .42), (r * k * .97, h * .60), (r * .60, h * .80), (r * .36, h * .87), (r * .34, h * .95), (r * .52, h), (r * .40, h * .985), (r * .28, h * .93)], np.array([dk, c, c, mix(c, WHITE, .12), c, dk, c, mix(c, WHITE, .2), C('#4a2f2a'), C('#33201f')]), 12)
+            if R() < .6: [g.tube([(sx * r * .34, 0, h * .90), (sx * r * .72, 0, h * .88), (sx * r * .78, 0, h * .74)], r * .10, c, 5) for sx in (-1, 1)]
+        solid and g.colbox((*p, z + h * .4), (r * 1.7, r * 1.7, h * .8))
+
 def tuft(g, x, y, z, r, col, n=14, flower=None, sway=.35):
     for i in range(n):
         a = R(0, TAU); e = R(.25, 1.25); l = r * R(.7, 1.15); w = l * R(.13, .2); d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); s = np.array([-math.sin(a), math.cos(a), 0]) * w; b = np.array([x, y, z])
@@ -349,22 +362,40 @@ def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
         g.prism(P, -d / 2, -d / 2 + t, col, mix(col, WHITE, .4))
 
 def coralstone(g, x, z, y=0, n=8):
-    """Where the plaster has fallen: courses of coral block."""
+    """Where the plaster has fallen."""
+    worn(g, x, z + n * .034, y, .42 + n * .045, LIME * .97); g = Geo('scrap')                                         # it used to be loose bricks. They are still laid, out of sight, so that nothing after them moves
     for i in range(n): r = i // 3; g.box((x + (i % 3 - 1) * .36 + (r % 2) * .17 + R(-.02, .02), y - .012, z + r * .2), (R(.28, .34), .06, .16), mix(CORAL, SAND, R(0, .8)), .025, cell=9, var=.06)
 
-def house(g, x, y, w, d, h, col=WHITE, rz=0, z=0, par=0, solid=True):
+@own
+def worn(g, x, z, y, s, col, gap=.012):
+    """A place where the plaster has come away and nobody has minded: a few courses of stone, drawn round, and a crack going off."""
+    ink = mix(C('#a58a6a'), WOOD, .35)
+    def line(a, b, t=.011):
+        a, b = np.array(a), np.array(b); d = b - a; q = np.array([d[1], -d[0]]) / (np.linalg.norm(d) + 1e-6) * t; m = (a + b) / 2 + R(-.012, .012); g.add([(a[0] - q[0] * .5, y - gap, a[1] - q[1] * .5), (a[0] + q[0] * .5, y - gap, a[1] + q[1] * .5), (m[0] + q[0], y - gap, m[1] + q[1]), (b[0] + q[0] * .3, y - gap, b[1] + q[1] * .3), (b[0] - q[0] * .3, y - gap, b[1] - q[1] * .3), (m[0] - q[0], y - gap, m[1] - q[1])], [(0, 1, 2, 5), (5, 2, 3, 4)], ink, var=0, blotch=0)
+    done = []
+    for k in range(40):                                                        # drawn like somebody who got bored: a corner here, three sides there
+        w, h = R(.26, .48), R(.17, .27); u, v = R(-1, 1) * s * 1.15, R(-1, 1) * s * .7
+        if len(done) > 2 + s * 4 or any(abs(u - q[0]) < (w + q[2]) / 2 + .05 and abs(v - q[1]) < (h + q[3]) / 2 + .045 for q in done): continue
+        done.append((u, v, w, h)); c = [(x + u + sx * w / 2 + R(-.025, .025), z + v + sz * h / 2 + R(-.02, .02)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; miss = int(R(0, 7))
+        for i in range(4):
+            if i != miss: line(c[i], c[(i + 1) % 4])
+    a = R(.5, 1.2) * pick([-1, 1]); p = np.array([x + s * .9 * math.sin(a), z + s * .7]); 
+    for i in range(int(3 + s * 4)):
+        d = np.array([math.sin(a) * .5 + R(-.6, .6), 1.]) * R(.10, .22); t = np.array([d[1], -d[0]]); t = t / np.linalg.norm(t) * .014; k = p + d; g.add([(p[0] - t[0], y - gap, p[1] - t[1]), (p[0] + t[0], y - gap, p[1] + t[1]), (k[0] + t[0] * .8, y - gap, k[1] + t[1] * .8), (k[0] - t[0] * .8, y - gap, k[1] - t[1] * .8)], [(0, 1, 2, 3)], ink, var=0, blotch=0); p = k
+
+def house(g, x, y, w, d, h, col=WHITE, rz=0, z=0, par=0, solid=True, fine=False):
     """A plain coral-stone body. Its front wall lies at local y = -d/2; the caller dresses it."""
-    return _House(g, x, y, z, w, d, h, col, rz, par, solid)
+    return _House(g, x, y, z, w, d, h, col, rz, par, solid, fine)
 class _House:
-    def __init__(s, g, x, y, z, w, d, h, col, rz, par, solid):
-        col = wall(col); s.g, s.w, s.d, s.h = g, w, d, h; s.cm = g.at(x, y, z, rz=rz); s.cm.__enter__()
+    def __init__(s, g, x, y, z, w, d, h, col, rz, par, solid, fine=False):
+        col = wall(col); s.g, s.w, s.d, s.h, s.col, s.fine = g, w, d, h, col, fine; s.cm = g.at(x, y, z, rz=rz); s.cm.__enter__()
         g.box((0, 0, h / 2 - .3), (w, d, h + .6), col, .09, cell=.95, blotch=.045); g.box((0, 0, .14), (w + .12, d + .12, .5), mix(col, STONE, .55), .05)
         if solid:                                                              # the roof is a place, with a low wall round it
             g.colbox((0, 0, h / 2 - 1), (w, d, h + 2)); [g.colbox((a * (w - .3) / 2, b * (d - .3) / 2, h + .27), (w if b else .3, d if a else .3, .54)) for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0))]
         parapet(g, w, d, h, col, par); s.f = -d / 2
         for q in (-.52, -.12): g.box((0, -d / 2 - .02, h + q), (w + .04, .07, .06), mix(col, WHITE, .3), .01, cell=9)                  # a carved band under the roof
         n = int(w / .42); t = GLAZE if par == 0 else LAPIS if par == 2 else col * .80
-        for i in range(n): a, b, r = -w / 2 + w * (i + .5) / n, h - .32, .125; g.add([(a - r, -d / 2 - .014, b), (a, -d / 2 - .014, b - r), (a + r, -d / 2 - .014, b), (a, -d / 2 - .014, b + r)], [(0, 1, 2, 3)], t if i % 2 or par == 1 else mix(GOLD, col, .3), var=.02, blotch=0)
+        for i in range(n): a, b, r = -w / 2 + w * (i + .5) / n, h - .32, .125; (g if s.fine else Geo('scrap')).add([(a - r, -d / 2 - .014, b), (a, -d / 2 - .014, b - r), (a + r, -d / 2 - .014, b), (a, -d / 2 - .014, b + r)], [(0, 1, 2, 3)], t if i % 2 or par == 1 else mix(GOLD, col, .3), var=.02, blotch=0)
     def __enter__(s): return s
     def __exit__(s, *a): s.cm.__exit__(None, None, None)
     def side(s, k):

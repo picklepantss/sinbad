@@ -54,6 +54,7 @@ export class Sound {
   wing(v = .2) { this.noise('lowpass', 520, 130, .55, v); this.noise('bandpass', 260, 700, .30, v * .25, .8); }
   gull() { if (!this.on) return; const t = this.ac.currentTime; for (let i = 0, n = 2 + floor(random() * 3); i < n; i++) this.tone('triangle', 1500 + random() * 200, 900, .22, .018, t + i * .28); }
   sneeze() { this.noise('bandpass', 900, 3200, .16, .2, 1.2); this.tone('sawtooth', 420, 160, .16, .06); }
+  pfft(v = .34) { if (!this.on) return; const t = this.ac.currentTime; for (let i = 0; i < 13; i++) { const k = 1 - i / 15; this.noise('lowpass', 900 * k + 160, 240, .05, v * k, 2, t + i * .052); this.tone('sawtooth', 118 * k + 40, 58, .045, v * .30 * k, t + i * .052); } }
   meow() { this.tone('triangle', 620, 940, .16, .03); this.ac && this.tone('triangle', 940, 560, .3, .03, this.ac.currentTime + .15); }
   whistle() { if (!this.on) return; const t = this.ac.currentTime; this.tone('sine', 1500, 2350, .16, .06, t); this.tone('sine', 2350, 1750, .20, .07, t + .17); this.tone('sine', 1750, 2700, .15, .05, t + .38); }
   sizzle(v = 1) { this.noise('highpass', 3200, 6400, .9, .16 * v); this.tone('sawtooth', 120, 520, .5, .05 * v); }

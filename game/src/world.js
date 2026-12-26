@@ -6,13 +6,13 @@ import { sea, seaHour, makeSea, height } from './sea.js';
 import { Ground } from './player.js';
 import { Boat } from './sail.js';
 import { Qubqub } from './crab.js';
-import { Person, Beast, damp, clamp, smooth } from './body.js';
-import { Face, GoatFace, CatFace } from './face.js';
+import { Person, Beast, Camel, damp, clamp, smooth } from './body.js';
+import { Face, GoatFace, CatFace, CamelFace } from './face.js';
 import { CAST } from './cast.js';
 import { Aerie } from './rukh.js';
 const { sin, cos, PI, random, min, max, hypot, atan2 } = Math, V = new THREE.Vector3(), HIGH = new THREE.Vector3();
 export const ROUTE = { from: [13.2, 11.2], to: [-240, 540], raft: [-94, 209], arch: [-139, 328], dhow: [42, 9] };
-const FILES = [['brush.webp', 327550], ['sea.webp', 93118], ['sky-afternoon.webp', 96888], ['sky-sunset.webp', 103402], ['sky-night.webp', 94728], ['town.model.json', 5394650], ['pocket.model.json', 2842602], ['pocket.json', 2930], ['island.model.json', 1592942], ['people.model.json', 2246414], ['small.model.json', 25854], ['treats.model.json', 98434], ['lentil.model.json', 81534], ['dhow.model.json', 174594], ['skiff.model.json', 27030], ['raft.model.json', 54234], ['seaarch.model.json', 121650], ['town.json', 3171], ['island.json', 1735], ['lentil.json', 147], ['raft.json', 157], ['rukh.model.json', 473830], ['chick.model.json', 116650], ['nest.model.json', 604662], ['rukh.json', 384], ['chick.json', 161], ['nest.json', 277]];
+const FILES = [['brush.webp', 327550], ['sea.webp', 93118], ['sky-afternoon.webp', 96888], ['sky-sunset.webp', 103402], ['sky-night.webp', 94728], ['town.model.json', 7612502], ['pocket.model.json', 2827786], ['pocket.json', 2930], ['island.model.json', 1592942], ['people.model.json', 2319706], ['small.model.json', 39602], ['treats.model.json', 98434], ['lentil.model.json', 81534], ['dhow.model.json', 174594], ['skiff.model.json', 27030], ['raft.model.json', 54234], ['seaarch.model.json', 121650], ['town.json', 4460], ['island.json', 1735], ['lentil.json', 147], ['raft.json', 157], ['rukh.model.json', 473830], ['chick.model.json', 116650], ['nest.model.json', 604662], ['rukh.json', 384], ['chick.json', 161], ['nest.json', 277]];
 const text = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s).buffer; const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 // models travel squashed, as text. Browsers unsquash things themselves these days; the ones that don't get a small helper
 const bytes = async s => { const z = text(s); if (window.DecompressionStream) return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const u = (await import('../lib/gunzip.js')).gunzipSync(new Uint8Array(z)); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
@@ -83,4 +83,4 @@ export class Star {
     this.k = damp(this.k, this.g.visible ? this.vis : 0, 3, dt); this.f.quaternion.copy(cam.quaternion); this.a.rotation.z = t * .5; this.b.rotation.z = -t * .8; this.c.rotation.z = t * 1.4; const p = 1 + sin(t * 3.1) * .05; this.f.scale.setScalar(p * this.k); this.h1.material.opacity = .75 * this.k * (.9 + .1 * sin(t * 7)); this.h2.material.opacity = .22 * this.k; light.starPos.value.copy(this.pos); light.starK.value = this.g.visible ? this.k * (this.dim ?? 1) : 0;
   }
 }
-export function makePeople(A) { const src = {}; for (const o of A.people.scene.children) src[o.name] = o; return { person: (n, opt = {}) => { const c = CAST[n] || CAST[opt.as]; const p = new Person(src[opt.src || n], new Face({ ...c.face, ...(opt.face || {}) }), { h: c.h, townlit: opt.townlit ?? true, ink: opt.ink, act: opt.act }); p.name = n; return p; }, goat: () => new Beast(src.fulful, new GoatFace(), { goat: true }), cat: (n, asleep) => new Beast(src[n], new CatFace(asleep), { townlit: true }) }; }
+export function makePeople(A) { const src = {}; for (const o of A.people.scene.children) src[o.name] = o; return { person: (n, opt = {}) => { const c = CAST[n] || CAST[opt.as]; const p = new Person(src[opt.src || n], new Face({ ...c.face, ...(opt.face || {}) }), { h: c.h, townlit: opt.townlit ?? true, ink: opt.ink, act: opt.act }); p.name = n; return p; }, goat: () => new Beast(src.fulful, new GoatFace(), { goat: true }), cat: (n, asleep) => new Beast(src[n], new CatFace(asleep), { townlit: true }), camel: () => new Camel(src.camel, new CamelFace(), { townlit: true }) }; }

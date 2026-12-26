@@ -17,7 +17,7 @@ const HOURS = [
   { t: 0, sun: [-.62, .56, .50], sunCol: '#fff0cd', sunK: 1.02, sky: '#8f9bc9', skyK: .60, ground: '#b79a94', gK: .46, haze: '#cde4e6', hazeSun: '#f1efdc', hazeK: .0020, night: 0, ink: '#33222e' },
   { t: 1, sun: [-.86, .20, .47], sunCol: '#ffb877', sunK: 1.0, sky: '#7d7fb6', skyK: .62, ground: '#97838f', gK: .44, haze: '#aeb0b8', hazeSun: '#f3c08c', hazeK: .0026, night: .35, ink: '#2c1c30' },
   { t: 2, sun: [-.70, .22, .60], sunCol: '#8d8fc4', sunK: .42, sky: '#5a6aa8', skyK: .62, ground: '#4f5486', gK: .44, haze: '#4b638f', hazeSun: '#8a7a9a', hazeK: .0027, night: .85, ink: '#1c1730' },
-  { t: 3, sun: [.62, .60, .48], sunCol: '#a9c6f2', sunK: .60, sky: '#40589a', skyK: .60, ground: '#34406f', gK: .42, haze: '#365d86', hazeSun: '#5a86ab', hazeK: .0024, night: 1, ink: '#161328' },
+  { t: 3, sun: [.62, .60, .48], sunCol: '#a9c6f2', sunK: .60, sky: '#40589a', skyK: .60, ground: '#34406f', gK: .42, haze: '#2a56a0', hazeSun: '#4478bc', hazeK: .0024, night: 1, ink: '#161328' },
 ];
 const A = new THREE.Color(), B = new THREE.Color();
 export function setHour(t) {
@@ -92,7 +92,8 @@ void main(){
   float sh = softShadow(vec2(big, dry) * .0035, 0.); float ndl = dot(n, sunDir) + vSway * .15; float lit = smoothstep(-.02, .30, ndl + big * .45 + dry * .22) * sh;
   vec3 amb = mix(ground, sky, n.y * .5 + .5) * (1. + .12 * dry); vec3 col = alb * (amb + sunCol * lit);
   col += alb * sky * .22 * smoothstep(.25, .0, abs(lit - .5)) ;                                                                                    // a wet edge where light meets shade
-  float w = vC.a * smoothstep(.15, .9, night); col += alb * warm * w * (1.25 + .5 * big);
+  float mn = smoothstep(.4, 1., night); float dye = (max(vC.r, max(vC.g, vC.b)) - min(vC.r, min(vC.g, vC.b))) / max(.05, max(vC.r, max(vC.g, vC.b))); dye *= 1. - smoothstep(.50, .62, vC.g / max(.02, vC.r)) * step(vC.g, vC.r); col = mix(col, dot(col, vec3(.25, .60, .15)) * vec3(.26, .74, 2.35), (.90 - .50 * smoothstep(.48, .92, dye)) * mn);      // by moonlight a pale wall, or a dune, is as blue as the sky; what has been dyed or has leaves keeps a little of itself
+  float w = vC.a * smoothstep(.15, .9, night); w = mix(w, w * w * 1.15, mn); col += alb * mix(warm, vec3(1., .66, .20), mn) * w * (1.25 + .5 * big);                             // and a lamp is a pool you walk through, not a wash over the wall
   vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
   col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
@@ -176,7 +177,7 @@ export const sky = { a: { value: null }, b: { value: null }, n: { value: null },
 export const SKYFN = `
 uniform sampler2D skyA, skyB, skyN; uniform float skyMix;
 vec3 skyAt(vec3 d){ float u = atan(d.x, d.z) / 6.2831853 + .5; float e = asin(clamp(d.y, -1., 1.)) * 57.29578; float v = clamp((e + 4.) / 86., .012, .995); vec2 q = vec2(u, v);
-  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
+  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); n = mix(n, dot(n, vec3(.3, .5, .2)) * vec3(.20, .68, 2.5), .62); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
 export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix };
 export function skyDome() {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...light, ...skyUni, moon: sky.moon, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,

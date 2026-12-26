@@ -1,12 +1,13 @@
 // The people of Port Marjan, what they are doing, and what they will say about it.
 import * as THREE from 'three';
-import { painted, glow } from './paint.js';
+import { painted, glow, cel } from './paint.js';
 import { damp, dampAng, clamp, smooth } from './body.js';
+import { wait } from './stage.js';
 const { sin, cos, PI, hypot, atan2, random, max, min, abs } = Math;
 export const COL = { Tamra: '#ffd97a', Sitti: '#ffb9a0', Nuri: '#9fd8ff', Halima: '#ffd0a0', Idris: '#c9e4c0', 'Master Badr': '#c8c6ff', Yunus: '#ffc2c2', Yusuf: '#ffc2c2', Salim: '#d6eb9a', Faraj: '#ffb27a', Layla: '#e3c4ff', Zuzu: '#ffb3d0', Karim: '#b8e8a8', Porter: '#e0d2bc', Qubqub: '#ffc0a8', Captain: '#cfe0f0',
-  Daoud: '#a8dcc8', Zaman: '#dcb8f0', Rima: '#a8e4f0', Hadi: '#f0dc90', Parrot: '#a0f0a0', Samira: '#b0c4ff', Amina: '#ffbf98', Zayd: '#dce8a8', Zaki: '#ffb8a8', Mimi: '#c8f0b0', Sami: '#ffe098', Noor: '#b0ecc0', Tariq: '#dccdf0' };
+  Daoud: '#a8dcc8', Zaman: '#dcb8f0', Rima: '#a8e4f0', Hadi: '#f0dc90', Parrot: '#a0f0a0', Samira: '#b0c4ff', Amina: '#ffbf98', Zayd: '#dce8a8', Zaki: '#ffb8a8', Mimi: '#c8f0b0', Sami: '#ffe098', Noor: '#b0ecc0', Tariq: '#dccdf0', Camel: '#e8c896' };
 export const PITCH = { Tamra: 1.35, Sitti: .92, Nuri: .55, Halima: 1.0, Idris: .5, 'Master Badr': .72, Yunus: .62, Yusuf: .60, Salim: .82, Faraj: .78, Layla: 1.12, Zuzu: 1.6, Karim: 1.5, Porter: .48, Qubqub: .30, Captain: .5,
-  Daoud: .55, Zaman: .74, Rima: 1.15, Hadi: .84, Parrot: 1.9, Samira: .95, Amina: .98, Zayd: .52, Zaki: .6, Mimi: 1.62, Sami: 1.7, Noor: 1.02, Tariq: .7 };
+  Daoud: .55, Zaman: .74, Rima: 1.15, Hadi: .84, Parrot: 1.9, Samira: .95, Amina: .98, Zayd: .52, Zaki: .6, Mimi: 1.62, Sami: 1.7, Noor: 1.02, Tariq: .7, Camel: .26 };
 const T = 'Tamra';
 // Each entry is one little exchange. [who, words, face]
 const DAY = {
@@ -30,6 +31,7 @@ const DAY = {
   mimi: [[['Mimi', 'Kick it! Kick it back!', 'glad'], ['Sami', 'Not *hard!* She kicks it hard!', 'worry']], [['Sami', 'We used to have a good ball. It went over the wall by the green door.', 'sad'], [T, 'Did you knock?', 'wonder'], ['Mimi', 'It’s a *door.*', 'worry']], [['Mimi', 'I’m winning.', 'proud'], ['Sami', 'We’re on the same side.', 'dry'], ['Mimi', 'I’m winning on it.', 'glad']]],
   noor: [[[T, 'I thought this was just a door.', 'wonder'], ['Noor', 'It *is* just a door.', 'happy'], ['Noor', 'From that side.', 'sly']], [['Noor', 'Eleven balls have come over that wall. I planted them. You never know.', 'calm']], [['Noor', 'Everybody walks past. That’s how it got to be so nice.', 'happy']]],
   tariq: [[['Tariq', 'Drums, parrots, goats. Look at her. Sleeps through the lot.', 'sleepy'], [T, 'What about at night?', 'wonder'], ['Tariq', 'At night it’s lovely and quiet.', 'sleepy'], ['Tariq', '…We don’t talk about the night.', 'sad']], [['Tariq', 'Sugared almonds? I made them in the middle of the night. *All* the middles of *all* the nights.', 'sleepy']]],
+  camel: [[[T, 'Hello! Have you come far?', 'happy'], ['Camel', '…', 'calm'], [T, 'He says *yes.*', 'dry']], [[T, 'What’s it like, the desert?', 'wonder'], ['Camel', '*Hhhhhhhhh.*', 'calm'], [T, '*That* big?', 'shock']], [[T, 'This is Fulful. He’s a goat.', 'happy'], ['Camel', '…', 'calm'], [T, 'He’s *heard* of you, Fulful.', 'dry']], [[T, 'Are you waiting for somebody?', 'wonder'], ['Camel', '…', 'calm'], [T, 'He’s forgotten.', 'sad']]],
   sitti: [[['Sitti', 'The goat is pointing and you’re standing.', 'dry']], [['Sitti', 'Supper is when you’re back. That’s how supper works.', 'calm']], [['Sitti', 'I sailed that boat round the world once.', 'proud'], [T, 'The whole world?', 'wonder'], ['Sitti', 'Most of it. There was a queue.', 'dry']]],
 };
 const NIGHT = {
@@ -52,10 +54,28 @@ const NIGHT = {
   mimi: [[['Mimi', '*Shhh.* We’re asleep.', 'calm'], ['Sami', 'We’re not.', 'dry'], ['Mimi', '*Shhh!*', 'cross']]],
   noor: [[['Noor', 'She never cries in the *daytime.* Have you noticed?', 'think']]],
   tariq: [[['Tariq', 'Four nights. We’ve tried quiet. We’ve tried *more* quiet.', 'sad'], [T, 'She slept all *day.*', 'wonder'], ['Tariq', 'All day. Through the drums, and the parrot, and the *goat…*', 'sleepy']], [['Tariq', 'Whatever you do, don’t make a *sound.*', 'worry']]],
+  camel: [[[T, 'There’s an *island* in the harbour!', 'glad'], ['Camel', '…', 'calm'], [T, 'He’s seen one.', 'dry']], [[T, 'She’s got six knees.', 'proud'], ['Camel', '…', 'calm'], [T, 'He’d like to know what she *does* with them.', 'think']]],
   sitti: [[['Sitti', 'One lamp. That’s how you get to seven.', 'calm']], [['Sitti', 'You wiped its feet?', 'dry'], [T, 'She’s got six.', 'worry'], ['Sitti', 'Then you’d better start early.', 'sly']]],
+};
+// The harbour has its light back, so there is a party on the quay. There is also a baby awake just over the wall
+const RING = {
+  faraj: [[['Faraj', '*Shhh.* It’s a party.', 'happy'], [T, 'I can’t *hear* it.', 'wonder'], ['Faraj', 'Thank you. We’ve been practising.', 'proud']], [['Faraj', 'I’m using one finger. The *small* one.', 'proud']]],
+  halima: [[['Halima', 'We’re dancing on account of the lamp. *Quietly,* on account of the baby.', 'happy'], [T, 'What baby?', 'wonder'], ['Halima', 'Through the gate, up the stairs. Four nights awake, poor mite.', 'sad']], [['Halima', 'Clap with us, love. Only don’t let them *touch.*', 'happy']]],
+  yunus: [[['Yunus', '*Tea?*', 'happy'], [T, 'Why are you whispering?', 'wonder'], ['Yunus', 'It’s quiet tea.', 'proud']]],
+  salim: [[['Salim', 'This is the loud bit.', 'glad'], [T, '…', 'think'], ['Salim', 'That was it.', 'calm']]],
+  porter: [[['Porter', 'I sat down.', 'wonder'], [T, 'You sat *down!*', 'glad'], ['Porter', 'It’s where the food is.', 'happy']]],
+  layla: [[['Layla', 'One lamp, and look at us. Imagine *seven.*', 'happy'], [T, 'Will there be drums?', 'wonder'], ['Layla', 'There *are* drums.', 'dry']]],
+  zuzu: [[['Zuzu', '*We’re dancing quietly!*', 'glad'], ['Karim', 'She trod on my foot and I didn’t say *anything.*', 'proud']]],
 };
 // the same people, once they have found out what the noise is for
 const LOUD = {
+  faraj: [[['Faraj', '*NOW* YOU CAN HEAR IT!', 'glad']], [['Faraj', 'I’m using *BOTH HANDS!*', 'glad']]],
+  halima: [[['Halima', 'She only sleeps when it’s *LOUD?* I’ve got nine brothers! Why did nobody *ASK?*', 'glad']]],
+  yunus: [[['Yunus', 'TEA?', 'glad'], [T, '*WHAT?*', 'wonder'], ['Yunus', '*TEA!*', 'glad']]],
+  salim: [[['Salim', '*THIS* IS THE LOUD BIT!', 'glad']]],
+  porter: [[['Porter', 'I got up again!', 'glad'], [T, 'To go home?', 'wonder'], ['Porter', 'To *DANCE!*', 'glad']]],
+  layla: [[['Layla', 'They’ll hear us on the *MOON!*', 'glad']]],
+  zuzu: [[['Zuzu', 'I’m singing as LOUD as I LIKE!', 'glad'], ['Karim', 'She *is.*', 'dry']]],
   daoud: [[['Daoud', 'I have shut this gate a hundred times tonight.', 'proud'], ['Daoud', 'It’s the best night of my *life.*', 'glad']], [['Daoud', 'Girl. One. Goat. One. Noise. *Plenty.*', 'proud']]],
   zaman: [[['Zaman', 'I’ve told the elephant it’s *every* hour at once. It has never been so late!', 'glad']]],
   rima: [[['Rima', 'I let the thunder out. Only a little.', 'happy'], [T, 'What about the *roof?*', 'shock'], ['Rima', 'Only a *little* roof.', 'sly']]],
@@ -67,7 +87,7 @@ const LOUD = {
   tariq: [[['Tariq', 'Zzz…', 'sleep'], [T, 'He’s gone as well.', 'happy']]],
 };
 const LIFT = { salim: .5, faraj: .5, layla: .42 };                          // stallholders stand on a crate, or you'd never see them
-const NAME = { nuri: 'Nuri', halima: 'Halima', faraj: 'Faraj', salim: 'Salim', layla: 'Layla', yunus: 'Yunus', idris: 'Idris', badr: 'Master Badr', zuzu: 'Zuzu', karim: 'Karim', porter: 'Porter', sitti: 'Sitti', daoud: 'Daoud', zaman: 'Zaman', rima: 'Rima', hadi: 'Hadi', samira: 'Samira', amina: 'Amina', zayd: 'Zayd', zaki: 'Zaki', mimi: 'Mimi', sami: 'Sami', noor: 'Noor', tariq: 'Tariq' };
+const NAME = { nuri: 'Nuri', halima: 'Halima', faraj: 'Faraj', salim: 'Salim', layla: 'Layla', yunus: 'Yunus', idris: 'Idris', badr: 'Master Badr', zuzu: 'Zuzu', karim: 'Karim', porter: 'Porter', sitti: 'Sitti', daoud: 'Daoud', zaman: 'Zaman', rima: 'Rima', hadi: 'Hadi', samira: 'Samira', amina: 'Amina', zayd: 'Zayd', zaki: 'Zaki', mimi: 'Mimi', sami: 'Sami', noor: 'Noor', tariq: 'Tariq', camel: 'Camel' };
 const PALS = { zuzu: ['karim'], samira: ['amina'], zayd: ['zaki'], mimi: ['sami'] };      // some people come in pairs
 export class Folk {
   constructor(W, make) {
@@ -76,6 +96,7 @@ export class Folk {
     this.list.idris.p.face.set('sleep'); this.list.idris.y = 1.2; const L = this.list; L.faraj.p.onSneeze = () => { if (this.near(L.faraj) < 26) { W.sound?.sneeze(); W.puff(this.wp(L.faraj, 1.1, .7), { n: 5, col: '#f0a52e', size: .8, spread: .6 }); } };
     this.bread = W.piece('bread'); W.town.add(this.bread); const tray = W.piece('tray'); L.yunus.p.attach('handR', tray, 0, .10, .02); this.baskets = W.piece('baskets'); this.baskets.position.set(0, 0, 0); L.porter.p.attach('head', this.baskets, 0, .30, 0); this.fish = W.piece('fish'); this.fish.position.set(25.6, 1.26, -1.9); this.fish.rotation.set(0, .6, .12); W.town.add(this.fish);
     this.cat = make.cat('cat'); this.cat.act = 'sit'; this.cat.root.position.set(26.2, 1.2, -2.6); this.cat.root.rotation.y = -.7; W.town.add(this.cat.root); this.cat2 = make.cat('cat2', true); this.cat2.act = 'curl'; this.cat2.root.position.set(8.3, 1.2, -1.0); this.cat2.root.rotation.y = 1; W.town.add(this.cat2.root); this.rug = this.makeRug(); W.town.add(this.rug);
+    { const p = make.camel(), s = [17.4, 1.2, -10.9]; W.town.add(p.root); this.list.camel = { n: 'camel', name: 'Camel', p, x: s[0], y: s[1], z: s[2], yaw: 0, base: 'idle', i: 0, r: 3.0 }; this.rile = 0; this.put(this.list.camel); }
     this.settle(); this.kids = { a: 0, on: true, stop: 0 }; this.port = { u: 0, dir: 1 }; this.goatNear = 0;
   }
   makeRug() {                                                                 // every knot keeps its own colour: a toothed border, and one stepped star in the middle
@@ -88,18 +109,41 @@ export class Folk {
   near(q) { const e = this.W.eye || { x: 0, y: 0, z: 0 }; return hypot(e.x - q.x, e.z - q.z, e.y - q.y - 1); }
   by(name) { return Object.values(this.list).find(q => q.name === name); }
   group(q) { return [q, ...(PALS[q.n] || []).map(n => this.list[n])]; }
-  next(q) { const L = this.loud && LOUD[q.n] || (this.night ? NIGHT : DAY)[q.n]; if (!L) return null; const c = L[q.i % L.length]; q.i++; return c; }
+  next(q) { const N = this.night ? NIGHT : DAY, L = this.loud && LOUD[q.n] || (this.ring && RING[q.n] ? q.n === 'porter' ? RING.porter : this.both[q.n] ??= [...RING[q.n], ...N[q.n]] : N[q.n]); if (!L) return null; const c = L[q.i % L.length]; q.i++; return c; }
   tick(dt, t, cam) {
     const L = this.list, W = this.W, eye = W.eye; const out = cam.position.z > -20 && cam.position.y < 11, far = q => q.inner && out || cam.position.distanceToSquared(q.p.root.position) > 58 * 58;      // nobody can see round a wall
     // Nuri looks away; the moment he does, up it goes.
     const N = L.nuri; const c = this.rugOut ? .5 : (t * .085) % 1, away = c > .30 && c < .86; if (!N.talk) { N.yaw = dampAng(N.yaw, away ? -.95 : 1.55 - PI, 2.6, dt); } else N.yaw = dampAng(N.yaw, atan2(eye.x - N.x, eye.z - N.z), 4, dt); const lookR = !N.talk && !away; if (!this.rugOut) this.rugY = damp(this.rugY, lookR ? 0 : N.talk ? .8 : 1, lookR ? 9 : 1.6, dt); const R = this.rug, ry = this.rugY; if (this.rugOut) this.rugY = 1; else R.position.set(this.rugAt[0] + sin(t * .5) * .25 * ry, this.rugAt[1] + ry * (.85 + sin(t * 1.7) * .10), this.rugAt[2]); if (!this.rugOut) R.rotation.set(sin(t * 1.1) * .05 * ry, .1 + sin(t * .4) * .3 * ry, sin(t * .9) * .06 * ry); const a = R.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x = this.rugP[i * 3], z = this.rugP[i * 3 + 2]; a.array[i * 3 + 1] = ry * (.07 * sin(x * 4.4 - t * 5.5) + .03 * sin(z * 6 + t * 4)) + (1 - ry) * .012 * sin(x * 9 + z * 7); } a.needsUpdate = true;
     // Zuzu and Karim chase each other round the market, and stop to stare
-    const K = this.kids, z = L.zuzu, k = L.karim, ok = q => { const u = q * PI * 2; return [2.5 + cos(u) * 9.5, -4.6 + sin(u) * 1.35]; }; if (z.talk || k.talk || this.night) K.stop = damp(K.stop, 1, 6, dt); else K.stop = damp(K.stop, sin(t * .23) > .82 ? 1 : 0, 3, dt); const v = 3.3 * (1 - K.stop); K.a = (K.a + dt * v / 40) % 1; for (const [q, lag] of [[z, 0], [k, .038]]) { const u = (K.a - lag + 1) % 1, [x, zz] = ok(u), [x2, z2] = ok(u + .004); q.x = x; q.z = zz; q.p.speed = v > .3 ? v : 0; if (v > .3) { q.yaw = dampAng(q.yaw, atan2(x2 - x, z2 - zz), 9, dt); q.p.act = 'idle'; } else { q.yaw = dampAng(q.yaw, atan2(eye.x - x, eye.z - zz), 5, dt); if (!q.talk) q.p.act = this.night ? (q === z ? 'hop' : 'waveBig') : 'idle'; } }
+    if (this.ring) this.party(dt, t, eye); const K = this.kids, z = L.zuzu, k = L.karim, ok = q => { const u = q * PI * 2; return [2.5 + cos(u) * 9.5, -4.6 + sin(u) * 1.35]; }; if (z.talk || k.talk || this.night) K.stop = damp(K.stop, 1, 6, dt); else K.stop = damp(K.stop, sin(t * .23) > .82 ? 1 : 0, 3, dt); const v = 3.3 * (1 - K.stop); K.a = (K.a + dt * v / 40) % 1; for (const [q, lag] of this.ring ? [] : [[z, 0], [k, .038]]) { const u = (K.a - lag + 1) % 1, [x, zz] = ok(u), [x2, z2] = ok(u + .004); q.x = x; q.z = zz; q.p.speed = v > .3 ? v : 0; if (v > .3) { q.yaw = dampAng(q.yaw, atan2(x2 - x, z2 - zz), 9, dt); q.p.act = 'idle'; } else { q.yaw = dampAng(q.yaw, atan2(eye.x - x, eye.z - zz), 5, dt); if (!q.talk) q.p.act = this.night ? (q === z ? 'hop' : 'waveBig') : 'idle'; } }
     if (!this.night) { z.p.face.set(z.talk ? z.mood : 'glad'); k.p.face.set(k.talk ? k.mood : 'happy'); }
     // the porter, up and down
-    const q = L.porter, B = this.port; if (this.night) { q.p.speed = 0; q.p.act = q.talk ? 'idle' : 'hips'; q.yaw = dampAng(q.yaw, 0, 2, dt); q.x = 6.7; q.z = -1.9; } else { const near = hypot(eye.x - q.x, eye.z - q.z), sp = q.talk ? 0 : 1.15; const goal = B.dir > 0 ? 29 : -20; q.x += B.dir * sp * dt; q.z = damp(q.z, -6.6 + (near < 2.2 && !q.talk ? (eye.z > q.z ? -.7 : .7) : 0), 2, dt); q.p.speed = sp; q.p.act = 'carry'; q.p.over = q.p.over || (TT => { TT.aLx = TT.aRx = -.6; TT.aLz = 1.62; TT.aRz = -1.62; TT.eL = TT.eR = 1.05; TT.hdX = TT.hdZ = 0; TT.hdY *= .2; }); if ((goal - q.x) * B.dir < 0) B.dir *= -1; q.yaw = dampAng(q.yaw, q.talk ? atan2(eye.x - q.x, eye.z - q.z) : B.dir * PI / 2, 4, dt); }
+    const q = L.porter, B = this.port; if (this.ring) q.p.speed = 0; else if (this.night) { q.p.speed = 0; q.p.act = q.talk ? 'idle' : 'hips'; q.yaw = dampAng(q.yaw, 0, 2, dt); q.x = 6.7; q.z = -1.9; } else { const near = hypot(eye.x - q.x, eye.z - q.z), sp = q.talk ? 0 : 1.15; const goal = B.dir > 0 ? 29 : -20; q.x += B.dir * sp * dt; q.z = damp(q.z, -6.6 + (near < 2.2 && !q.talk ? (eye.z > q.z ? -.7 : .7) : 0), 2, dt); q.p.speed = sp; q.p.act = 'carry'; q.p.over = q.p.over || (TT => { TT.aLx = TT.aRx = -.6; TT.aLz = 1.62; TT.aRz = -1.62; TT.eL = TT.eR = 1.05; TT.hdX = TT.hdZ = 0; TT.hdY *= .2; }); if ((goal - q.x) * B.dir < 0) B.dir *= -1; q.yaw = dampAng(q.yaw, q.talk ? atan2(eye.x - q.x, eye.z - q.z) : B.dir * PI / 2, 4, dt); }
     for (const n in L) { const q = L[n]; if (q.hidden) { q.p.root.visible = false; continue; } const fr = far(q); q.p.root.visible = !fr; if (fr) continue; const d = this.near(q); q.p.lookAt = q.asleep && !q.talk ? null : (d < 5.5 || q.talk || q.stare) && !['stargaze', 'spice'].includes(q.p.act) ? (q.stare && !q.talk ? q.stare : eye) : null; if (q.p.act === 'carry') q.p.lookAt = null; q.p.busy = !!q.talk; q.p.talking = q.talk === 2; this.put(q); q.p.tick(dt); if (!q.talk && !q.keep && !['zuzu', 'karim', 'faraj'].includes(n)) q.p.face.set(q.asleep ? 'sleep' : q.mien || 'calm'); }
-    const h = L.halima, bt = h.p.act === 'bread' ? h.p.toss || 0 : 0; this.bread.position.set(h.x + sin(h.yaw) * .62, h.y + .98 + bt * .85, h.z + cos(h.yaw) * .62); this.bread.rotation.set(sin(t * 3) * .2, t * 5, 0); this.bread.visible = h.p.root.visible && h.p.act === 'bread'; this.baskets.visible = !this.night; if (cam.position.distanceTo(this.cat.root.position) < 40) { this.cat.lookAt = V.set(25.6, 1.3, -1.9); this.cat.tick(dt); } if (cam.position.distanceTo(this.cat2.root.position) < 40) this.cat2.tick(dt);
+    this.camel(dt, L.camel); const h = L.halima, bt = h.p.act === 'bread' ? h.p.toss || 0 : 0; this.bread.position.set(h.x + sin(h.yaw) * .62, h.y + .98 + bt * .85, h.z + cos(h.yaw) * .62); this.bread.rotation.set(sin(t * 3) * .2, t * 5, 0); this.bread.visible = h.p.root.visible && h.p.act === 'bread'; this.baskets.visible = !this.night; if (cam.position.distanceTo(this.cat.root.position) < 40) { this.cat.lookAt = V.set(25.6, 1.3, -1.9); this.cat.tick(dt); } if (cam.position.distanceTo(this.cat2.root.position) < 40) this.cat2.tick(dt);
+  }
+  // Everyone round one lamp. Without a sound, until somebody finds out that sound is what's wanted
+  gather() {
+    if (this.ring) return; const W = this.W, L = this.list, C = this.ringAt = new THREE.Vector3(2.3, 1.2, -4.9); this.both = {}; this.ring = new THREE.Group(); this.ring.position.copy(C); W.town.add(this.ring); const mat = this.mat(), glass = cel(), lamp = W.piece('handlamp', false, glass), dish = W.piece('dish'), dish2 = W.piece('dish'), drum = W.piece('drum'); lamp.position.set(0, .57, 0); glass.uniforms.soft.value = 1; glass.uniforms.lit.value = 1; dish.position.set(1.02, .05, .62); dish2.position.set(-.30, .05, -1.15); dish2.rotation.y = 2; this.ring.add(mat, lamp, dish, dish2); L.faraj.p.root.add(drum); drum.position.set(0, .03, .40); drum.rotation.x = .16;
+    const S = (n, a, r, act) => { const q = L[n]; a *= PI / 180; Object.assign(q, { x: C.x + sin(a) * r, z: C.z + cos(a) * r, y: 1.2, yaw: a + PI, i: 0, mien: 'happy', sits: act.startsWith('sit') }); q.a = a; q.p.act = q.base = act; q.p.over = null; }; S('faraj', 92, 2.15, 'sitDrum'); S('yunus', 134, 2.2, 'sitClap'); S('porter', 176, 2.25, 'sitClap'); S('halima', 214, 2.05, 'clap'); S('salim', 48, 2.05, 'clap'); S('layla', 255, 1.15, 'dance'); S('zuzu', 15, 1.2, 'dance'); S('karim', -40, 1.3, 'dance');
+    this.settle(); for (const n of ['faraj', 'yunus', 'porter']) L[n].y += .02;
+  }
+  mat() {                                                                     // plaited straw, and one red ring where somebody ran out of straw
+    const N = 56, R = [0, .32, .64, .96, 1.28, 1.60, 1.92, 2.10, 2.42, 2.62], K = ['#c9a263', '#d8b677', '#cda768', '#dcbc80', '#c9a263', '#d5b274', '#a8433a', '#d8b677', '#b98f52'].map(q => new THREE.Color(q)), P = [], c = [], col = new THREE.Color();
+    for (let i = 0; i < 9; i++) for (let j = 0; j < N; j++) { const a = (j + (i % 2) * .5) / N * PI * 2, b = a + PI * 2 / N, q = (r, h) => [sin(h) * r, 0, cos(h) * r]; P.push(...q(R[i], a), ...q(R[i + 1], a), ...q(R[i + 1], b), ...q(R[i], a), ...q(R[i + 1], b), ...q(R[i], b)); col.copy(K[i]).multiplyScalar(j % 2 ? 1 : .91); for (let v = 0; v < 6; v++) c.push(col.r, col.g, col.b, .12); }
+    const g = new THREE.BufferGeometry(), n = P.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [0, 1, 0]).flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); const m = new THREE.Mesh(g, painted()); m.receiveShadow = true; m.position.y = .035; return m;
+  }
+  party(dt, t, eye) {
+    const L = this.list, C = this.ringAt, soft = !this.loud; this.ring.visible = true; for (const n of ['faraj', 'yunus', 'porter', 'halima', 'salim', 'layla', 'zuzu', 'karim']) { const q = L[n]; q.p.soft = soft; if (q.sits) continue; const w = { layla: .16, zuzu: -.32, karim: -.32 }[n] || 0; if (q.talk || this.near(q) < 1.7) q.yaw = dampAng(q.yaw, atan2(eye.x - q.x, eye.z - q.z), 4, dt); else if (w) { q.a += w * dt; const r = n === 'layla' ? 1.15 : 1.25; q.x = damp(q.x, C.x + sin(q.a) * r, 3, dt); q.z = damp(q.z, C.z + cos(q.a) * r, 3, dt); q.yaw = dampAng(q.yaw, q.a + PI + sin(t * .7 + q.a) * .8, 3, dt); } }
+    if (!soft && !this.up) { this.up = true; const q = L.porter; q.sits = false; q.p.act = q.base = 'dance'; q.y = 1.2; for (const n of Object.keys(RING)) { L[n].i = 0; L[n].mien = 'glad'; } }
+  }
+  // the lamp in the middle, for as long as you are near enough to be lit by it; and how much of the drum reaches you
+  shine(e) { if (!this.ring || !e) return 0; return smooth(40, 24, hypot(e.x - this.ringAt.x, e.z - this.ringAt.z)); }
+  beat(e) { if (!this.ring) return 0; const d = hypot(e.x - this.ringAt.x, e.z - this.ringAt.z); return this.loud ? clamp(1.05 - d / 70) ** 1.7 : .15 * clamp(1 - d / 15); }
+  // two animals who have not been introduced
+  camel(dt, q) {
+    const G = this.G, g = G?.goat, p = G?.player; if (!g || !p) return; const near = g.ground === this.W.ground && g.b.root.visible, d = near ? hypot(g.pos.x - q.x, g.pos.z - q.z - 1.2) : 99; q.p.stern = d < 3.4; if (d < 3.4 && !q.talk) q.p.lookAt = V.copy(g.pos).setY(g.pos.y + .9); this.cross = max(0, (this.cross || 0) - dt); if (d < 3.4 && !G.scripted && !G.chatting && !p.ride && g.v < 1) this.rile += dt; else this.rile = max(0, this.rile - dt);
+    if (this.rile > 2.4 && !this.cross) { this.cross = 26; this.rile = 0; q.p.pff = .72; G.sound.pfft(); wait(.12).then(() => this.W.puff(new THREE.Vector3(q.x, q.y + 1.75, q.z + 2.0), { n: 4, col: '#f2ead8', size: .34, up: .1, d: .7, spread: .25 })); wait(.45).then(() => { g.b.face.set('shock'); G.sound.bleat(.12); wait(1.8).then(() => g.b.face.set('dry')); }); if (!this.pffd) { this.pffd = 1; wait(1.3).then(() => G.market.aside([[T, 'Fulful. I think you *lost* that one.', 'dry']])); } }
   }
   toNight() { this.night = true; const L = this.list; for (const n in L) { L[n].i = 0; L[n].p.over = null; } this.fish.visible = false; this.cat.act = 'curl'; const S = (n, x, z, yaw, act, y = 1.2) => { const q = L[n]; q.x = x; q.z = z; q.y = y; q.yaw = yaw; q.p.act = q.base = act; }; S('halima', 20.5, -1.6, 0, 'hold'); S('salim', -6.2, -1.7, 0, 'show'); S('faraj', -9.0, -2.0, .1, 'gasp'); S('layla', 13.4, -1.9, -.2, 'hips'); S('yunus', -12.6, -1.8, .15, 'tray'); S('badr', 14.8, -1.9, -.1, 'think'); S('nuri', 4.9, -10, .2, 'folded'); this.port.dir = 1; this.settle(); }
 }

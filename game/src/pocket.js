@@ -82,7 +82,7 @@ export class Pocket {
   // how loud the street is from here: over the wall first, then round the corner, then all at once
   near(e) { const d = hypot(e.x - 1.5, e.z + 64); return clamp(1.12 - d / 62) ** 1.7 * (e.z > -44 ? .55 + .45 * smooth(-20, -44, e.z) : 1); }
   water(e) { const Q = this.Q; return .05 * clamp(1 - hypot(e.x - Q.gfount[0], e.z - Q.gfount[2]) / 9) ** 1.5; }
-  listen(e) { const { sound: s, W } = this.G, on = this.night ? this.party : (W.hour < 1.6 ? 1 : 0); s.drums(on * this.near(e)); s.ticks = !this.night || this.party ? .10 * clamp(1 - hypot(e.x + 7, e.z + 49.7) / 7) ** 1.4 : 0; }
+  listen(e) { const { sound: s, W } = this.G, on = this.night ? this.party : (W.hour < 1.6 ? 1 : 0); s.drums(max(on * this.near(e), this.G.folk.beat(e))); s.ticks = !this.night || this.party ? .10 * clamp(1 - hypot(e.x + 7, e.z + 49.7) / 7) ** 1.4 : 0; }
   // ---- everything that goes on
   tick(dt) {
     const { G, X } = this, { W, player: P, folk, sound } = G, L = folk.list, e = W.eye, cam = G.camera.position, t = this.t += dt; if (!e) return;

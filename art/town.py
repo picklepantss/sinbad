@@ -1,5 +1,6 @@
 """Port Marjan: quay, market, stair street, upper square, mole and lighthouse."""
 from kit import *
+from skyline import skyline, neighbours
 S = __import__('tempfile').gettempdir() + '/'
 Q, T = 1.2, 5.2                                              # heights of the quay and of the upper square
 
@@ -55,18 +56,6 @@ def stall(g, x, y, w, col, col2=WHITE, d=1.3, rz=0, z=Q):
         k1, k2 = mix(col, C('#8a5a48'), .2), mix(col2, C('#e0c48c'), .55); cloth(g, lambda u, v: [(u - .5) * w, -d/2 - .02 - .03 * math.sin(u * w * 6) * v, .85 - v * .62], max(8, int(w * 4)), [(0, .70, k1), (.70, .76, k2), (.76, .80, k1), (.80, .90, k2), (.90, 1, k1)], lambda u, v: .22 * v)
         g.colbox((0, 0, .6), (w, d, 1.2)); awning(g, 0, d/2 + .25, 2.95, w + .5, d + 1.0, .5, col, col2, max(5, int(w * 2.2))); 
         for s in (-1, 1): g.tube([(s * (w + .5) * .485, d/2 + .2, 0), (s * (w + .5) * .485, d/2 + .2, 2.95)], .045, WOOD, 7)
-
-def palace(g, x, y, z):
-    """Where the Sultan lives, presumably. Nobody in Port Marjan has ever been asked in. It is only there to be looked at from a boat."""
-    with g.at(x, y, z):
-        c, c2 = mix(LIME, SAND, .25), mix(LIME, C('#dcab90'), .35); g.box((0, 0, 2), (34, 9, 12), c, .1, cell=5); g.box((0, 1, 9.6), (17, 8, 5), c2, .1, cell=5); g.box((0, -4.9, 5.2), (8.4, 1.2, 14.4), mix(c, WHITE, .3), .1, cell=5)
-        P = keel(5.2, 8.6, 12, 0, 1.0); g.add([(a, -5.53, b) for a, b in P], [tuple(range(len(P)))], C('#4a5f8a'), glow=1, var=0); alfiz(g, 5.2, 8.6, -5.52, mix(c, WHITE, .3), 0, 1.0, .9, .2, tile=LAPIS); g.box((0, -5.55, 11.9), (8.0, .1, .7), GLAZE, .02, cell=9)
-        for w_, d_, y_, z_ in ((34, 9, 0, 8.0), (17, 8, 1, 12.1), (8.4, 1.2, -4.9, 12.4)):
-            with g.at(0, y_, z_): parapet(g, w_, d_, 0, c, 0, h=.5, step=1.4, near=False)
-        for s in (-1, 1):
-            for k in range(4): xx = s * (5.7 + k * 2.9); P = keel(1.7, 3.4, 8, xx, 2.4); g.add([(a, -4.53, b) for a, b in P], [tuple(range(len(P)))], mix(C('#4a5f8a'), GLAZE, .3), glow=1, var=0); g.box((xx, -4.55, 6.7), (2.3, .08, .5), [GLAZE, LAPIS][k % 2], .02, cell=9)
-            dome(g, s * 12.4, 0, 8.4, 2.6, C('#d59a45'), solid=False); dome(g, s * 6.2, -.6, 12.4, 1.5, C('#3f7fa6'), solid=False); spire(g, s * 18.6, -2, 0, 24, 1.5)
-        g.lathe([(5.3, 0), (5.3, 2.2)], c2, 24, (0, 1, 12.0)); [g.add([(5.34 * math.cos(a + q * .11), 1 + 5.34 * math.sin(a + q * .11), 12.0 + zz) for q, zz in ((-1, .5), (1, .5), (1, 1.4), (0, 1.8), (-1, 1.4))], [(0, 1, 2, 3, 4)], C('#4a5f8a'), glow=1, var=0) for a in np.arange(16) * TAU / 16]; dome(g, 0, 1, 14.1, 5.0, C('#2f9c96'), ribs=20, solid=False, tall=1.05)
 
 def build():
     seed(11); q = Geo('quay'); r = Geo('row'); u = Geo('upper'); l = Geo('light'); f = Geo('far'); m = Geo('market'); P = {}; du = Geo('scrap')             # du: pieces no longer wanted. They are still made, and thrown away, so that the dice fall the same way for everything after them
@@ -136,6 +125,8 @@ def build():
     laundry(r, (-7.0, 17, 6.8), (-1.95, 18.4, 6.9), 5); laundry(r, (-7.0, 21, 7.6), (-1.95, 20.4, 8.4), 5, .4); lampline(r, (-7.05, 14.0, 5.6), (-1.95, 14.0, 5.8), 5, .5, (LIT, C('#ff9a6a'), C('#9fe0c8')))
     for i, s in enumerate((-1, 1, -1, 1, -1)): pot(r, -4.4 + s * 1.75, 14.6 + i * 2.0, Q + (1.4 + i * 2.0) / 11.8 * 4 + .02, R(.22, .32), plant=True)
 
+    for x, y, n, s in ((-24.85, 12.55, 4, 1.05), (-1.75, 12.45, 3, .95), (24.7, 12.5, 4, 1.), (33.2, 12.4, 5, 1.05), (-32.9, 12.4, 3, .9)): jars(m, x, y, Q, n, s)
+    r.colbox((17.4, 10.75, Q + .55), (1.15, 2.7, 1.1))                          # there is a camel here (people.py), and he isn't going to move
     # ------------------------------------------------------------------ upper square
     u.colbox((2, 33, T - 3), (52, 16, 6)); u.colbox((-16.2, 24.9, T - .15), (19.6, .5, 2.1)); u.colbox((13.0, 24.9, T - .15), (31, .5, 2.1)); flags(u, -24, 28, 25, 40, T, 1.05)
     u.box((-15.6, 25.0, (T) / 2 + .1), (18.4, .5, T), mix(CHALK, SAND, .35), .06); u.box((12.8, 25.0, T / 2 + .1), (30.4, .5, T), mix(CHALK, SAND, .35), .06)
@@ -170,6 +161,7 @@ def build():
     for x, y in ((-26, 24.1), (-19.2, 24.2), (-9.2, 23.9), (.2, 24.2), (8, 24.1), (13.2, 21.7), (16.2, 24.2), (22.6, 24.2), (33, 24.0)): pot(u, x, y, LZ, R(.26, .4), plant=True)
     for x, y in ((-14.9, 23.9), (-14.1, 24.0), (23.9, 24.1), (30.6, 22.4)): crate(u, x, y, LZ, .62, mix(PALEW, WOOD, R(0, .5)), R(0, .4), pick([None, C('#e8892f'), C('#7a9a48')]))
     u.mark('slipper', -12.05, 23.2, LZ + 1.05); u.mark('lane', -10, 22.6, LZ)
+    for x, y, n, s in ((-23.2, 38.9, 5, 1.1), (12.5, 39.5, 4, 1.), (27.2, 37.2, 5, 1.1), (-23.3, 26.2, 3, .9)): jars(m, x, y, T, n, s)
     # telescope terrace, pots, benches
     for x, y in ((-22, 26.5), (-1, 26.5), (6, 26.6), (17, 26.5), (26, 27), (1.3, 39.6), (8, 39.2), (19, 39)): pot(u, x, y, T, R(.3, .45), plant=True)
     for x in (12, 20): u.box((x, 27.0, T + .24), (2.4, .7, .48), mix(CHALK, SAND, .4), .06, solid=True)
@@ -295,28 +287,10 @@ def build():
     palm(l, -55.0, -22.8, 1.35, 5.4, (.9, -.6), sc=.92); laundry(l, (-59.6, -23.3, 3.6), (-65.6, -22.4, 3.7), 6); l.tube([(-65.6, -22.4, 1.3), (-65.6, -22.4, 3.8)], .05, WOOD, 6); lantern(l, -56.0, -19.4, 3.0, 1.4)
 
     # ------------------------------------------------------------------ the hill behind, and far houses
-    def inside(x, y, e=0): return -19 - e < x < 18.8 + e and 38 < y < 85.5 + e                                        # the walled town has this ground to itself (pocket.py)
-    def ground(x, y):
-        k = 1 - float(smooth(20, 34, abs(x + .1))); y0 = y; y = y - 36 * k if y > 44 else y; return 4.6 + 15 * smooth(44, 92, y + 3 * math.sin(x * .07)) * (.75 + .25 * math.sin(x * .045 + 1)) + 9 * smooth(80, 130, y) + 2.0 * float(noise3([x, y, 0], .06, 2)) * smooth(46, 60, y) - 7.5 * smooth(44, 92, abs(x - 2)) * smooth(-10, 30, y) - 12 * smooth(80, 140, abs(x))
-    def gcol(x, y): h = float(noise3([x, y, 0], .09, 4)); return mix(mix(C('#d9bd8c'), C('#cf9f7c'), smooth(-.4, .6, h)), C('#b3a96f'), smooth(.1, .6, float(noise3([x, y, 5], .05, 8))) * .6)
-    X = np.linspace(-130, 134, 67); Y = np.linspace(26, 150, 32); vv = [[x, y, ground(x, y) - (3.4 if y < 48 and abs(x - 2) < 30 or inside(x, y, 2) else 0)] for x in X for y in Y]; f.add(vv, [(i * 32 + j, (i + 1) * 32 + j, (i + 1) * 32 + j + 1, i * 32 + j + 1) for i in range(66) for j in range(31)], np.array([gcol(x, y) for x in X for y in Y]))
     for s in (-1, 1):                                                                                                # rocky shore either side
         for i in range(46): t = i / 46; x = (36 if s > 0 else -34) + s * t * 62; y = 14 + 9 * math.sin(t * 5) * t + 10 * t + R(-2, 2); k = R(1.4, 3.4); f.blob((x, y, R(-.5, 1.0)), (k * 1.2, k, k * R(.6, 1.0)), mix(STONE, C('#c0937a'), R(0, .8)), 2, .34, sd=i + 99 * s, top=mix(SAND, C('#c9c08c'), R()))
         g = f; xs = np.linspace(34, 100, 20) * s; f.add([[x, y + (2.5 * math.sin(x * .21) + 1.5 * math.sin(x * .5) if j > 1 else 0) + (6 * (1 - abs(x) / 100) if j == 3 else 0), z * (1 - .35 * smooth(70, 100, abs(x)))] for x in xs for j, (y, z) in enumerate(((14, -1.4), (20, 1.5), (30, 2.6), (39, -1.8)))], [(i * 4 + j, (i + 1) * 4 + j, (i + 1) * 4 + j + 1, i * 4 + j + 1)[::s] for i in range(19) for j in range(3)], SAND)
-    spots = []
-    for i in range(400):
-        x, y = R(-62, 64), R(50, 96)
-        if all(abs(x - a) > 6.2 or abs(y - b) > 6.6 for a, b in spots) and len(spots) < 46:
-            spots.append((x, y)); w, d, h = R(4.4, 6.6), R(4.4, 6), R(3.6, 7.4); z = ground(x, y) - .5; c = pick([LIME, LIME, PINK, APRI, CHALK, SKYW]); col = pick([TEAL, INDIGO, MADDER, SEAG, C('#8a5a3c')]); f, keep = du if inside(x, y, 4.5) else f, f
-            with f.at(x, y, z, rz=R(-.25, .25)):
-                f.box((0, 0, h / 2 - 1), (w, d, h + 2), c, .08, cell=3.5); parapet(f, w, d, h, c, 0, h=.4, step=1.3, near=False); n = int(w / 1.7)
-                for j in range(int(h / 2.6)):
-                    for k in range(n): P_ = keel(.75, 1.2, 6, x=-w / 2 + w * (k + .5) / n, z=.8 + j * 2.5); f.add([(a, -d / 2 - .02, b) for a, b in P_], [tuple(range(len(P_)))], mix(col, C('#31506a'), .45), glow=1. if R() < .55 else 0)
-                t = R(); dome(f, 0, 0, h, w * .28, pick([C('#2f9c96'), C('#d59a45'), C('#3f7fa6')]), solid=False) if t < .36 else windtower(f, w * .18, d * .15, h, 1.6, R(2.6, 4), near=False) if t < .55 else None
-            f = keep
-    for i in range(18): x, y = R(-66, 68), R(50, 90); palm(du if inside(x, y, 3) else f, x, y, ground(x, y) - .3, R(5, 8), (R(-1, 1), R(-1, 1)), 9, dates=False, lf=8, scars=False)
-    for i in range(30): x, y = R(-90, 92), R(48, 100); leaves(du if inside(x, y, 3) else f, (x, y, ground(x, y) + .5), (R(1.2, 2.4), R(1.2, 2.2), R(.9, 1.6)), mix(LEAF, OLIVE, R()), 40, .85)
-    palace(f, 3, 101, 14.5); [spire(f, x, y, ground(x, y) - 1, h, r) for x, y, h, r in ((-31, 57, 21, 1.25), (33, 64, 25, 1.35), (52, 78, 20, 1.2), (-52, 84, 23, 1.3))]
+    print('  houses behind:', skyline(f), 'and beside:', neighbours(f, T))
     # ------------------------------------------------------------------ either side of the old town's gate (the gate itself is in pocket.py)
     seed(77)
     with house(u, -21.7, 43, 6.6, 7, 6.2, PINK, z=T) as h: door(u, 1.4, y=h.f, col=C('#8a4a7a')); window(u, -1.6, 1.1, 1, 1.4, h.f, TEAL, pots=True); rawshan(u, -.6, 3.1, 2.4, y=h.f, col=SEAG)

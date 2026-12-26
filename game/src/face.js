@@ -61,6 +61,18 @@ export class GoatFace {
     this.tex.needsUpdate = true;
   }
 }
+export class CamelFace {                                                       // one eye, seen from both sides. It has lashes, and opinions
+  constructor() { this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 512; this.x = this.cv.getContext('2d'); this.tex = new THREE.CanvasTexture(this.cv); this.tex.flipY = false; this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.premultiplyAlpha = true; this.next = 3; this.bt = 0; this.key = null; this.shut = false; }
+  set() {}
+  tick(dt) { this.next -= dt; if (this.next < 0) { this.next = 3 + Math.random() * 5; this.bt = .26; } this.bt -= dt; const k = this.shut || this.bt > 0; if (k !== this.key) { this.key = k; this.draw(k); } }
+  draw(shut) {
+    const x = this.x, W = 512, H = (u, v) => [(.52 + .46 * u) * W, W - (.02 + .46 * v) * W], [ex, ey] = H(.33, .70), [nx, ny] = H(.90, .58), [mx, my] = H(.70, .20); x.clearRect(0, 0, W, W); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#2a1c26';
+    if (shut) { x.lineWidth = 5; x.beginPath(); x.moveTo(ex - 15, ey); x.quadraticCurveTo(ex, ey + 12, ex + 15, ey); x.stroke(); x.lineWidth = 3.4; for (const [a, b, c, d] of [[-9, 6, -14, 15], [0, 7, -1, 18], [9, 6, 13, 15]]) { x.beginPath(); x.moveTo(ex + a, ey + b); x.lineTo(ex + c, ey + d); x.stroke(); } }
+    else { x.save(); x.beginPath(); x.ellipse(ex, ey, 16, 14, 0, 0, TAU); x.clip(); x.fillStyle = '#4a2c22'; x.fillRect(ex - 20, ey - 20, 40, 40); x.fillStyle = '#1c1118'; x.beginPath(); x.ellipse(ex + 1, ey + 2, 9, 9, 0, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(ex - 5, ey - 1, 3.4, 0, TAU); x.fill(); x.fillStyle = '#b98650'; x.fillRect(ex - 20, ey - 22, 40, 17); x.restore(); x.lineWidth = 5; x.beginPath(); x.moveTo(ex - 18, ey - 4); x.lineTo(ex + 18, ey - 5); x.stroke(); x.lineWidth = 3.4; for (const [a, c, d] of [[-13, -23, -9], [-5, -12, -14], [5, 8, -15], [13, 22, -11]]) { x.beginPath(); x.moveTo(ex + a, ey - 5); x.lineTo(ex + c, ey + d); x.stroke(); } x.lineWidth = 2.6; x.beginPath(); x.ellipse(ex, ey, 16, 14, 0, .25, 2.9); x.stroke(); }
+    x.lineWidth = 4; x.beginPath(); x.moveTo(nx - 13, ny + 5); x.quadraticCurveTo(nx - 2, ny - 7, nx + 9, ny + 2); x.stroke(); x.lineWidth = 3; x.beginPath(); x.moveTo(mx - 26, my - 7); x.quadraticCurveTo(mx + 16, my + 9, mx + 56, my - 3); x.stroke(); x.fillStyle = 'rgba(224,122,92,.35)'; x.beginPath(); x.ellipse(ex + 26, ey + 30, 13, 8, 0, 0, TAU); x.fill(); this.tex.needsUpdate = true;
+  }
+}
+
 export class CatFace {
   constructor(asleep) { this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 256; const x = this.cv.getContext('2d'); x.translate(128, 128); x.lineCap = 'round'; x.strokeStyle = '#2a1c26'; const S = 58; for (const s of [-1, 1]) { if (asleep) { x.lineWidth = 5; x.beginPath(); x.moveTo(64 + s * 22 - 9, 64 - 2); x.quadraticCurveTo(64 + s * 22, 64 + 7, 64 + s * 22 + 9, 64 - 2); x.stroke(); } else { x.fillStyle = '#d9d45a'; x.beginPath(); x.ellipse(64 + s * 22, 60, 9, 10, 0, 0, TAU); x.fill(); x.lineWidth = 3; x.stroke(); x.fillStyle = '#2a1c26'; x.beginPath(); x.ellipse(64 + s * 22, 60, 3, 8, 0, 0, TAU); x.fill(); } x.lineWidth = 2; for (let i = 0; i < 2; i++) { x.beginPath(); x.moveTo(64 + s * 20, 80 + i * 5); x.lineTo(64 + s * 46, 76 + i * 10); x.stroke(); } } x.fillStyle = '#b5525a'; x.beginPath(); x.moveTo(59, 72); x.lineTo(69, 72); x.lineTo(64, 78); x.fill(); x.lineWidth = 2.5; x.beginPath(); x.moveTo(57, 84); x.quadraticCurveTo(61, 87, 64, 80); x.quadraticCurveTo(67, 87, 71, 84); x.stroke(); this.tex = new THREE.CanvasTexture(this.cv); this.tex.flipY = false; this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.premultiplyAlpha = true; }
   set() {} tick() {}

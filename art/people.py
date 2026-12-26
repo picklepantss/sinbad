@@ -251,6 +251,53 @@ def beast(name, p):
         g.cur = wn; c = mix(V3(0, -L * .72, zb + rb * .2), nk, .42); g.loft([(c + V3(0, .018, -.05), V3(rb * .64, 0, 0), V3(0, rb * .56, rb * .30), wn), (c + V3(0, 0, -.01), V3(rb * .70, 0, 0), V3(0, rb * .60, rb * .32), wn), (c + V3(0, -.015, .035), V3(rb * .60, 0, 0), V3(0, rb * .52, rb * .28), wn)], MADDER, 16); k = c + V3(0, -rb * .62, -.10); g.lock([k + V3(-.07, .02, .05), k + V3(0, -.03, -.01), k + V3(.01, -.015, -.11)], [.05, .075, .006], MADDER, .3)
     g.B = B; return g
 
+def camel(name, p):
+    """Sitting down, because standing up would mean having agreed to something. Faces -y, like everybody."""
+    g = Skin(name); c1, c2, c3 = C(p['c1']), C(p['c2']), C(p['c3']); red = C(p['cloth']); b, n1, n2, hd, jw = ({k: 1.} for k in ('body', 'neck', 'neck2', 'head', 'jaw')); X = V3(1, 0, 0); g.cur = b
+    B = g.B = {'body': (None, V3(0, 0, .55)), 'neck': ('body', V3(0, -.88, .72)), 'neck2': ('neck', V3(0, -1.27, 1.02)), 'head': ('neck2', V3(0, -1.33, 1.66)), 'jaw': ('head', V3(0, -1.38, 1.65)), 'tail': ('body', V3(0, 1.02, .78))}
+    def along(P, r, ws, col, seg=14, flat=1.):                                                # a tube through points in the y-z plane, fatter and thinner as told
+        P = np.array([[0, *q] if len(q) == 2 else q for q in P], float); T_ = np.gradient(P, axis=0); R_ = []
+        for i, t in enumerate(T_): t = t / np.linalg.norm(t); v = np.cross(t, X); v /= np.linalg.norm(v); R_.append((P[i], X * r[i] * flat, v * r[i], ws[i] if isinstance(ws, list) else ws, *( [col[i]] if isinstance(col, list) else [])))
+        g.loft(R_, c1, seg)
+    # the barrel, and what he keeps on top of it
+    g.loft([(V3(0, y, z), X * w, V3(0, 0, h), b, c1) for y, z, w, h in ((1.08, .60, .06, .09), (1.02, .58, .24, .27), (.86, .55, .37, .40), (.60, .53, .44, .47), (.25, .52, .47, .50), (-.12, .52, .47, .50), (-.48, .55, .43, .49), (-.78, .60, .33, .41), (-.98, .64, .20, .27), (-1.06, .66, .06, .10))], c1, 22)
+    g.loft([(V3(0, y, z), V3(rx, 0, 0), V3(0, ry, 0), b, mix(c1, c2, k)) for y, z, rx, ry, k in ((.04, .66, .30, .56, 0), (.04, .84, .345, .62, 0), (.05, .97, .335, .56, 0), (.06, 1.12, .305, .49, 0), (.07, 1.27, .265, .42, .12), (.08, 1.40, .215, .34, .5), (.09, 1.50, .145, .23, .9), (.10, 1.555, .05, .08, 1.))], c1, 22)
+    for a, k in ((0, 1), (1.3, .8), (2.6, .9), (3.7, .8), (5.1, 1)): g.lock([V3(.03 * math.cos(a), .10 + .05 * math.sin(a), 1.50), V3(.07 * math.cos(a), .12 + .10 * math.sin(a), 1.58), V3(.13 * math.cos(a), .16 + .20 * math.sin(a), 1.60 + .03 * k)], [.05, .055, .006], c2, .5)
+    # a plain red cloth over the shoulders, with a yellow edge
+    W_ = lambda y: (np.interp(y, [-.78, -.48, -.12, .25], [.33, .43, .47, .47]), np.interp(y, [-.78, -.48, -.12, .25], [.41, .49, .50, .50]), np.interp(y, [-.78, -.48, -.12, .25], [.60, .55, .52, .52]))
+    for y0, y1, col in ((-.66, -.61, C('#e6b04a')), (-.61, -.24, red), (-.24, -.19, C('#e6b04a'))): g.loft([(V3(0, y, W_(y)[2]), X * (W_(y)[0] + .018), V3(0, 0, W_(y)[1] + .018), b) for y in np.linspace(y1, y0, 2 if y1 - y0 < .1 else 5)], col, 26, a0=-.10, a1=math.pi + .10)
+    # legs, folded away where he can keep an eye on them
+    for s in (-1, 1):
+        g.loft([(V3(s * .27, y, z), V3(r1, 0, 0), V3(0, 0, r2), b) for y, z, r1, r2 in ((-.34, .50, .10, .16), (-.52, .40, .13, .20), (-.74, .25, .10, .13), (-.94, .15, .085, .10), (-1.05, .13, .08, .085), (-1.11, .12, .03, .04))], c1, 11)
+        g.loft([(V3(s * (.30 + .05 * k), y, .075), V3(.055, 0, 0), V3(0, 0, -.06), b, cc) for k, (y, cc) in enumerate(((-1.02, c1), (-.70, c1), (-.42, c1), (-.34, c3)))], c1, 9); g.blob(V3(s * .46, -.27, .065), (.095, .14, .06), c3, 2, 0); g.blob(V3(s * .27, -1.07, .13), (.085, .06, .08), c2, 1, 0)
+        g.loft([(V3(s * x, y, z), V3(r1, 0, 0), V3(0, 0, r2), b) for x, y, z, r1, r2 in ((.24, 1.00, .46, .06, .08), (.33, .86, .46, .15, .27), (.40, .56, .40, .16, .31), (.43, .24, .28, .12, .20), (.44, .02, .19, .07, .10))], c1, 12)
+        g.loft([(V3(s * .47, y, z), V3(r_, 0, 0), V3(0, 0, r_ * .9), b) for y, z, r_ in ((.98, .16, .05), (.88, .14, .085), (.55, .10, .065), (.22, .085, .065), (.08, .08, .06))], c1, 9); g.blob(V3(s * .47, -.02, .07), (.10, .15, .062), c3, 2, 0)
+    # up, by way of down
+    wN = [b, mixw(b, n1, .5), n1, mixw(n1, n2, .35), mixw(n1, n2, .8), n2, n2, mixw(n2, hd, .5), hd]
+    NP, NR = [(-.60, .74), (-.88, .60), (-1.10, .55), (-1.29, .66), (-1.38, .87), (-1.385, 1.10), (-1.345, 1.33), (-1.30, 1.54), (-1.28, 1.70)], [.31, .25, .205, .178, .152, .130, .116, .112, .09]; along(NP, NR, wN, None, 16, .90)
+    M_ = []                                                                                   # a shaggy throat: one long roll of wool, with ends hanging out of it
+    for u in np.linspace(.75, 6.6, 20):
+        i = int(u); f = u - i; (y0, z0), (y1, z1) = NP[i], NP[i + 1]; r = NR[i] + (NR[i + 1] - NR[i]) * f; d = np.array([y1 - y0, z1 - z0]); d /= np.linalg.norm(d); o = np.array([-d[1], d[0]]); p = np.array([y0 + (y1 - y0) * f, z0 + (z1 - z0) * f]) + o * r * .80; k = math.sin(math.pi * (u - .75) / 5.85) ** .5; M_.append((V3(0, *p), -X * (.018 + .075 * k), V3(0, *(o * (.012 + .055 * k))), wN[i] if f < .5 else wN[i + 1]))
+        if .2 < k and len(M_) % 2: g.cur = wN[i] if f < .5 else wN[i + 1]; s = (-1, 1, 0)[len(M_) // 2 % 3]; e = p + o * .035 * k; g.lock([V3(s * .035, *e), V3(s * .045, *(e + o * .035 + [0, -.05])), V3(s * .035, *(e + o * .030 + [0, -.13]))], [.035, .040, .005], c2, .55)
+    g.loft(M_, c2, 12)
+    # the face he makes
+    hc = V3(0, -1.30, 1.74); K = 1.34; E_ = lambda p: hc + (p - hc) * K; vs, uv, ws = [], [], []; nu, nv = 22, 20; g.cur = hd; at_ = g.at(*(hc * (1 - K)), sc=K); at_.__enter__()
+    for i in range(nv + 1):
+        t = i / nv; y = .13 - .56 * t; r = np.interp(t, [0, .07, .22, .38, .56, .74, .88, .96, 1], [.001, .085, .124, .112, .080, .084, .086, .062, .001]); zc = np.interp(t, [0, .25, .5, .75, .9, 1], [.02, .035, .012, -.016, -.034, -.052])
+        for j in range(nu): a = TAU * j / nu; x_, z_ = r * (.86 if t < .55 else .92) * math.cos(a), zc + r * (1. if math.sin(a) > 0 else .80) * math.sin(a); vs.append(hc + V3(x_, y, z_)); uv.append([.52 + .46 * t, .02 + .46 * float(np.clip((z_ + .15) / .32, 0, 1))])
+    g.add(vs, [(i * nu + j, (i + 1) * nu + j, (i + 1) * nu + (j + 1) % nu, i * nu + (j + 1) % nu)[::-1] for i in range(nv) for j in range(nu)], np.array([mix(c1, c3, .8 * float(smooth(.60, .95, i / nv))) for i in range(nv + 1) for j in range(nu)]), w=[hd] * len(vs), uv=np.array(uv))
+    g.loft([(hc + c, V3(u, 0, 0), V3(0, 0, v), jw, k) for c, u, v, k in ((V3(0, -.08, -.056), .052, .035, c1), (V3(0, -.21, -.074), .054, .032, c1), (V3(0, -.32, -.098), .056, .034, mix(c1, c3, .5)), (V3(0, -.385, -.114), .056, .038, c3), (V3(0, -.425, -.118), .042, .030, c3), (V3(0, -.442, -.114), .012, .010, c3))], c1, 12)
+    for s, k in ((1, 'L'), (-1, 'R')): e = hc + V3(s * .085, .07, .10); B['ear' + k] = ('head', E_(e)); g.cur = {'ear' + k: 1.}; g.loft([(e + V3(0, .0, -.01), V3(.030, 0, 0), V3(0, .022, 0), g.cur, c1), (e + V3(s * .030, .015, .025), V3(.032, 0, 0), V3(0, .020, 0), g.cur, c1), (e + V3(s * .052, .025, .050), V3(.026, 0, 0), V3(0, .014, 0), g.cur, c2), (e + V3(s * .064, .03, .068), V3(.006, 0, 0), V3(0, .004, 0), g.cur, c2)], c1, 9)
+    g.cur = hd
+    for a, y, z in ((0, .0, .175), (.55, .03, .165), (-.55, .03, .165), (.25, .08, .155), (-.25, .08, .155)): g.lock([hc + V3(a * .10, y + .02, .11), hc + V3(a * .15, y - .02, z + .02), hc + V3(a * .17, y - .09, z - .01)], [.035, .045, .006], c2, .5)
+    # a halter in the same red, and one brass bell
+    band = lambda t: (.0815, -.001)
+    for t in (.62,): r, zc = band(t); g.tube([hc + V3((r + .010) * .90 * math.cos(q), .13 - .56 * t, zc + (r + .012) * (1. if math.sin(q) > 0 else .84) * math.sin(q)) for q in np.linspace(0, TAU, 23)], .014, red, 6, cap=False)
+    for s in (-1, 1): g.tube([hc + V3(s * .074, .13 - .56 * .62, .0), hc + V3(s * .098, -.06, .015), hc + V3(s * .094, .05, .05), hc + V3(s * .060, .095, .10)], .011, red, 5)
+    at_.__exit__(None, None, None); g.cur = mixw(n1, n2, .8); g.tube([V3(.142 * math.cos(q), -1.385 - .150 * math.sin(q), 1.06 - .05 * math.sin(q)) for q in np.linspace(0, TAU, 23)], .020, red, 6, cap=False); e = V3(0, -1.60, .95); g.lathe([(.045, .05), (.075, 0), (.085, -.075), (.07, -.085), (.02, -.08)][::-1], C('#d9a441'), 12, e); g.blob(e + V3(0, 0, -.10), .022, C('#7a4a35'), 1, 0)
+    t0 = V3(0, 1.02, .78); g.limb(t0, t0 + V3(0, .16, -.30), [.035, .028, .022], c1, {'tail': 1.}, None, 8); g.cur = {'tail': 1.}; g.lock([t0 + V3(0, .15, -.27), t0 + V3(0, .19, -.38), t0 + V3(0, .18, -.52)], [.03, .055, .006], c2, .7)
+    return g
+
 def rig(g, x=0):
     """Blender armature, vertex groups and mesh for one figure."""
     ar = bpy.data.armatures.new(g.name + '_rig'); ao = bpy.data.objects.new(g.name, ar); bpy.context.collection.objects.link(ao); bpy.context.view_layer.objects.active = ao; ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); kids = {}
@@ -298,6 +345,8 @@ CAST = dict(
 )
 BEASTS = dict(fulful=dict(kind='goat', s=1., c1='#f1ebdf', c2='#3d3a44', c3='#4a4048', earL=1., earR=-.4), cat=dict(kind='cat', s=.42, c1='#e09a4a', c2='#b9662f', c3='#f6ead6'), cat2=dict(kind='cat', s=.42, c1='#8f97a6', c2='#5b6476', c3='#f1ebdf'))
 
+CAMEL = dict(c1='#d2a267', c2='#8a5a38', c3='#e8cb9f', cloth='#b8403a')
+
 def small():
     """Gull, flying fish, basket pile, tea tray and the star's cage: single objects."""
     out = []
@@ -310,15 +359,27 @@ def small():
     o = ob('tray'); o.lathe([(.01, 0), (.26, 0), (.29, .03), (.27, .03), (.25, .012), (.01, .012)], C('#e6c05a'), 16); o.lathe([(.05, 0), (.085, .05), (.07, .12), (.03, .16), (.015, .2)], C('#d9a83c'), 9, (.02, .03, .015)); [o.lathe([(.022, 0), (.032, .07)], C('#b5522e'), 7, (.15 * math.cos(a), .15 * math.sin(a), .015)) for a in (0, 1.3, 2.7, 4.1, 5.2)]
     o = ob('bread'); o.lathe([(.01, .05), (.15, .045), (.185, .02), (.17, 0), (.01, 0)][::-1], np.array([C('#b9713c'), C('#c98548'), C('#e0a860'), C('#edc07c'), C('#f0ca8c')]), 14)
     o = ob('map'); o.grid(lambda u, v: [(u - .5) * .62, .02 * math.sin(u * 7), (v - .5) * .42 + .012 * math.sin(u * 19)], 14, 8, lambda u, v: mix(C('#ecd9a8'), C('#c9a56a'), float(smooth(.36, .5, max(abs(u - .5), abs(v - .5))))), var=0)
+    o = ob('drum'); o.lathe([(.075, 0), (.085, .02), (.055, .13), (.06, .17), (.105, .24), (.125, .32), (.125, .36)], np.array([C('#a8573a'), C('#c67a55'), C('#c67a55'), C('#d9a26a'), C('#c67a55'), C('#c67a55'), C('#8a4a35')]), 16); o.lathe([(.127, .345), (.127, .372), (.10, .378), (0, .380)], np.array([C('#8a4a35'), C('#f1e4c8'), C('#f1e4c8'), C('#e4cfa6')]), 16)
+    o = ob('dish'); seed(8); o.lathe([(.01, 0), (.24, 0), (.32, .05), (.30, .06), (.22, .03), (.01, .03)], C('#c9933f'), 18); [o.blob((.17 * math.cos(i * 2.4) * (i % 3) / 2, .17 * math.sin(i * 2.4) * (i % 3) / 2, .06 + .04 * (i % 2)), (.05, .05, .045), pick([C('#e8892f'), C('#7a3f2a'), C('#d9a765'), C('#c23a44')]), 1, .06) for i in range(11)]
+    # what goes by along the top of the dunes. You will never be nearer to it than this
+    o = ob('farcamel'); k1, k2 = C('#a9764a'), C('#7a4f36')
+    o.blob((0, 0, 1.75), (.42, 1.05, .52), k1, 2, .04); o.blob((0, .05, 2.25), (.26, .42, .42), k2, 1, .04); o.tube([(0, -.85, 1.85), (0, -1.25, 1.75), (0, -1.5, 2.15), (0, -1.55, 2.65)], [.26, .20, .14, .12], k1, 7); o.blob((0, -1.75, 2.72), (.13, .30, .14), k1, 1, .03); o.tube([(0, 1.0, 1.9), (0, 1.15, 1.4)], .05, k2, 4)
+    for s in (-1, 1): o.blob((s * .50, .05, 1.85), (.26, .55, .42), [C('#b8403a'), C('#2d7f9a')][s > 0], 1, .08)
+    o.box((0, .05, 2.05), (.95, .75, .10), C('#e6c05a'), .02, cell=9)
+    for n, sy in (('farlegs', 1), ('farlegs2', -1)): o = ob(n); [o.tube([(s * .22, y, 1.5), (s * .22, y - .05, .8), (s * .22, y, .05)], [.14, .085, .09], k1, 6) for s, y in ((sy, -.62), (-sy, .66))]
+    o = ob('farwalker'); o.lathe([(.40, 0), (.30, .7), (.24, 1.35), (.10, 1.5)], C('#3f5f8a'), 9); o.blob((0, 0, 1.66), (.17, .17, .19), C('#c08556'), 1, .02); o.blob((0, .02, 1.80), (.22, .22, .13), C('#f3ede2'), 1, .03); o.tube([(.30, -.25, 0), (.30, -.15, 1.9)], .03, C('#8a5a3c'), 4)
     o = ob('handlamp'); lantern(o, 0, 0, -.52, 1.5, cord=0); o.tube([(.0, -.0, .0), (.07, 0, -.05), (.05, 0, -.10), (0, 0, -.0)][:1] + [(.07 * math.sin(q), 0, -.045 + .05 * math.cos(q)) for q in np.linspace(0, TAU, 12)], .009, SAFF, 5)
     return out
 
 if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[1] == 'look':
-    for n in sys.argv[2:]:
+    for n in [q for q in sys.argv[2:] if q == 'camel']:
+        reset(); seed(5); rig(camel(n, CAMEL)); [look(shots() + f'{n}_{v}.png', e, (0, -1.4, 1.7) if v == 'face' else (0, -.25, .95), 60, (760, 620)) for v, e in (('front', (1.6, -5, 2.0)), ('side', (5.2, -.6, 1.6)), ('back', (-3, 4.4, 2.2)), ('face', (1.5, -3.6, 2.0)))]
+    for n in [q for q in sys.argv[2:] if q != 'camel']:
         reset(); seed(5); rig(person(n, CAST[n])); h = CAST[n]['h']
         for v, e in (('front', (.6, -5, h * .7)), ('side', (5, -.3, h * .7)), ('back', (-.6, 5, h * .75))): look(shots() + f'{n}_{v}.png', e, (0, 0, h * .56), 60, (520, 760))
 elif __name__ == '__main__':
     reset(); t = time.time(); obs = []
     for n, p in CAST.items(): seed(5); obs += rig(person(n, p))
     for n, p in BEASTS.items(): seed(5); obs += rig(beast(n, p))
+    seed(5); obs += rig(camel('camel', CAMEL))
     export('people', obs); reset(); seed(5); obs = [to_object(o) for o in small()]; export('small', obs, {}); print('  done', round(time.time() - t, 1), 's')

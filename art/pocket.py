@@ -300,6 +300,7 @@ def build():
     wx, wy = 4.6, 70.4; o.lathe([(1.0, 0), (1.0, .72), (1.08, .74), (1.08, .86), (.72, .86), (.70, .3)], np.array([mix(STONE, WHITE, .3), mix(STONE, WHITE, .4), WHITE, WHITE, WHITE, C('#4d5f78')]), 16, (wx, wy, G2)); o.lathe([(.01, 0), (.72, 0)][::-1], C('#2f5f78'), 14, (wx, wy, G2 + .42)); o.colbox((wx, wy, G2 + .43), (1.9, 1.9, .86))
     for s in (-1, 1): o.tube([(wx + s * .92, wy, G2), (wx + s * .86, wy, G2 + 2.35)], .06, WOOD, 7)
     o.tube([(wx - 1.05, wy, G2 + 2.3), (wx + 1.05, wy, G2 + 2.3)], .06, DARKW, 7); o.lathe([(.14, -.05), (.14, .05)], WOOD, 10, (wx, wy, G2 + 2.3)); o.tube([(wx + .1, wy, G2 + 2.3), (wx + .1, wy, G2 + 1.3)], .014, PALEW, 4); o.lathe([(.10, 0), (.15, .24), (.155, .26)], WOOD, 10, (wx + .1, wy, G2 + 1.02)); o.mark('well', wx, wy, G2)
+    jars(o, wx - 1.75, wy + 2.5, G2, 3, 1.); jars(o, 8.0, 64.2, G2, 4, 1.05)
     # and the trough the well fills, where a goat on fire might go
     o.box((wx - .1, wy + 2.35, G2 + .26), (2.1, .85, .52), mix(STONE, WHITE, .3), .06, cell=.7); o.box((wx - .1, wy + 2.35, G2 + .5), (1.8, .56, .06), C('#4a93a6'), 0); o.colbox((wx - .1, wy + 2.35, G2 + .26), (2.1, .85, .52)); o.mark('trough', wx - .1, wy + 2.35, G2 + .5)
     # the mulberry
