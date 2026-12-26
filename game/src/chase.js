@@ -1,0 +1,33 @@
+// The first five minutes: "Bring the goat!" The goat is having breakfast. All of it.
+// Everything he will ever do in this game he does here first, a few steps ahead of you.
+import * as THREE from 'three';
+import { wait, until } from './stage.js';
+import { damp, dampAng, smooth } from './body.js';
+const { sin, cos, PI, hypot, atan2, max, min } = Math, T = 'Tamra';
+export async function chase(G) {
+  const { W, player: P, goat: g, folk, say, talk, sound, appetite: A, stage, cam: C, tamra } = G, L = folk.list, near = (x, z) => hypot(P.pos.x - x, P.pos.z - z), dist = () => near(g.pos.x, g.pos.z), here = () => g.b.root.getWorldPosition(new THREE.Vector3()), hush = async () => { G.lineId++; stage.clear(); await wait(.05); };
+  G.tame = false; G.quiet = true; A.show = true; let idle = 0, nags = 0, on = true;
+  const grab = (label, r) => new Promise(ok => { const o = G.thing({ label, near: here, r: r + .5, y: 4, go: () => { tamra.act = 'reach'; wait(.45).then(() => { if (tamra.act === 'reach') tamra.act = 'idle'; }); fin(); } }); let over = false; const fin = () => { if (over) return; over = true; G.unthing(o); ok(); }; until(() => { if (!over && dist() < r && Math.abs(P.pos.y - g.pos.y) < 2.6 && !P.locked) fin(); return over; }); });
+  // if she wanders off he waits for her, and lets her know where he is
+  until(dt => { if (!on) return true; idle += dt; if (idle > 11 && dist() > 12) { idle = 0; sound.bleat(.16); if (++nags % 3 === 0 && !G.scripted) say(T, ['Where’s he got to?', 'I can hear him *chewing.*'][(nags / 3) % 2 | 0], 'think'); } return false; });
+  let scold = 9; until(dt => { if (!on) return true; scold += dt; if (scold > 14 && near(9.5, 9.5) < 4 && !G.scripted) { scold = 0; talk([[...['Sitti', 'I said bring the *goat.*', 'dry']], [T, 'He’s… on his way.', 'worry']]); } return false; });
+  // ---- breakfast: oranges
+  const o1 = A.put({ n: 'orange', at: [-22.4, 2.25, -8.0], crumb: '#f2a03c' }); g.place(W.ground, -22.4, -6.95, PI); g.stay('perch', PI); g.b.face.set('bliss'); let m = 0; until(dt => { if (g.act !== 'perch') return true; m -= dt; if (m < 0) { m = 1.1; g.b.chew = .7; dist() < 14 && sound.chew(); } return false; });
+  wait(.6).then(() => { if (g.act === 'perch') talk([['Salim', 'That one’s not a customer.', 'dry']]); });
+  await grab('Catch Fulful', 2.1); await hush(); A.nosh(o1); sound.goatLow = .45; await wait(.55); g.b.face.set('shock'); sound.bleat(.2); tamra.face.set('dry');
+  g.dash([[-22.4, 1.2, -6.95], [-21.6, 1.9, -5.6], [-19.4, 1.2, -4.6], [-15.6, 1.2, -4.3], [-13.2, 1.2, -5.2], [-12.35, 1.2, -6.7]], 8.2, () => { g.stay('sniff', PI); }); talk([['Salim', 'He’s eaten the *surprise!*', 'shock'], [T, 'What was it?', 'worry'], ['Salim', 'Now I’ll never *know!*', 'sad']]);
+  // ---- second breakfast: the red basket
+  const o2 = A.put({ n: 'pepper', at: [-12.2, 1.72, -7.95], crumb: '#e2502a' }); idle = 0; await until(() => g.mode === 'stay' && dist() < 6.2); await hush(); L.faraj.p.act = 'gasp'; L.faraj.keep = true; L.faraj.p.face.set('shock'); talk([['Faraj', 'Not the red ones. Not the—', 'shock']]); await wait(.5); g.b.act = 'eat'; await A.nosh(o2); g.hot = 99; await wait(.9); L.faraj.keep = false; L.faraj.p.act = 'spice'; g.b.face.set('shock'); sound.bleat(.22);
+  g.dash([[-12.35, 1.2, -6.7], [-10.4, 1.3, -4.6], [-6, 1.2, -2.7], [-2.6, 1.35, -.9], [-.6, 1.9, .8], [2.2, .1, 2.8], [5.4, .08, 4.6], [7.6, .5, 5.6], [10, 2.6, 6.1], [12.6, .3, 6.2], [17, .08, 5.6], [22.5, .08, 4.4], [26.6, .4, 2.6], [28.8, 2.0, .3], [28.6, 1.2, -2.6], [26.2, 1.2, -5.6], [23.3, 1.2, -7.0], [22.0, 1.2, -7.6]], 12.5, () => { g.stay('sniff', PI + .25); }); C.shake = .3;
+  wait(.7).then(() => talk([['Zuzu', 'Your goat’s on *fire!*', 'glad'], ['Karim', 'He’s on the *sea.*', 'shock']])); wait(4.4).then(() => { if (!G.scripted) talk([['Idris', 'Mm… warm for the time of year… zzz…', 'sleep']]); }); await wait(4.2); idle = 0;
+  // ---- something light to finish
+  await until(() => g.mode === 'stay' && near(22.6, -7.6) < 8.5); await hush(); g.hot = .01; const H = L.halima; talk([['Halima', 'Not *that* one! I haven’t weighed that one down!', 'shock']]); await wait(.25); H.p.act = 'gasp'; H.keep = true; const o3 = A.put({ n: 'bread', at: [H.x + sin(H.yaw) * .62, H.y + 1.75, H.z + cos(H.yaw) * .62], crumb: '#ecd9a8' }); await A.nosh(o3); wait(2).then(() => { H.keep = false; H.p.act = 'bread'; });
+  // up he goes. He drifts home along the quay at the speed of somebody strolling underneath
+  g.float = 99; g.mode = 'show'; g.b.act = 'idle'; g.b.speed = 0; g.b.air = 0; let y = 1.2, vy = 0, t = 0, hic = 0, tries = 0, kick = 0, got = false, under = 0; const way = [[18.6, -4.4], [15.2, -3.0], [12.6, -2.6], [10.6, -2.8]]; let i = 0; const path = until(dt => { t += dt; if (got) return true; const q = way[min(i, way.length - 1)], dx = q[0] - g.pos.x, dz = q[1] - g.pos.z, d = hypot(dx, dz); if (d < .6 && i < way.length - 1) i++; kick = max(0, kick - dt * 1.3); const s = (d > .3 ? (dist() > 9 ? .35 : .95) : 0) + kick * 5.5, a = atan2(dx, dz); g.pos.x += sin(a) * s * dt; g.pos.z += cos(a) * s * dt; const want = 1.2 + (tries ? 1.35 : 1.75) + sin(t * 1.5) * .18 + kick * 1.3; y = damp(y, want, 1.6, dt); g.pos.y = y; g.yaw = dampAng(g.yaw, a + sin(t * .7) * .7, 1.5, dt); g.sync(); g.b.root.rotation.z = sin(t * 1.1) * .10; return false; });
+  wait(1.4).then(async () => { if (!G.scripted) await talk([[T, 'Fulful! Come *down!*', 'shock'], ['Halima', 'He will. Bread always does.', 'calm']]); });
+  await wait(1.2); await grab('Jump and catch him', 1.55); tries = 1; kick = 1; sound.hic(); g.b.face.set('shock'); tamra.face.set('ow'); await wait(.5); await hush(); talk([[T, 'He’s got *hiccups.*', 'dry']]); await wait(1.5); tamra.face.set('calm');
+  await new Promise(async ok => { const o = G.thing({ label: 'Jump and catch him', near: here, r: 2.6, y: 4, go: () => ok() }); until(dt => { if (got) return true; const d = dist(); under = d < 1.5 ? under + dt : 0; if (d < 1.7 && P.vel.y > 1 || under > 2.4) ok(); return false; }); await 0; G.unA = o; }); G.unthing(G.unA);
+  // caught: and for the first time she is on his back, two metres up, over the harbour
+  got = true; on = false; await hush(); A.show = false; G.tame = true; sound.goatLow = 1; g.b.root.rotation.z = 0; P.pos.copy(g.pos); P.yaw = g.yaw; P.vel.set(sin(g.yaw) * 2, 4.2, cos(g.yaw) * 2); P.grounded = false; P.jumped = true; g.float = 9.5; g.follow(); G.mount(); tamra.face.set('glad'); sound.sparkle(8, 74); W.puff(P.wp, { n: 5, size: .5, up: .4, d: .6, spread: 1 }); G.caught = true;
+  say(null, document.body.classList.contains('touch') ? 'Tap jump, again and again, to puff higher. Steer him home to Sitti.' : 'Press Space, again and again, to puff higher. Steer him home to Sitti.', null, { secs: 5.5 });
+}

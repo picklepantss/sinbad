@@ -1,0 +1,16 @@
+# installed packages
+node_modules/
+
+# made again by the scripts in art/
+art/glb/
+*.blend1
+__pycache__/
+*.pyc
+
+# test pictures and hand-over copies
+shots/
+*.zip
+
+# never
+.env
+.env.*

@@ -1,0 +1,41 @@
+// Qubqub. Asleep she is an island; awake she is an island with opinions.
+import * as THREE from 'three';
+import { painted, cel, ink } from './paint.js';
+import { sea } from './sea.js';
+import { Ground } from './player.js';
+import { damp, clamp, smooth, lerp } from './body.js';
+const { sin, cos, PI, max, min } = Math;
+export class Qubqub {
+  constructor(gltf, marks) {
+    this.g = new THREE.Group(); this.m = marks; this.p = {}; this.mats = []; const mat = painted({ glow: '#cfe6ff' }), live = cel(), pen = ink({ width: 2.6 }); let solid; for (const o of [...gltf.scene.children]) { const n = o.name; if (n.endsWith('_solid')) solid = o; this.g.add(o); if (n === 'shell' || n === 'dress') { o.material = mat; o.castShadow = o.receiveShadow = true; } else if (!n.endsWith('_solid')) { o.material = live; o.castShadow = true; o.receiveShadow = true; if (n !== 'body') o.add(new THREE.Mesh(o.geometry, pen)); this.p[n] = o; o.userData.r = o.position.clone(); } }
+    // every moving part hangs from its own joint; the mesh keeps whatever offset the file gave it
+    this.g.updateMatrixWorld(true); const joint = (n, par = this.g) => { const h = new THREE.Group(), q = marks[n]; h.position.set(q[0], q[1], q[2]); this.g.add(h); h.updateMatrixWorld(true); h.attach(this.p[n]); par !== this.g && par.attach(h); h.userData.y = h.position.y; h.userData.x = h.position.x; h.userData.z = h.position.z; return this.p['J' + n] = h; };
+    for (const s of ['L', 'R']) for (let i = 0; i < 3; i++) { const T = joint(`thigh${s}${i}`), knee = new THREE.Group(); knee.position.set((s === 'L' ? -1 : 1) * 15.6, 10.2, 0); T.add(knee); knee.add(this.p[`shin${s}${i}`]); this.p[`T${s}${i}`] = T; this.p[`K${s}${i}`] = knee; }
+    for (const s of ['L', 'R']) { for (const n of ['stalk', 'ball', 'lidT', 'lidB', 'claw', 'pinch', 'upper', 'fore']) joint(n + s); const pup = new THREE.Group(), disc = (r, z, c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.785, 28, 12, 0, PI * 2, 0, r), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = PI / 2; m.scale.setScalar(z); return m; }; pup.add(disc(.66, 1.0, '#c98a2e'), disc(.42, 1.010, '#241a2c')); const hi = disc(.14, 1.022, '#fffaf0'); hi.rotation.set(PI / 2 - .26, 0, .26); pup.add(hi); this.p['Jball' + s].add(pup); this.p['pup' + s] = pup; }
+    this.g.position.set(-240, 0, 540); this.g.rotation.y = PI - .44; this.g.updateMatrixWorld(true); this.ground = new Ground(this.g, solid); this.ground.posts = ['stalkL', 'stalkR'].map(n => ({ x: marks[n][0], z: marks[n][2], r: .42, top: 3.4 })); this.ground.balls = [-.75, .55].map(q => Object.assign(new THREE.Vector3(0, -99, 0), { r: 1.35, q })); this.ground.bound = (p, v) => {      // swim out as far as you like: past fifty metres the sea has other ideas
+      const x = p.x, z = p.z - 6, d = Math.hypot(x, z); if (d < 50) return; const k = Math.min(1, (d - 50) / 10); v.x -= x / d * k * 1.1; v.z -= z / d * k * 1.1; if (d > 62) { p.x = x / d * 62; p.z = 6 + z / d * 62; } if (d > 51 && this.onFar) { const f = this.onFar; this.onFar = null; f(); } }; this.open = 0; this.wantOpen = 0; this.rise = 0; this.wantRise = 0; this.walk = 0; this.t = 0; this.breath = 0; this.look = new THREE.Vector3(); this.talking = false; this.speed = 0; this.settled = false; this.blinkT = 3; this.spoutT = 0; this.mood = 0; this.period = 9;
+  }
+  get phase() { return (this.t / this.period) % 1; }                      // 0..0.5 she breathes in and rises, 0.5..1 out
+  tick(dt, eye, cam) { for (const b of this.ground.balls) { const t = this.m.teahouse; b.set(t[0] + b.q, t[1] + 2.3, t[2] - .75).applyMatrix4(this.g.matrixWorld); }
+    if (cam) for (const s of ['L', 'R']) { V.copy(cam); this.g.worldToLocal(V); const e = this.p['Jball' + s], near = Math.hypot(V.x - e.position.x, V.z - e.position.z) < 1.9 && V.y < 5; for (const n of ['stalk', 'ball', 'lidT', 'lidB']) this.p['J' + n + s].visible = !near; }        // never a stalk across the lens
+    this.t += dt; const b = -cos(this.phase * PI * 2); this.breath = b; this.rise = damp(this.rise, this.wantRise, .55, dt); const r = this.rise, up = min(1, r / 12); this.walk = damp(this.walk, this.speed > .1 ? 1 : 0, 1.2, dt); this.gait = (this.gait || 0) + dt * this.speed * .155; const G = this.gait * PI * 2; const w = this.walk;
+    this.g.position.y = b * .46 * (1 - .6 * min(1, up)) + r + w * (.35 * sin(G * 2) ); this.g.rotation.z = w * .016 * sin(G); this.g.rotation.x = w * .012 * cos(G * 2);
+    for (const s of ['L', 'R']) for (let i = 0; i < 3; i++) { const S = s === 'L' ? -1 : 1, q = G + ((i + (s === 'L' ? 0 : 1)) % 2) * PI, sw = sin(q), lift = max(0, cos(q)) * w; const T = this.p[`T${s}${i}`], K = this.p[`K${s}${i}`]; T.rotation.y = -S * sw * .24 * w + (i - 1) * .0; T.rotation.z = S * (lerp(-.66, -.02, smooth(0, 1, up)) + lift * .13); K.rotation.z = S * (lerp(.35, .04, up) + lift * .16); }
+    this.blinkT -= dt; if (this.blinkT < -.16) this.blinkT = 2.5 + Math.random() * 3; this.open = damp(this.open, this.wantOpen, 5, dt); const o = this.blinkT < 0 && this.open > .3 ? .08 : this.open; const t = this.t;
+    ['L', 'R'].forEach((s, j) => { const lift = smooth(0, .6, this.open) * .55, bob = sin(t * 1.3 + j * 1.4) * .07 * this.open; for (const n of ['stalk', 'ball', 'lidT', 'lidB']) { const e = this.p['J' + n + s]; e.position.y = e.userData.y + lift + bob; } this.p['JlidT' + s].rotation.x = -o * 1.30 + this.mood * .35; this.p['JlidB' + s].rotation.x = o * .80; const P = this.p['pup' + s]; if (eye) { V.copy(eye); this.g.worldToLocal(V); V.sub(this.p['Jball' + s].position); const yaw = clamp(Math.atan2(V.x, V.z), -1.0, 1.0), pit = clamp(-Math.atan2(V.y, Math.hypot(V.x, V.z)), -.6, .6); P.rotation.y = damp(P.rotation.y, yaw, 5, dt); P.rotation.x = damp(P.rotation.x, pit, 5, dt); } P.visible = this.open > .05; });
+    for (const [s, S] of [['L', -1], ['R', 1]]) {
+      const c = this.p['Jclaw' + s], p = this.p['Jpinch' + s], hold = this.holding && s === 'R' ? 1 : 0, chat = (this.talking && s === 'L' ? .5 + .3 * sin(t * 3) : 0) * smooth(0, 1, this.open), y = lerp(0, 2.6, up) + w * sin(G + S) * .6 + hold * 6.2 + chat;
+      for (const e of [c, p]) { e.position.y = damp(e.position.y, e.userData.y + y, 3, dt); e.position.x = damp(e.position.x, e.userData.x + S * (up * 1.6 + hold * 1.2), 3, dt); e.position.z = damp(e.position.z, e.userData.z + up * 1.2, 3, dt); }
+      c.rotation.x = p.rotation.x = damp(c.rotation.x, -hold * .5 + up * .12, 2, dt); p.rotation.y = damp(p.rotation.y, S * (.10 + .16 * max(0, sin(t * .9 + S)) * this.open + hold * .28), 4, dt);
+      // shoulder, elbow, wrist: the elbow goes wherever two bones of this length must put it, outward
+      const m = this.m['shoulder' + s], A = this.p['Jupper' + s], F = this.p['Jfore' + s]; SH.set(m[0], m[1], m[2]); WR.copy(c.position); WR.y += .5; V.copy(WR).sub(SH); const d = min(17.7, V.length()), a = (UP * UP - FO * FO + d * d) / (2 * d), h = Math.sqrt(max(0, UP * UP - a * a)); V.normalize(); OUT.set(S * .9, lerp(-.55, .25, up), -.25); OUT.addScaledVector(V, -OUT.dot(V)).normalize();
+      EL.copy(SH).addScaledVector(V, a).addScaledVector(OUT, h); aim(A, SH, EL, OUT, S); aim(F, EL, WR, OUT, S);
+    }
+    this.g.updateMatrixWorld(true); sea.isleR.value.set(sin(this.g.rotation.y), cos(this.g.rotation.y));
+  }
+  feet(odd) { const out = []; for (const s of ['L', 'R']) for (let i = 0; i < 3; i++) if (((i + (s === 'L' ? 0 : 1)) % 2) === odd) { const q = this.p[`K${s}${i}`].getWorldPosition(new THREE.Vector3()); q.y = .4; out.push(q); } return out; }
+  claw(y = 0) { const c = this.p.JclawR; return new THREE.Vector3(c.position.x, c.position.y + y, c.position.z + 5).applyMatrix4(this.g.matrixWorld); }
+  world(n, y = 0) { const m = this.m[n]; return new THREE.Vector3(m[0], m[1] + y, m[2]).applyMatrix4(this.g.matrixWorld); }
+}
+const V = new THREE.Vector3(), SH = new THREE.Vector3(), WR = new THREE.Vector3(), EL = new THREE.Vector3(), OUT = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M4 = new THREE.Matrix4(), UP = 9.4, FO = 8.6;
+function aim(o, from, to, out, S) { Y.copy(to).sub(from).normalize(); X.copy(out).addScaledVector(Y, -out.dot(Y)).normalize().multiplyScalar(S); Z.crossVectors(X, Y); o.position.copy(from); o.quaternion.setFromRotationMatrix(M4.makeBasis(X, Y, Z)); }

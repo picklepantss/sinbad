@@ -1,0 +1,196 @@
+// The look. Three kinds of surface:
+//   painted  - places: gouache. The light's edge is broken by brush marks, shade is violet-blue.
+//   cel      - people: two flat tones, a drawn face, and an ink line from a swollen back shell.
+//   sky      - three paintings, cross-faded as the evening goes on.
+import * as THREE from 'three';
+
+const c = h => new THREE.Color(h);                       // sRGB hex -> linear
+export const light = {                                   // one light for everything, changed by time of day
+  sunDir: { value: new THREE.Vector3(-.55, .5, .55).normalize() }, sunCol: { value: c('#fff') }, sky: { value: c('#fff') }, ground: { value: c('#fff') },
+  haze: { value: c('#fff') }, hazeSun: { value: c('#fff') }, hazeK: { value: .002 }, night: { value: 0 }, warm: { value: c('#ffb35c') },
+  lampPos: { value: new THREE.Vector3(0, -99, 0) }, lampK: { value: 0 }, starCol: { value: c('#ffdf9a') }, starPos: { value: new THREE.Vector3(0, -99, 0) }, starK: { value: 0 },
+  beamK: { value: 0 }, beamDir: { value: new THREE.Vector3(0, 0, 1) }, beamPos: { value: new THREE.Vector3(-61, 18.35, 17) },
+  time: { value: 0 }, wind: { value: 1 }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
+};
+// afternoon -> sunset -> dusk -> night. `sky` is light from above, `ground` bounced light from below.
+const HOURS = [
+  { t: 0, sun: [-.62, .56, .50], sunCol: '#fff0cd', sunK: 1.02, sky: '#8f9bc9', skyK: .60, ground: '#b79a94', gK: .46, haze: '#cde4e6', hazeSun: '#f1efdc', hazeK: .0020, night: 0, ink: '#33222e' },
+  { t: 1, sun: [-.86, .20, .47], sunCol: '#ffb877', sunK: 1.0, sky: '#7d7fb6', skyK: .62, ground: '#97838f', gK: .44, haze: '#aeb0b8', hazeSun: '#f3c08c', hazeK: .0026, night: .35, ink: '#2c1c30' },
+  { t: 2, sun: [-.70, .22, .60], sunCol: '#8d8fc4', sunK: .42, sky: '#5a6aa8', skyK: .62, ground: '#4f5486', gK: .44, haze: '#4b638f', hazeSun: '#8a7a9a', hazeK: .0027, night: .85, ink: '#1c1730' },
+  { t: 3, sun: [.62, .60, .48], sunCol: '#a9c6f2', sunK: .60, sky: '#40589a', skyK: .60, ground: '#34406f', gK: .42, haze: '#365d86', hazeSun: '#5a86ab', hazeK: .0024, night: 1, ink: '#161328' },
+];
+const A = new THREE.Color(), B = new THREE.Color();
+export function setHour(t) {
+  t = Math.max(0, Math.min(3, t)); const i = Math.min(2, Math.floor(t)), k = t - i, a = HOURS[i], b = HOURS[i + 1], m = (n, kn) => { A.set(a[n]); B.set(b[n]); if (kn) { A.multiplyScalar(a[kn]); B.multiplyScalar(b[kn]); } return A.lerp(B, k); };
+  light.sunDir.value.fromArray(a.sun).lerp(new THREE.Vector3().fromArray(b.sun), k).normalize(); if (t > 2 && t < 3) light.sunDir.value.y = Math.max(.2, light.sunDir.value.y), light.sunDir.value.normalize();
+  light.sunCol.value.copy(m('sunCol', 'sunK')).multiplyScalar(t > 2 && t < 3 ? 1 - .55 * Math.sin(k * Math.PI) : 1); light.sky.value.copy(m('sky', 'skyK')); light.ground.value.copy(m('ground', 'gK')); light.haze.value.copy(m('haze')); light.hazeSun.value.copy(m('hazeSun')); light.inkCol.value.copy(m('ink'));
+  light.hazeK.value = a.hazeK + (b.hazeK - a.hazeK) * k; light.night.value = a.night + (b.night - a.night) * k; sky.mix.value = t; light.hour = t;
+}
+
+const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
+const COMMON = `
+uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,starK,beamK,time,celLift; uniform sampler2D brush;
+vec3 air(vec3 col, vec3 wp){                               // distance is painted too: paler, toward the sky's colour
+  vec3 d = wp - cameraPosition; float L = length(d); d /= L; float f = 1. - exp(-pow(L * hazeK, 1.35)); vec3 h = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, .0, d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); return mix(col, h, f); }
+float beam(vec3 wp){ vec3 d = wp - beamPos; d.y *= .35; float L = length(d); return beamK * smoothstep(.955, .995, dot(d / L, beamDir)) * smoothstep(420., 40., L); }
+float lampSpots(vec3 wp, vec3 n){                           // the pierced lamp throws an eight-fold pattern of light on the ground
+  vec3 d = wp - lampPos; float r = length(d.xz) + max(0., d.y) * .6; float a = atan(d.z, d.x) + time * .12; float ring = r * 1.15; float k = floor(ring); float m = 8. + 8. * mod(k, 2.);
+  vec2 q = vec2((fract(a / 6.28318 * m + .5 * mod(k, 2.)) - .5) * r * 6.28318 / m, (fract(ring) - .5) / 1.15); q = abs(q); float star = min(max(q.x, q.y), (q.x + q.y) * .74); return smoothstep(.27, .20, star) * smoothstep(.35, .9, r) * smoothstep(6.5, 2.0, r); }
+`;
+const SHADOW = `
+float softShadow(vec2 jitter, float bias){
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+  DirectionalLightShadow s = directionalLightShadows[0]; vec4 q = vDirectionalShadowCoord[0]; q.xy += jitter * q.w; return receiveShadow ? getShadow(directionalShadowMap[0], s.shadowMapSize, s.shadowIntensity, s.shadowBias - bias, s.shadowRadius, q) : 1.;
+#else
+  return 1.;
+#endif
+}`;
+// The same shadow without the grain, for people: a small even grid of taps gives an edge clean enough to look cut out.
+const CLEAN = `
+float cleanShadow(float bias){
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+  if (!receiveShadow) return 1.; DirectionalLightShadow s = directionalLightShadows[0]; vec4 q = vDirectionalShadowCoord[0]; vec3 p = q.xyz / q.w; p.z += s.shadowBias - bias; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1. || p.z > 1.) return 1.;
+  vec2 t = 1.25 / s.shadowMapSize; float a = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) a += texture(directionalShadowMap[0], vec3(p.xy + vec2(float(i), float(j)) * t, p.z)); return a / 9.;
+#else
+  return 1.;
+#endif
+}`;
+// lanterns that can be lit one at a time (only what lives in the nest pays for them)
+const FIRELIGHT = `{ float F = 0.; for (int i = 0; i < FIRES; i++) { if (fires[i].w < .01) continue; vec3 df = fires[i].xyz - vW; float lf = length(df); F += fires[i].w * (.42 + .75 * max(0., dot(n, df / lf))) * smoothstep(13., 1.5, lf) / (1. + lf * lf * .055); } F *= 1.9; F = F / (1. + F * .72); col += alb * vec3(1.20, .74, .36) * F; col /= 1. + max(vec3(0.), col - .62) * .62; }`;
+const uni = extra => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...light, ...extra });
+delete light.hour;
+
+export function painted(opt = {}) {
+  const u = uni({ glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 } });
+  const m = new THREE.ShaderMaterial({
+    uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true, defines: { ...(opt.defines || {}) },
+    vertexShader: `
+#include <common>
+#include <shadowmap_pars_vertex>
+uniform float time, wind, swayK; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+void main(){
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  vec3 transformed = position; vec4 w0 = modelMatrix * vec4(transformed, 1.); float s = uv.x * swayK;
+  w0.xyz += s * wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
+  vec4 worldPosition = w0; vec4 mvPosition = viewMatrix * w0; gl_Position = projectionMatrix * mvPosition;
+  #include <shadowmap_vertex>
+  vW = w0.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vSway = uv.x;
+}`,
+    fragmentShader: `
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+${COMMON}${SHADOW}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
+uniform vec3 glowCol; uniform float flash; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+void main(){
+  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 an = abs(n); vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy;
+  vec3 b1 = texture2D(brush, q * .115).rgb - .5; vec3 b2 = texture2D(brush, q.yx * .43 + .31).rgb - .5; float big = b1.r, dry = b2.g, tooth = b2.b;
+  vec3 alb = vC.rgb; alb *= 1. + big * .42 + dry * .20 + tooth * .10; alb *= mix(vec3(.95, .99, 1.07), vec3(1.05, 1., .93), clamp(.5 + big * 1.6, 0., 1.));      // strokes shift warm and cool, not only light and dark
+  float sh = softShadow(vec2(big, dry) * .0035, 0.); float ndl = dot(n, sunDir) + vSway * .15; float lit = smoothstep(-.02, .30, ndl + big * .45 + dry * .22) * sh;
+  vec3 amb = mix(ground, sky, n.y * .5 + .5) * (1. + .12 * dry); vec3 col = alb * (amb + sunCol * lit);
+  col += alb * sky * .22 * smoothstep(.25, .0, abs(lit - .5)) ;                                                                                    // a wet edge where light meets shade
+  float w = vC.a * smoothstep(.15, .9, night); col += alb * warm * w * (1.25 + .5 * big);
+  vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
+  vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
+  col += alb * vec3(1., .86, .55) * beam(vW) * .8;
+  FIRELIGHT
+  float g = vGlow * smoothstep(.2, .75, night); col = mix(col, glowCol * (.80 + .5 * big + .25 * dry) * (.55 + .55 * vC.r + .3 * vC.g), g);
+  col = mix(col, vec3(1.), flash); gl_FragColor = vec4(air(col, vW), 1.);
+  #include <colorspace_fragment>
+}`.replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
+  return m;
+}
+
+export function cel(opt = {}) {
+  const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
+  return new THREE.ShaderMaterial({
+    uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, defines: { ...(opt.defines || {}) },
+    vertexShader: `
+#include <common>
+#include <skinning_pars_vertex>
+#include <shadowmap_pars_vertex>
+varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
+void main(){ vX = position.x;
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  #include <project_vertex>
+  #include <worldpos_vertex>
+  #include <shadowmap_vertex>
+  vW = worldPosition.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color.rgb; vUv = uv;
+}`,
+    fragmentShader: `
+#include <common>
+#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+${COMMON}${CLEAN}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
+uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
+void main(){
+  vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 alb = vC * tone; if (heat > .001) alb = mix(alb, vec3(1., .085, .02) * (.35 + .75 * dot(alb, vec3(.33))), heat * (.90 + .08 * sin(time * 9. + vW.y * 5.))); if (hasFace > .5) { vec2 fu = vUv; if (flanks > .5 && fu.x < .5 && fu.y < .5 && vX < 0.) fu.x += .5; vec4 f = textureGrad(face, fu, dFdx(vUv), dFdy(vUv)); alb = mix(alb, f.rgb / max(f.a, .001), f.a); }
+  vec3 b = texture2D(brush, vW.xy * .5 + vW.zz * .3).rgb - .5; float sh = smoothstep(.34, .60, cleanShadow(.0012)); vec3 key = normalize(vec3(sunDir.x, max(sunDir.y, .35), sunDir.z)); float front = hasFace * frontK * smoothstep(.49, .40, length(vUv - .5)) * step(.02, vUv.x); float l = smoothstep(.02, .07, (dot(n, key) + front * .62) * mix(min(1., sh * 1.4), 1., front * .55) - .05 + b.g * .02);
+  vec3 lightT = sunCol + mix(ground, sky, .75) * .85, shadeT = mix(ground, sky, .66) * 1.42; vec3 col = alb * mix(shadeT, lightT, l * (.35 + .65 * sh));
+  float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
+  vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * .7; col += alb * warm * w * TOWN;
+  col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass
+  FIRELIGHT
+  col += alb * vec3(1., .42, .16) * heat * .55 * night; gl_FragColor = vec4(air(col * celLift, vW), 1.);
+  #include <colorspace_fragment>
+}`.replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
+}
+
+// The ink line: the figure again, slightly swollen, seen only from behind. It swells and thins like a pen.
+export function ink(opt = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...light, width: { value: opt.width ?? 1 } }, side: THREE.BackSide, vertexColors: true,
+    vertexShader: `
+#include <common>
+#include <skinning_pars_vertex>
+uniform float width; varying vec3 vC, vW;
+${NOISE}
+void main(){
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 wp = modelMatrix * vec4(transformed, 1.); vec3 n = normalize(mat3(modelMatrix) * objectNormal); float d = length(wp.xyz - cameraPosition); float pen = .72 + .5 * sin(position.y * 9. + position.x * 7.) * sin(position.z * 8. + 1.);
+  wp.xyz += n * width * pen * clamp(d * .00165, .0032, .035); vW = wp.xyz; vC = color.rgb; gl_Position = projectionMatrix * viewMatrix * wp; gl_Position.z += .0002 * gl_Position.w;
+}`,
+    fragmentShader: `${COMMON}
+varying vec3 vC, vW;
+void main(){ vec3 col = mix(inkCol, vC * inkCol * 3.2, .35); gl_FragColor = vec4(air(col, vW), 1.);
+  #include <colorspace_fragment>
+}` });
+}
+
+// ---------------------------------------------------------------- sky
+export const sky = { a: { value: null }, b: { value: null }, n: { value: null }, mix: { value: 0 }, moon: { value: new THREE.Vector3(.80, .36, .42).normalize() }, sunP: { value: new THREE.Vector3(-.95, .035, -.31 * -1).normalize() } };
+export const SKYFN = `
+uniform sampler2D skyA, skyB, skyN; uniform float skyMix;
+vec3 skyAt(vec3 d){ float u = atan(d.x, d.z) / 6.2831853 + .5; float e = asin(clamp(d.y, -1., 1.)) * 57.29578; float v = clamp((e + 4.) / 86., .012, .995); vec2 q = vec2(u, v);
+  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
+export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix };
+export function skyDome() {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...light, ...skyUni, moon: sky.moon, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
+    fragmentShader: `${COMMON}${SKYFN}
+uniform vec3 moon, sunP; varying vec3 vD;
+void main(){ vec3 d = normalize(vD); vec3 col = skyAt(d); vec3 b = texture2D(brush, vec2(atan(d.x, d.z) * 3., d.y * 5.)).rgb - .5;
+  float s = acos(clamp(dot(d, sunP), -1., 1.)) + b.g * .004; float low = smoothstep(.25, .9, skyMix) * smoothstep(1.75, 1.2, skyMix); col = mix(col, vec3(1., .93, .68), low * smoothstep(.072, .066, s)); col += vec3(1., .55, .2) * low * exp(-s * 7.) * .45;
+  float mk = smoothstep(1.7, 2.4, skyMix); float r = acos(clamp(dot(d, moon), -1., 1.)); vec3 t = normalize(cross(vec3(0., 1., 0.), moon)), bt = cross(moon, t); vec2 p = vec2(dot(d, t), dot(d, bt)) / .082; float disc = smoothstep(1.02, .97, length(p) + b.g * .05);
+  float sea = smoothstep(.42, .36, length(p - vec2(-.3, .25)) + b.r * .3) * .5 + smoothstep(.30, .24, length(p - vec2(.32, -.05)) + b.r * .3) * .4 + smoothstep(.22, .17, length(p - vec2(-.12, -.42)) + b.r * .2) * .4; vec3 mc = mix(vec3(1., .96, .82), vec3(.78, .80, .74), sea); mc *= .92 + .12 * p.x * -1. + b.r * .25;
+  col = mix(col, mc, disc * mk); col += vec3(.45, .62, .85) * mk * exp(-max(0., r - .08) * 9.) * .30; float tw = step(.965, hash(floor(d.xz / max(.2, d.y) * 60.))); 
+  gl_FragColor = vec4(col, 1.);
+  #include <colorspace_fragment>
+}`.replace('float tw = step(.965, hash(floor(d.xz / max(.2, d.y) * 60.))); ', '') });
+  const o = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), m); o.frustumCulled = false; o.renderOrder = -10; return o;
+}
+
+// a soft round of light, for lamps and the star
+let dot; const dotTex = () => { if (dot) return dot; const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,255,255,.62)'); g.addColorStop(.35, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); dot = new THREE.CanvasTexture(cv); return dot; };
+export function glow(col = '#ffbe62', size = 1, k = 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(), color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: k, fog: false })); s.scale.setScalar(size); return s; }

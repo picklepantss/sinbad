@@ -1,0 +1,87 @@
+# The Goat Who Ate the Map
+### الجدي الذي أكل الخريطة
+
+An original sea adventure with the feeling of a 1970s painted-cel TV cartoon. The spark is the
+*mood* of a 1975 Arabian-Nights series: a child, a small boat, an enormous sea, a new marvel every
+week. Nobody and nothing from that show is in here. The people, places, story, music and drawings
+are ours.
+
+## The idea in one breath
+The seven lamps of the Port Marjan lighthouse have gone out. The only map to where the lights went
+has just been eaten by a goat. So now the goat knows the way.
+
+- **Tamra**, eleven, wears her grandmother's old sea coat, sleeves rolled four times. A brass bell on
+  the end of her braid, so everybody always knows where she is.
+- **Fulful** ("pepper"), a goat. Ate the map. Points at the next island with his whole body. He *is*
+  the compass, so the screen needs no arrows and no mini-map.
+- **Sitti Warda**, grandmother, retired captain, lighthouse keeper, unimpressed by everything.
+- **Qubqub**, a hermit crab so old and so large that she wears an island. Very polite. Very tired.
+- **The Lentil**, a round little boat.
+
+## What you actually do: the goat eats things
+The first version was pretty and mostly watched. Its best idea, a goat who eats what he shouldn't,
+happened once, in a scene. Now it is the game.
+
+- **You ride him.** Call him and he comes; hop on and he runs, leaps gaps and climbs what you can't.
+- **What he eats changes him.** A chilli: red hot, twice as fast, runs on water, lights lamps with his
+  breath. A loaf or a puffball: round, and floats. Everything else just goes down.
+- **All of it is drawn on his side**, next to the map, like a diary of the trip.
+- Nothing explains this in a box. He does each of them himself in the first two minutes, while you
+  are trying to catch him.
+
+## Voyage one (this build): "The Island With Knees"
+| | Where | Light | What you do |
+|---|---|---|---|
+| 1 | Port Marjan, the quay and market | late gold afternoon | chase breakfast, catch a floating goat, ride him home over the harbour, watch him eat the map |
+| 2 | The open sea | sunset falling into dusk | steer for whatever he points at; hop waves; a shadow with a wingspan goes over |
+| 3 | An island shaped like a shell | night, moon, a humming fallen light | go after the light by the stones, across the water on a hot goat, or straight up on a round one |
+| 4 | On her back | deep night | the island stands up and walks. Somebody is putting out the stars |
+| 5 | A nest on a stone arch | dark, then five lamps | the Rukh wanted a light: her chick is afraid of the dark. Light the lamps, then fly her |
+| 6 | The lighthouse | night, first lamp lit | climb, light the lamp, see your own town by it |
+| 7 | Afterwards | night | the harbour, the carpet, Qubqub and the sky are yours |
+
+Fifteen or twenty minutes. No fighting, no meters, no losing. Six lamps are left for later voyages.
+
+### The light cannot be caught
+Every time Tamra runs at it, it flees. However you got to the top, the goat lies down. If you stop
+chasing and sit down too, it comes to you. Everybody always chased it.
+Hints come from people and from the goat, never from a pop-up.
+
+### Rules for adding anything
+- If a place looks interesting, somebody left something there. (The little stall round the back of
+  the island was empty. It is now Qubqub's lost property.)
+- If a player tries something clever, it works, and somebody remarks on it.
+- One idea used five ways beats five ideas used once.
+
+## How it should look
+The rule of old cel animation: **inked, flat-coloured people in front of soft painted places.**
+- Places: gouache. Visible brush, lights that break at the edge like dry paint, white walls that stay
+  white, violet-blue shade. No orange or purple cast over everything.
+- People: two flat tones and an ink line that swells and thins. Faces are drawn, so they can act.
+- Skies: painted stroke by stroke by our own program, one each for afternoon, sunset and night.
+- The big moments freeze into a **painted still**, the way old TV cartoons did.
+- Words are film subtitles, not boxes. No HUD.
+- Port Marjan is a coral-stone harbour: white walls, carved wooden balconies in sea-green, wind
+  towers, striped awnings, laundry.
+
+## How it is made
+- **Blender** (Python scripts in `art/`) makes every model: town, boat, island-crab, goat, people, Rukh, nest.
+  Painted vertex colour and baked shade. `.blend` files are kept in `art/blend/`.
+- `art/paint.py` paints the skies and brush textures. No image-generating AI anywhere.
+- `game/` is a plain Three.js page: no bundler, files you can read.
+- Music and sound are played live by the page (plucked oud, reed flute, frame drum), our own tunes.
+
+## Order of work
+1. Paint: brushes, skies
+2. Blender: helpers, town, boat, island, people, goat
+3. The page: painted light, ink, sea
+4. Walking, camera, sailing, touch
+5. Story, faces, stills, subtitles
+6. Sound
+7. Play it from start to end by machine on desktop and phone sizes; look at pictures; fix
+
+## Tests we hold ourselves to
+- Five minutes on the quay doing nothing should be a pleasure.
+- Riding the goat with nowhere to go should be a pleasure too.
+- Nobody should ever have to ask "where do I go?" The goat is always looking at the answer.
+- Any frame, paused, should look like a painted background with a cel laid over it.

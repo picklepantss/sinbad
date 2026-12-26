@@ -1,1 +1,32 @@
-# sinbad
+# The Goat Who Ate the Map  ·  الجدي الذي أكل الخريطة
+
+A small sea adventure, fifteen or twenty minutes long. The story, the people, the pictures and the music are all original. It borrows only a feeling, the warm painted sea adventures of 1970s television, and uses nothing from any show.
+
+## Play it
+
+The game is the `game/` folder. It needs a web server, because browsers won't load modules from a double-clicked file:
+
+    cd game && python3 -m http.server 8000      then open http://localhost:8000
+
+| | keyboard and mouse | touch | gamepad |
+|---|---|---|---|
+| walk | WASD or arrows | left thumb | left stick |
+| look | drag the mouse | right thumb | right stick |
+| jump | Space | round button | A |
+| talk, do, feed him | E | the button that appears | X or B |
+| the goat: call, hop on, hop off | Q | goat button | Y |
+| flying | same as walking; Space beats the Rukh's wings | left thumb; round button | left stick; A |
+
+It remembers which chapter you reached. `?ch=1` to `?ch=7` at the end of the address starts at a chapter; `?low` uses the lighter phone settings.
+
+## What is where
+
+- `art/` makes everything you see. `town.py`, `island.py`, `boats.py`, `people.py`, `rukh.py` and `treats.py` build the models in Blender (`pip install bpy numpy pillow`, then `python3 town.py`). `paint.py` paints the skies and brush marks. `npm install` once in `art/` for the tool that shrinks the models. `art/blend/` holds Blender files you can open. Each script also packs its model as text into `game/assets/*.model.json`, which is what the game loads. After rebuilding one, run `python3 sizes.py` so the loading bar knows its new size.
+- `game/src/story.js` is the whole story, in order, with every line of dialogue. `folk.js` has what the townspeople say.
+- `chase.js` is the first five minutes, `atsea.js` the voyage, `aerie.js` the giant bird. `appetite.js` is what the goat can eat and what it does to him; `player.js` is how it feels to walk, ride, swim and float; `flight.js` is flying.
+- `game/src/paint.js` and `sea.js` are the painted look. `sound.js` plays all the music and noises live.
+- `tests/play.cjs` plays the game from Begin to the last scene by itself (needs Playwright); `node tests/play.cjs 3 5` does only chapters 3 and 4. `touch.cjs` plays with real finger events, `listen.cjs` measures every tune and noise, `hand.cjs` lets you play one decision at a time from the command line.
+
+No image-generating AI was used for any picture.
+
+Made with three.js and three-mesh-bvh (both MIT, licences in `game/lib/`), and the fonts Rakkas and Baloo Bhaijaan 2 (SIL Open Font License).
