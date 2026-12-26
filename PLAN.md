@@ -29,11 +29,20 @@ happened once, in a scene. Now it is the game.
 - Nothing explains this in a box. He does each of them himself in the first two minutes, while you
   are trying to catch him.
 
+## Story and play are the same thing
+- The most important moment of a scene is something you do, not something you watch.
+- People talk while you are moving.
+- We take the controls away for a few seconds at most, and only after you have earned it.
+- One trick per episode, told twice. Here: you learn the rule as the victim (the goat and the map), then
+  use it as the thief (the captain's oranges). Getting caught is funny and costs nothing.
+
+Seconds of watching, before and after this rule: the jetty 58 to 20, the voyage 52 to 9.
+
 ## Voyage one (this build): "The Island With Knees"
 | | Where | Light | What you do |
 |---|---|---|---|
-| 1 | Port Marjan, the quay and market | late gold afternoon | chase breakfast, catch a floating goat, ride him home over the harbour, watch him eat the map |
-| 2 | The open sea | sunset falling into dusk | steer for whatever he points at; hop waves; a shadow with a wingspan goes over |
+| 1 | Port Marjan, the quay and market | late gold afternoon | chase breakfast, catch a floating goat, ride him home over the harbour, keep the map away from him (he only moves when you aren't looking) |
+| 2 | The open sea | sunset falling into dusk | creep up behind a captain's boat and take his oranges (now *you* only move when he isn't looking); steer for whatever the goat points at; a shadow with a wingspan goes over |
 | 3 | An island shaped like a shell | night, moon, a humming fallen light | go after the light by the stones, across the water on a hot goat, or straight up on a round one |
 | 4 | On her back | deep night | the island stands up and walks. Somebody is putting out the stars |
 | 5 | A nest on a stone arch | dark, then five lamps | the Rukh wanted a light: her chick is afraid of the dark. Light the lamps, then fly her |

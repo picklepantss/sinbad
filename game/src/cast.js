@@ -12,5 +12,6 @@ export const CAST = {
   layla: { h: 1.58, face: { iris: '#5a3a6a', iris2: '#a07ac0', eye: .95, lash: 2, gap: .36, mouthY: -.55, browW: .8 } },
   zuzu: { h: 1.08, face: { iris: '#4a2c20', eye: 1.18, lash: 1, gap: .39, mouthY: -.55, browW: .75, blushK: .5 } },
   karim: { h: 1.16, face: { iris: '#4a5a3a', iris2: '#a0b070', brow: '#4a2f2a', eye: 1.08, lash: 0, gap: .38, freckles: 1, mouthY: -.55, browW: 1.0 } },
+  captain: { h: 2.06, face: { iris: '#4a3a2a', iris2: '#a08050', brow: '#f2ede4', eye: .84, gap: .33, y: .05, age: 2, lash: 0, mouthY: -.60, browW: 1.9, blushK: .8 } },
   porter: { h: 1.80, face: { brow: '#2b2636', eye: .8, tiny: 1, gap: .32, y: .05, mouthY: -.6, browW: 1.3 } },
 };

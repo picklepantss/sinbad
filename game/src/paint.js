@@ -135,13 +135,14 @@ void main(){
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 alb = vC * tone; if (heat > .001) alb = mix(alb, vec3(1., .085, .02) * (.35 + .75 * dot(alb, vec3(.33))), heat * (.90 + .08 * sin(time * 9. + vW.y * 5.))); if (hasFace > .5) { vec2 fu = vUv; if (flanks > .5 && fu.x < .5 && fu.y < .5 && vX < 0.) fu.x += .5; vec4 f = textureGrad(face, fu, dFdx(vUv), dFdy(vUv)); alb = mix(alb, f.rgb / max(f.a, .001), f.a); }
   vec3 b = texture2D(brush, vW.xy * .5 + vW.zz * .3).rgb - .5; float sh = smoothstep(.34, .60, cleanShadow(.0012)); vec3 key = normalize(vec3(sunDir.x, max(sunDir.y, .35), sunDir.z)); float front = hasFace * frontK * smoothstep(.49, .40, length(vUv - .5)) * step(.02, vUv.x); float l = smoothstep(.02, .07, (dot(n, key) + front * .62) * mix(min(1., sh * 1.4), 1., front * .55) - .05 + b.g * .02);
   vec3 lightT = sunCol + mix(ground, sky, .75) * .85, shadeT = mix(ground, sky, .66) * 1.42; vec3 col = alb * mix(shadeT, lightT, l * (.35 + .65 * sh));
+  THIN
   float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * .7; col += alb * warm * w * TOWN;
   col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass
   FIRELIGHT
   col += alb * vec3(1., .42, .16) * heat * .55 * night; gl_FragColor = vec4(air(col * celLift, vW), 1.);
   #include <colorspace_fragment>
-}`.replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
+}`.replace('THIN', opt.thin ? 'col = mix(col, alb * lightT * vec3(.90, .80, .62), smoothstep(.0, -.12, dot(n, key)) * (.3 + .7 * sh));      // paper, with the sun behind it' : '').replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
 }
 
 // The ink line: the figure again, slightly swollen, seen only from behind. It swells and thins like a pen.

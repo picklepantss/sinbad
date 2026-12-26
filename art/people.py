@@ -139,6 +139,12 @@ def person(name, p):
             g.loft([(c, u, -v, w) for c, u, v, w in R_], sc, 26, cap=(False, True)) if False else g.loft([(c, -u, v, w) for c, u, v, w in R_], sc, 26, cap=(False, True))
             w, d, y = sect(zs(.80)); g.loft([((0, y, zs(.74)), V3(w * 1.24, 0, 0), V3(0, d * 1.4, 0), chest), ((0, y, zs(.90)), V3(w * 1.05, 0, 0), V3(0, d * 1.3, 0), chest), ((0, y - .01, zn + hd * .1), V3(hd * .86, 0, 0), V3(0, hd * .84, 0), mixw(chest, hm, .6)), ((0, hc[1] + .02, zn + hd * .55), V3(hd * .8, 0, 0), V3(0, hd * .74, 0), hm)], mix(sc, C('#3a3050'), .10), 22, cap=(False, False))
             g.lock([V3(.4 * hd, y - d * 1.2, zs(.92)), V3(.1 * hd, y - d * 1.5, zs(.78)), V3(-.3 * hd, y - d * 1.45, zs(.58))], [.2 * hd, .34 * hd, .2 * hd], sc, .3, ws=[chest])
+        elif st == 'great':                                                                   # a turban with its own weather: three fat coils, a brooch, a plume, a tail down the back
+            cap_(.30, 1.05, hair, -.5); b1, b2 = C(p['band']), C(p['band2']); ring = lambda z, k: (hc + V3(0, .06, z) * hd, V3(wide * k * hd, 0, 0), V3(0, k * hd, 0), hm); g.loft([ring(.40, 1.02), ring(.9, 1.12), ring(1.4, .92), ring(1.74, .52), ring(1.82, .12)], b2, 20)
+            for i, (z, k, tilt, r) in enumerate(((.52, 1.06, .13, .27), (.86, 1.24, -.16, .31), (1.24, 1.10, .14, .29))): g.tube([hc + V3(wide * k * math.cos(q), .06 + k * math.sin(q), z + tilt * math.cos(q) + .05 * math.sin(q * 2 + i)) * hd for q in np.linspace(math.pi / 2 - .12, math.pi / 2 + TAU + .12, 31)], r * hd, mix(b1, C('#5a1f33'), .13 * i), 8, cap=False)
+            br = hc + V3(.04, -1.46, .98) * hd; g.blob(br, (.17 * hd, .10 * hd, .20 * hd), SAFF, 2, 0); g.blob(br + V3(0, -.08, 0) * hd, (.09 * hd, .06 * hd, .11 * hd), C('#3f9c98'), 2, 0)
+            g.lock([br + V3(0, .02, .1) * hd, br + V3(.10, .02, .95) * hd, br + V3(.42, .42, 1.55) * hd, br + V3(1.0, 1.0, 1.42) * hd], [.05 * hd, .24 * hd, .32 * hd, .03 * hd], C('#3f9c98'), .22, 8); g.lock([br + V3(-.03, .0, .1) * hd, br + V3(-.10, .10, .55) * hd, br + V3(-.02, .42, .92) * hd], [.04 * hd, .13 * hd, .02 * hd], C('#f3e2b0'), .25, 8)
+            kn = hc + V3(-.35, 1.12, .55) * hd; g.blob(kn, .20 * hd, b1, 1, 0); g.lock([kn, kn + V3(-.10, .46, -.5) * hd, kn + V3(-.02, .44, -1.5) * hd, kn + V3(.05, .52, -2.4) * hd], [.12 * hd, .25 * hd, .29 * hd, .20 * hd], b1, .22)
         elif st in ('cap', 'tallcap', 'wrap', 'hat', 'bald'):
             if p.get('hair'): cap_(.30, 1.05, hair, -.5)
             b1, b2 = C(p.get('band', '#f3ede2')), C(p.get('band2', '#c2483c'))
@@ -156,6 +162,10 @@ def person(name, p):
             bc = C(p.get('beardc', p.get('hair', '#2b2636')))
             if bd == 'long':
                 g.lock([at(-.02, -.62, 1.02), at(0, -.92, 1.12), hc + V3(0, -.92, -1.6) * hd, hc + V3(.02, -.80, -2.6) * hd], [.5 * hd, .52 * hd, .36 * hd, .03 * hd], bc, .42, 10); [g.lock([at(s * .78, .0, 1.02), at(s * .78, -.36, 1.07), at(s * .42, -.76, 1.10)], [.10 * hd, .20 * hd, .22 * hd], bc, .4) for s in (-1, 1)]
+            if bd == 'great':                                                                 # wide enough to be seen from behind
+                for sd in (-1, 1):
+                    for x0, z0, dx, dz, w_ in ((.86, .04, 1.66, -.50, .30), (.80, -.26, 1.46, -1.12, .38), (.58, -.56, 1.00, -1.62, .44), (.26, -.74, .38, -1.92, .46)): g.lock([at(sd * x0, z0, 1.01), hc + V3(sd * (x0 * .45 + dx * .5), -1.0, (z0 + dz) * .5 + .04) * hd, hc + V3(sd * dx * .92, -1.18, dz * .88) * hd, hc + V3(sd * dx, -1.05, dz) * hd], [.20 * hd, w_ * hd, w_ * .74 * hd, .03 * hd], bc, .46, 8)
+                g.lock([at(0, -.70, 1.06), hc + V3(0, -1.34, -1.3) * hd, hc + V3(0, -1.42, -2.2) * hd], [.40 * hd, .50 * hd, .04 * hd], bc, .5, 10)
             if bd == 'full': [g.lock([at(s * .86, .06, 1.02), at(s * .80, -.36, 1.09), at(s * .44, -.80, 1.14), hc + V3(s * .06, -.76, -1.26) * hd], [.12 * hd, .26 * hd, .36 * hd, .2 * hd], bc, .5, 8) for s in (-1, 1)]; g.blob(hc + V3(0, -.68, -1.04) * hd, (.46 * hd, .34 * hd, .36 * hd), bc, 2, .06)
         if p.get('tash'):
             tc = C(p.get('beardc', p.get('hair', '#2b2636'))); L_ = p['tash']; [g.lock([at(s * .02, -.345, 1.10), at(s * .20, -.33, 1.16), at(s * .42, -.40, 1.13), hc + V3(s * (.42 + .34 * L_), -.92, -.42 + .22 * L_) * hd], [.06 * hd, .105 * hd, .085 * hd, .012 * hd], tc, .6, 8) for s in (-1, 1)]
@@ -171,6 +181,10 @@ def person(name, p):
             w, d, y = sect(zs(.86)); 
             for s in (-1, 1): g.lock([V3(s * .2 * w, y + d * 1.5, zs(.99)), V3(s * w * .86, y + d * .4, zs(.985)), V3(s * w * .72, y - d * 1.05, zs(.86)), V3(s * w * .42, y - d * 1.42, zs(.62))], [.05 * h, .052 * h, .058 * h, .012 * h], C('#f0dfb8') if False else trim, .28, 8)
         for t in (.44, .28): w, d, y = sect(zs(t)); a = -math.pi / 2 + .66; g.cur = wz(zs(t)); g.blob((w * 1.23 * math.cos(a), y + d * 1.24 * math.sin(a), zs(t)), .014 * h, SAFF, 1, 0)
+    if p.get('collar'):                                                                       # a collar for facing weather in
+        w, d, y = sect(zs(.86)); wm = mixw(chest, {'neck': 1.}, .35)
+        for k, cc in ((1., top), (.95, trim)): R_ = [((0, y, zs(.84)), V3(w * 1.12 * k, 0, 0), V3(0, d * 1.3 * k, 0), chest), ((0, y + .02, zs(.98)), V3(hd * 1.12 * k, 0, 0), V3(0, hd * 1.08 * k, 0), chest), ((0, hc[1] + .06, hc[2] - .55 * hd), V3(hd * 1.22 * k, 0, 0), V3(0, hd * 1.16 * k, 0), wm), ((0, hc[1] + .10, hc[2] + .02 * hd), V3(hd * 1.34 * k, 0, 0), V3(0, hd * 1.26 * k, 0), wm)]; g.loft(R_, cc, 18, a0=-.18, a1=math.pi + .18)
+        P_ = [V3(hd * 1.31 * math.cos(q), hc[1] + .10 + hd * 1.23 * math.sin(q), hc[2] + .02 * hd) for q in np.linspace(-.18, math.pi + .18, 17)]; g.cur = wm; g.tube(P_, .035 * hd * 1.6, trim, 6)
     if p.get('scope'): w, d, y = sect(zs(.17)); g.cur = hips; g.tube([(w * .7, y - d * .9, zs(.3)), (w * 1.05, y - d * .75, zs(-.12))], [.018 * h, .024 * h], SAFF, 9)
     g.B = B; return g
 
@@ -257,6 +271,7 @@ CAST = dict(
     layla=dict(h=1.58, head=.158, leg=.46, sw=.098, hw=.08, skin=SK[4], top='#7a5a9a', bot='#efe2c4', trim='#eab03a', fit='tunic', style='scarf', band='#efe2c4', fringe='#2b2636', nose=.085, sash='#eab03a', hoop=1, slv=.7, roll='#eab03a'),
     zuzu=dict(h=1.08, head=.165, leg=.36, sw=.11, hw=.09, skin=SK[3], hair='#241f2c', top='#e2736a', bot='#f3e2b0', trim='#f3e2b0', fit='tunic', style='puffs', band='#eab03a', child=True, nose=.07, slv=.5, wide=.97),
     karim=dict(h=1.16, head=.165, leg=.37, sw=.11, hw=.085, skin=SK[2], hair='#4a2f2a', top='#4f9c8c', bot='#8a5a3c', trim='#f3e2b0', shirt='#f3ede2', sleeve='#f3ede2', fit='vest', style='short', child=True, nose=.075, slv=.6, sash='#d98a3a', wide=.95),
+    captain=dict(h=2.06, head=.190, leg=.36, sw=.122, hw=.104, skin=SK[1], hair='#f2ede4', top='#3b3565', bot='#e6d3a8', trim='#eab03a', shirt='#f6eedd', fit='coat', style='great', band='#b8353f', band2='#eab03a', beard='great', tash=1.5, nose=.20, nosered=.35, belly=.62, fat=1.08, sash='#b8353f', flare=.5, slv=.95, cuff=1.45, roll='#eab03a', armw=1.2, boots=1, shoe='#4a2f35', wide=.98, collar=1),
     porter=dict(h=1.80, head=.150, leg=.47, sw=.135, hw=.095, skin=SK[3], hair='#2b2636', top='#efe2c4', bot='#3f6f8a', trim='#c2483c', fit='vest', style='cap', band='#eab03a', band2='#3f6f8a', nose=.14, slv=.3, armw=1.25, sash='#c2483c', beard='full'),
 )
 BEASTS = dict(fulful=dict(kind='goat', s=1., c1='#f1ebdf', c2='#3d3a44', c3='#4a4048', earL=1., earR=-.4), cat=dict(kind='cat', s=.42, c1='#e09a4a', c2='#b9662f', c3='#f6ead6'), cat2=dict(kind='cat', s=.42, c1='#8f97a6', c2='#5b6476', c3='#f1ebdf'))
@@ -276,7 +291,11 @@ def small():
     o = ob('handlamp'); lantern(o, 0, 0, -.52, 1.5, cord=0); o.tube([(.0, -.0, .0), (.07, 0, -.05), (.05, 0, -.10), (0, 0, -.0)][:1] + [(.07 * math.sin(q), 0, -.045 + .05 * math.cos(q)) for q in np.linspace(0, TAU, 12)], .009, SAFF, 5)
     return out
 
-if __name__ == '__main__':
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[1] == 'look':
+    for n in sys.argv[2:]:
+        reset(); seed(5); rig(person(n, CAST[n])); h = CAST[n]['h']
+        for v, e in (('front', (.6, -5, h * .7)), ('side', (5, -.3, h * .7)), ('back', (-.6, 5, h * .75))): look(shots() + f'{n}_{v}.png', e, (0, 0, h * .56), 60, (520, 760))
+elif __name__ == '__main__':
     reset(); t = time.time(); obs = []
     for n, p in CAST.items(): seed(5); obs += rig(person(n, p))
     for n, p in BEASTS.items(): seed(5); obs += rig(beast(n, p))
