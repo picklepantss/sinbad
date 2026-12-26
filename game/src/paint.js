@@ -22,17 +22,18 @@ const HOURS = [
 const A = new THREE.Color(), B = new THREE.Color();
 export function setHour(t) {
   t = Math.max(0, Math.min(3, t)); const i = Math.min(2, Math.floor(t)), k = t - i, a = HOURS[i], b = HOURS[i + 1], m = (n, kn) => { A.set(a[n]); B.set(b[n]); if (kn) { A.multiplyScalar(a[kn]); B.multiplyScalar(b[kn]); } return A.lerp(B, k); };
-  light.sunDir.value.fromArray(a.sun).lerp(new THREE.Vector3().fromArray(b.sun), k).normalize(); if (t > 2 && t < 3) light.sunDir.value.y = Math.max(.2, light.sunDir.value.y), light.sunDir.value.normalize();
+  light.sunDir.value.fromArray(a.sun).lerp(new THREE.Vector3().fromArray(b.sun), k).normalize(); if (t > 2 && t < 3) light.sunDir.value.y = Math.max(.2, light.sunDir.value.y), light.sunDir.value.normalize(); light.sunBase.copy(light.sunDir.value);
   light.sunCol.value.copy(m('sunCol', 'sunK')).multiplyScalar(t > 2 && t < 3 ? 1 - .55 * Math.sin(k * Math.PI) : 1); light.sky.value.copy(m('sky', 'skyK')); light.ground.value.copy(m('ground', 'gK')); light.haze.value.copy(m('haze')); light.hazeSun.value.copy(m('hazeSun')); light.inkCol.value.copy(m('ink'));
   light.hazeK.value = a.hazeK + (b.hazeK - a.hazeK) * k; light.night.value = a.night + (b.night - a.night) * k; sky.mix.value = t; light.hour = t;
 }
 
+light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize();
 const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
 const COMMON = `
 uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,starK,beamK,time,celLift; uniform sampler2D brush;
 vec3 air(vec3 col, vec3 wp){                               // distance is painted too: paler, toward the sky's colour
   vec3 d = wp - cameraPosition; float L = length(d); d /= L; float f = 1. - exp(-pow(L * hazeK, 1.35)); vec3 h = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, .0, d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); return mix(col, h, f); }
-float beam(vec3 wp){ vec3 d = wp - beamPos; d.y *= .35; float L = length(d); return beamK * smoothstep(.955, .995, dot(d / L, beamDir)) * smoothstep(420., 40., L); }
+float beam(vec3 wp){ vec3 d = wp - beamPos; d.y *= .35; float L = length(d); return (1. - step(abs(wp.x), 17.4) * step(-84., wp.z) * (1. - smoothstep(-44., -42.8, wp.z)) * (1. - smoothstep(9.5, 11.5, wp.y))) * beamK * smoothstep(.955, .995, dot(d / L, beamDir)) * smoothstep(420., 40., L); }
 float lampSpots(vec3 wp, vec3 n){                           // the pierced lamp throws an eight-fold pattern of light on the ground
   vec3 d = wp - lampPos; float r = length(d.xz) + max(0., d.y) * .6; float a = atan(d.z, d.x) + time * .12; float ring = r * 1.15; float k = floor(ring); float m = 8. + 8. * mod(k, 2.);
   vec2 q = vec2((fract(a / 6.28318 * m + .5 * mod(k, 2.)) - .5) * r * 6.28318 / m, (fract(ring) - .5) / 1.15); q = abs(q); float star = min(max(q.x, q.y), (q.x + q.y) * .74); return smoothstep(.27, .20, star) * smoothstep(.35, .9, r) * smoothstep(6.5, 2.0, r); }
@@ -94,7 +95,7 @@ void main(){
   float w = vC.a * smoothstep(.15, .9, night); col += alb * warm * w * (1.25 + .5 * big);
   vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
-  col += alb * vec3(1., .86, .55) * beam(vW) * .8;
+  col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
   FIRELIGHT
   float g = vGlow * smoothstep(.2, .75, night); col = mix(col, glowCol * (.80 + .5 * big + .25 * dry) * (.55 + .55 * vC.r + .3 * vC.g), g);
   col = mix(col, vec3(1.), flash); gl_FragColor = vec4(air(col, vW), 1.);
@@ -137,7 +138,7 @@ void main(){
   vec3 lightT = sunCol + mix(ground, sky, .75) * .85, shadeT = mix(ground, sky, .66) * 1.42; vec3 col = alb * mix(shadeT, lightT, l * (.35 + .65 * sh));
   THIN
   float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
-  vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * .7; col += alb * warm * w * TOWN;
+  vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * (.2 + .4 * max(0., dot(n, normalize(beamPos - vW)))); col += alb * warm * w * TOWN;
   col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass
   FIRELIGHT
   col += alb * vec3(1., .42, .16) * heat * .55 * night; gl_FragColor = vec4(air(col * celLift, vW), 1.);

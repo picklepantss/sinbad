@@ -166,18 +166,19 @@ def arch(w, h, n=8, pointed=.18, x=0, z=0):
 # ---------------------------------------------------------------- to Blender and out
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 
+TOP = 1.                                                              # how bright a wall may get when many lamps hang close to it
 def warmth(me, lamps):
     """How much lamplight each point catches after dark. Kept in the colour's alpha."""
     n = len(me.vertices); V = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(n, 3); N = np.empty(n * 3, np.float32); me.vertex_normals.foreach_get('vector', N); N = N.reshape(n, 3); E = np.zeros(n)
     for x, y, z, k in lamps:
         D = np.array([x, y, z]) - V; d2 = (D * D).sum(1); i = np.nonzero(d2 < 81)[0]
         if len(i): d = np.sqrt(d2[i]) + 1e-4; c = np.clip((N[i] * D[i]).sum(1) / d, 0, 1) * .85 + .15; E[i] += k * c * (1 - d / 9) ** 2 / (1 + (d / 1.7) ** 2)
-    return 1 - np.exp(-1.5 * E)
+    return TOP * (1 - np.exp(-1.5 * E / TOP))
 
 def to_object(g, lamps=None):
     V, Col = np.concatenate(g.V), np.concatenate(g.Col); me = bpy.data.meshes.new(g.name); me.from_pydata(V.tolist(), [], g.F); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
     ob = bpy.data.objects.new(g.name, me); bpy.context.collection.objects.link(ob)
-    a = me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); a.data.foreach_set('color_srgb', np.c_[Col, warmth(me, g.lamps if lamps is None else lamps)].ravel().astype(np.float32))
+    a = me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); a.data.foreach_set('color_srgb', np.c_[Col, np.full(len(V), lamps) if isinstance(lamps, float) else warmth(me, g.lamps if lamps is None else lamps)].ravel().astype(np.float32))
     uv = me.uv_layers.new(name='SwayGlow'); li = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li)
     uv.data.foreach_set('uv', np.c_[np.concatenate(g.Sw), 1 - np.concatenate(g.Gl)][li].ravel().astype(np.float32))      # the exporter turns v upside down: 1 - v
     mat = bpy.data.materials.get('paint') or bpy.data.materials.new('paint'); mat.use_nodes = True; nt = mat.node_tree
@@ -215,9 +216,9 @@ def export(name, objs, extras=None, anim=False):
     tris = sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objs if o.type == 'MESH'); print(f'  {name}: {tris} triangles, {os.path.getsize(p) // 1024} KB')
 
 def pack(p):
-    """The game's copy: the same model as text inside a .json, which every web host serves as an ordinary file."""
-    import base64, json; n = os.path.basename(p)[:-4]
-    json.dump({'model': base64.b64encode(open(p, 'rb').read()).decode()}, open(os.path.join(ASSETS, n + '.model.json'), 'w'))
+    """The game's copy: the same model, squashed, as text inside a .json, which every web host serves as an ordinary file."""
+    import base64, gzip, json; n = os.path.basename(p)[:-4]
+    json.dump({'gz': base64.b64encode(gzip.compress(open(p, 'rb').read(), 9, mtime=0)).decode()}, open(os.path.join(ASSETS, n + '.model.json'), 'w'))
 
 def squeeze(p):
     """Store positions as 16-bit and colours and normals as 8-bit numbers (KHR_mesh_quantization)."""

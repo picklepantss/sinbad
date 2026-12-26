@@ -91,6 +91,17 @@ export const ACTS = {
   swim(T, t) { const v = smooth(.3, 1.8, this.stroke || 0), p = t * lerp(2.2, 5.2, v); T.hipX = lerp(.35, 1.12, v); T.spX = -.18 * v; T.hdX = -lerp(.2, .95, v); T.hy = lerp(.0, -.06, v) + sin(t * 2.1) * .02; T.lLx = sin(p * 1.6) * .35; T.lRx = -sin(p * 1.6) * .35; T.kL = .35 + .25 * sin(p * 1.6 + 1); T.kR = .35 - .25 * sin(p * 1.6 + 1); T.aLx = lerp(-.9, -1.9, v) + cos(p) * lerp(.25, .75, v); T.aRx = T.aLx; T.aLz = lerp(.3, .55, v) + sin(p) * .55; T.aRz = -T.aLz; T.eL = T.eR = .35; },
   fly(T, t) { T.hy = -this.b.hips.rest.y + this.legLen * .30; T.lLx = T.lRx = -1.25; T.lLz = .5; T.lRz = -.5; T.kL = T.kR = 1.9; arms(T, -.9, .1, .5); T.spX = .18; T.hdX = -.22 + sin(t * .9) * .05; T.spZ = -(this.steer || 0) * .22; T.hdZ = -(this.steer || 0) * .15; },
   cast(T, t) { T.aRx = -.95 + sin(t * .7) * .05; T.aRz = .3; T.eR = .35; },
+  // what people do behind walls
+  cradle(T, t) { const q = sin(t * 1.5); arms(T, -.15, -.35, 1.35, -.17, .35, 1.32); T.aLy = -.9; T.aRy = .9; T.hdX = .30; T.hdY = .22; T.hdZ = .12; T.spZ = q * .07; T.hipY = q * .06; T.chX = -.04; T.hy = -.008 * abs(q); },
+  // in time with the drums over the wall: one step to a beat
+  dance(T, t) { const q = sin(t * 5.44), c = abs(q), l = Math.max(0, q), r = Math.max(0, -q); arms(T, -2.15 - .25 * q, -.30, .85 + .35 * c, -2.15 + .25 * q, .30, .85 + .35 * c); T.hipY = q * .20; T.hipZ = q * .09; T.spZ = -q * .12; T.hdZ = q * .15; T.hdX = -.10; T.lLx = -.45 * l; T.kL = .85 * l; T.lRx = -.45 * r; T.kR = .85 * r; },
+  clap(T, t) { const c = abs(sin(t * 5.44)), o = .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
+  cards(T, t) { ACTS.sit.call(this, T, t); const k = (t * .23 + (this.seed || 0)) % 1, up = smooth(.62, .70, k) * smooth(.96, .88, k); arms(T, -.72, -.34, 1.25, -.60, .40, 1.15 + .3 * sin(t * 1.3)); T.hdX = .24 - .38 * up; T.hdZ = .10 * up; T.spX = .14; },
+  lean(T, t) { arms(T, -.62, -.10, .95); T.aLy = .25; T.aRy = -.25; T.spX = .22; T.hdX = -.06 + sin(t * .9) * .03; T.hz = -.03; T.hipZ = .05; },
+  tug(T, t) { const q = sin(t * 5); arms(T, -1.15 - .30 * q, -.18, .75 + .5 * q, -1.15 + .30 * q, .18, .75 - .5 * q); T.spX = -.05 + .06 * q; T.chY = .10 * q; T.hdX = -.05; },
+  write(T, t) { T.aLx = -.62; T.aLz = -.40; T.eL = 1.25; T.aLy = -.3; T.aRx = -.72 + sin(t * 9) * .02; T.aRz = .34 + sin(t * 2.3) * .05; T.eR = 1.25 + sin(t * 11) * .03; T.hdX = .32; T.hdY = sin(t * 2.3) * .06; T.spX = .06; },
+  shh(T, t) { T.aRx = -1.02; T.aRz = .50; T.eR = 2.0; T.aRy = .25; T.aLx = -.30; T.aLz = .35; T.eL = .9; T.spX = .08; T.hdX = .04 + sin(t * 3) * .02; },
+  push(T, t) { const q = sin(t * 1.6); arms(T, -1.25, -.05, .55 + .25 * q); T.spX = .20 + .10 * q; T.lLx = -.35; T.kL = .4; T.lRx = .30; T.kR = .1; T.hy = -.03; T.hdX = -.08; },
 };
 
 // ---------------------------------------------------------------- four legs

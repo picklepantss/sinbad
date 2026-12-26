@@ -54,5 +54,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .scene #act,body:not(.touch):has(#sub:not([hidden])) #goat{opacity:0}.titled #act,.titled #jump,.titled #goat,.scene #jump,.scene #act,.scene #goat,.sailing #goat{display:none!important}
 .touch #sub{bottom:calc(var(--b) + 118px)}
 .touch.scene #sub{bottom:calc(var(--b) + 6vh)}
-@media (max-aspect-ratio:3/4){.touch #act{right:calc(var(--r) + 90px);bottom:calc(var(--b) + 110px)}.touch #sub{bottom:calc(var(--b) + 172px)}h1{font-size:clamp(48px,15vw,96px)}}
+@media (max-aspect-ratio:3/4){.touch #act{right:calc(var(--r) + 90px);bottom:calc(var(--b) + 110px);max-width:calc(100vw - var(--r) - 106px);min-height:48px;box-sizing:border-box;padding:9px 20px 7px;white-space:normal;line-height:1.1;text-align:center;text-wrap:balance}.touch #sub{bottom:calc(var(--b) + 172px)}h1{font-size:clamp(48px,15vw,96px)}}
 @media (prefers-reduced-motion:reduce){#sub,#card{animation:none}}

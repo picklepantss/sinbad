@@ -5,9 +5,10 @@ import { Flight } from './flight.js';
 import { height } from './sea.js';
 import { damp, clamp, smooth } from './body.js';
 import { wait, until } from './stage.js';
+import { YELPS } from './pocket.js';
 const { sin, cos, PI, hypot, atan2, random, min, max, abs } = Math, V = new THREE.Vector3(), T = 'Tamra';
 const YELP = {                                                               // what they say when a goat goes by at a gallop
-  nuri: ['Mind the rugs! Mind the — thank you.', 'They have feelings!'], halima: ['Slowly past the dough!', 'He owes me nine loaves!'], faraj: ['Don’t make a breeze!', 'Not near the — ah — *ah—*'], salim: ['Fruit doesn’t like to be startled!', 'Special price! For going away!'], layla: ['Is there a race on?', 'Lights on after dark, please!'], yunus: ['Tea?', 'Tea to go, then!'], idris: ['…mm. Wind’s up…'], badr: ['This is an *observatory!*', 'I had nearly found it!'], zuzu: ['Me next! ME NEXT!', 'Faster! FASTER!'], porter: ['Not today. Not today. Not today.', 'I saw nothing. I’m a wall.'], sitti: ['In my day we had *two* goats.'],
+  nuri: ['Mind the rugs! Mind the — thank you.', 'They have feelings!'], halima: ['Slowly past the dough!', 'He owes me nine loaves!'], faraj: ['Don’t make a breeze!', 'Not near the — ah — *ah—*'], salim: ['Fruit doesn’t like to be startled!', 'Special price! For going away!'], layla: ['Is there a race on?', 'Lights on after dark, please!'], yunus: ['Tea?', 'Tea to go, then!'], idris: ['…mm. Wind’s up…'], badr: ['This is an *observatory!*', 'I had nearly found it!'], zuzu: ['Me next! ME NEXT!', 'Faster! FASTER!'], porter: ['Not today. Not today. Not today.', 'I saw nothing. I’m a wall.'], sitti: ['In my day we had *two* goats.'], ...YELPS,
 };
 export class Market {
   constructor(G) { this.G = G; this.cool = {}; this.t = 0; this.stocked = false; this.rugThing = null; }
@@ -29,6 +30,9 @@ export class Market {
       put({ n: 'orange', at: [-22.95, 2.22, -7.95], back: 9, crumb: '#f2a03c' }); put({ n: 'pepper', at: [-12.2, 1.72, -7.95], back: 6, crumb: '#e2502a' }); put({ n: 'bread', name: 'the lightest loaf', at: [21.75, 2.10, -10.1], back: 6, r: 2.6 }); if (!this.kiteGone) put({ n: 'kite', at: [-20.0, 9.3, -15.4], pitch: -.9, yaw: .5, size: 1.5, r: 2.6 }); if (!this.hatGone) put({ n: 'hat', at: [3.6, 9.52, -15.8], roll: .12, r: 2.4 });
       put({ n: 'biscuit', at: [14.55, 5.32, -27.75], crumb: '#d9a765' });
     }
+    { const Q = W.Q, B = W.px.book, c = Q.cards, f = Q.rose; B.visible = false; put({ n: 'card', name: 'the seven of suns', at: [c[0] + .18, c[1] + .31, c[2] - .12], back: 50, crumb: '#f6ecd2', then: () => first('card', [['Zayd', 'He’s eaten the seven of *suns!*', 'shock'], ['Zaki', '…Then it’s *his* turn.', 'calm']]) });
+      put({ n: 'rose', at: [f[0] - .1, f[1] - .15, f[2] - .35], back: 90, crumb: '#cf2f40', then: () => first('rose', [['Noor', 'That’s quite all right. It was only the *best* one.', 'dry']]) });
+      put({ n: 'book', name: 'the gatekeeper’s book', at: [B.position.x, B.position.y, B.position.z], yaw: .1, back: 60, crumb: '#f4ecd8', then: () => first('ledger', [['Daoud', 'He’s eaten *Tuesday!*', 'shock'], [T, 'Did anything happen on Tuesday?', 'worry'], ['Daoud', '…Now we’ll never know.', 'sad']]) }); }
     put({ n: 'fig', at: [-10.9, 5.26, -28.5], back: 25, crumb: '#7a4a6a', r: 2.2 }); put({ n: 'sock', at: W.T.sock.slice(0, 3), r: 2.2, up: 3, crumb: '#e6d8c8', then: () => say([[T, 'He says it needed the other one.', 'dry']]) });
     const bob = (o, x, z, y) => { o.bob = [x, z, y]; return o; }; bob(put({ n: 'boot', at: [-16.5, .05, 3.4], r: 2.6, roll: .5, crumb: '#7a5a42', then: () => say([[T, 'That’s somebody’s *boot.*', 'worry'], [T, '…That was somebody’s boot.', 'dry']]) }), -16.5, 3.4, -.06);
     bob(put({ n: 'bottle', at: [30.4, .05, 3.0], r: 2.6, roll: 1.2, size: 1.3, crumb: '#9fd0c0', then: () => say([[T, 'There was a *message* in that!', 'shock'], [T, 'Fulful, what did it say?', 'worry']]).then(() => { G.sound.bleat(.12); }) }), 30.4, 3.0, .02);
@@ -47,7 +51,7 @@ export class Market {
   tick(dt) {
     const { G } = this, P = G.player, F = G.folk; this.t += dt; for (const o of G.appetite.list) if (o.bob && !o.gone) { const [x, z, y] = o.bob; o.g.position.set(x + sin(this.t * .3) * .3, height(x, z) + y, z + cos(this.t * .23) * .3); o.g.rotation.y += dt * .15; }
     if (G.mode !== 'walk' || !P.ride || P.pace < 6 || P.ground !== G.W.ground) return;
-    for (const n in F.list) { const q = F.list[n], d = F.near(q); if (d > 2.9 || q.hidden || q.talk || q.stare || q.keep || this.t < (this.cool[n] || 0)) continue; this.cool[n] = this.t + 14; const act = q.p.act; if (n !== 'idris' && n !== 'porter') { q.p.act = 'gasp'; q.keep = true; q.p.face.set('shock'); wait(1.3).then(() => { q.keep = false; if (q.p.act === 'gasp') q.p.act = act; }); } if (!G.scripted && !G.chatting && !G.quiet && this.t - (this.last || -9) > 4 && YELP[n]) { this.last = this.t; const i = q.y_ = ((q.y_ ?? -1) + 1) % YELP[n].length; G.say(q.name, YELP[n][i], n === 'zuzu' ? 'glad' : 'shock', { secs: 2 }); } break; }
+    for (const n in F.list) { const q = F.list[n], d = F.near(q); if (d > 2.9 || q.hidden || q.talk || q.stare || q.keep || q.inner && G.pocket.hushed || this.t < (this.cool[n] || 0)) continue; this.cool[n] = this.t + 14; const act = q.p.act; if (n !== 'idris' && n !== 'porter') { q.p.act = 'gasp'; q.keep = true; q.p.face.set('shock'); wait(1.3).then(() => { q.keep = false; if (q.p.act === 'gasp') q.p.act = act; }); } if (!G.scripted && !G.chatting && !G.quiet && this.t - (this.last || -9) > 4 && YELP[n]) { this.last = this.t; const i = q.y_ = ((q.y_ ?? -1) + 1) % YELP[n].length; G.say(q.name, YELP[n][i], n === 'zuzu' ? 'glad' : 'shock', { secs: 2 }); } break; }
   }
 }
 const G_un = m => { m.G.unthing(m.rugThing); m.rugThing = null; };

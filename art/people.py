@@ -41,7 +41,7 @@ class Skin(Geo):
 
 H = V3(1, 0, 0), V3(0, 1, 0)
 def person(name, p):
-    g = Skin(name); h = p['h']; hd = p.get('head', .15); leg = p.get('leg', .46) * h; sw = p.get('sw', .115) * h; hw = p.get('hw', .085) * h; zn = h - 2 * hd * .97; belly = p.get('belly', 0); skin = C(p['skin']); hair = C(p.get('hair', '#2b2636')); top, bot, trim = C(p['top']), C(p['bot']), C(p['trim']); child = p.get('child', False); fat = p.get('fat', 1.)
+    g = Skin(name); h = p['h']; hd = p.get('head', .15); leg = p.get('leg', .46) * h; sw = p.get('sw', .115) * h; hw = p.get('hw', .085) * h; zn = h - 2 * hd * .97; belly = p.get('belly', 0); skin = C(p['skin']); hair = C(p.get('hair') or '#2b2636'); top, bot, trim = C(p['top']), C(p['bot']), C(p['trim']); child = p.get('child', False); fat = p.get('fat', 1.)
     zs = lambda t: leg + (zn - leg) * t; B = {}                                              # joints
     lean = p.get('lean', 0.) * h
     B['hips'] = (None, V3(0, 0, leg)); B['spine'] = ('hips', V3(0, -lean * .25, zs(.28))); B['chest'] = ('spine', V3(0, -lean * .6, zs(.60))); B['neck'] = ('chest', V3(0, -lean, zs(.97))); B['head'] = ('neck', V3(0, -lean * 1.1, zn + hd * .12)); hc = V3(0, -lean * 1.1 - .01, zn + hd * .97)
@@ -131,6 +131,9 @@ def person(name, p):
             kn = hc + V3(.30, .93, .30) * hd; g.blob(kn, .13 * hd, kc, 1, 0); g.lock([kn, kn + V3(.2, .2, -.1) * hd, kn + V3(.34, .22, -.46) * hd], [.06 * hd, .13 * hd, .05 * hd], kc, .3); g.lock([kn, kn + V3(-.02, .24, -.14) * hd, kn + V3(.03, .28, -.56) * hd], [.06 * hd, .12 * hd, .04 * hd], kc, .3)
         elif st == 'short': cap_(p.get('line', .42), 1.07, hair, -.55); [g.lock([at(x0, .8, 1.09), at(x0 * 1.3, .56, 1.16), at(x0 * 1.5 + .1, .34, 1.10)], [.12 * hd, .17 * hd, .02 * hd], hair, .45) for x0 in (-.4, -.14, .12, .36)]
         elif st == 'puffs': cap_(.42, 1.06, hair, -.5); [(g.blob(hc + V3(s * .86, .16, .72) * hd, .46 * hd, hair, 2, .10, 3.), g.blob(hc + V3(s * .72, .12, .54) * hd, .17 * hd, C(p['band']), 1, 0)) for s in (-1, 1)]
+        elif st == 'tails':                                                                   # two short plaits that go wherever she has just been
+            cap_(.40, 1.06, hair, -.62); bc = C(p['band']); [g.lock([at(x0, .78, 1.09), at(x0 * 1.2, .56, 1.15), at(x0 * 1.35 + .06, .36, 1.09)], [.13 * hd, .17 * hd, .02 * hd], hair, .45) for x0 in (-.42, -.12, .18, .46)]
+            for s in (-1, 1): q = hc + V3(s * .90, .22, -.02) * hd; g.blob(q, .15 * hd, bc, 1, 0); g.lock([q, q + V3(s * .34, .06, .10) * hd, q + V3(s * .52, .10, -.28) * hd, q + V3(s * .50, .06, -.66) * hd], [.12 * hd, .20 * hd, .19 * hd, .03 * hd], hair, .8, 7)
         elif st == 'scarf':                                                                   # a headscarf framing the face, falling on the shoulders
             sc = C(p['band']); fringe = p.get('fringe')
             if fringe: _cap(g, hc, hd, face, .50, 1.05, C(fringe), .2)
@@ -273,6 +276,19 @@ CAST = dict(
     karim=dict(h=1.16, head=.165, leg=.37, sw=.11, hw=.085, skin=SK[2], hair='#4a2f2a', top='#4f9c8c', bot='#8a5a3c', trim='#f3e2b0', shirt='#f3ede2', sleeve='#f3ede2', fit='vest', style='short', child=True, nose=.075, slv=.6, sash='#d98a3a', wide=.95),
     captain=dict(h=2.06, head=.190, leg=.36, sw=.122, hw=.104, skin=SK[1], hair='#f2ede4', top='#3b3565', bot='#e6d3a8', trim='#eab03a', shirt='#f6eedd', fit='coat', style='great', band='#b8353f', band2='#eab03a', beard='great', tash=1.5, nose=.20, nosered=.35, belly=.62, fat=1.08, sash='#b8353f', flare=.5, slv=.95, cuff=1.45, roll='#eab03a', armw=1.2, boots=1, shoe='#4a2f35', wide=.98, collar=1),
     porter=dict(h=1.80, head=.150, leg=.47, sw=.135, hw=.095, skin=SK[3], hair='#2b2636', top='#efe2c4', bot='#3f6f8a', trim='#c2483c', fit='vest', style='cap', band='#eab03a', band2='#3f6f8a', nose=.14, slv=.3, armw=1.25, sash='#c2483c', beard='full'),
+    # ---- the Pocket
+    daoud=dict(h=1.78, head=.158, leg=.44, sw=.135, hw=.112, skin=SK[2], hair='#d8d2cc', top='#2f5f56', bot='#e6d3a8', trim='#d9a83c', shirt='#f3ead6', fit='coat', style='great', band='#ecdcb8', band2='#c2483c', tash=1.35, nose=.17, belly=.7, fat=1.06, sash='#c2483c', slv=.95, cuff=1.5, roll='#d9a83c', armw=1.1, shoe='#4a2f35', hemz=.14),
+    zaman=dict(h=1.84, head=.150, leg=.48, sw=.088, hw=.066, skin=SK[1], hair='#8d8a92', top='#6a4a72', bot='#4a3a5a', trim='#c9a24a', fit='robe', style='cap', band='#3f3a5a', band2='#c9a24a', specs=1, nose=.21, lean=.085, flare=.4, slv=.92, cuff=1.6, armw=.82, beard='long', beardc='#8d8a92', jaw=-.05),
+    rima=dict(h=1.60, head=.160, leg=.46, sw=.100, hw=.084, skin=SK[3], top='#5fa3b5', bot='#f0e4cc', trim='#f0e4cc', fit='tunic', style='scarf', band='#cfe4e6', fringe='#3a2a30', nose=.085, sash='#e6b04a', slv=.8, cuff=1.7, hemz=.24),
+    hadi=dict(h=1.46, head=.172, leg=.40, sw=.128, hw=.112, skin=SK[2], hair='#2b2636', top='#d9a83c', bot='#4f7f6a', trim='#4f7f6a', shirt='#f3ead6', sleeve='#f3ead6', fit='vest', style='hat', band='#c9c07a', band2='#b5522e', belly=.8, tash=.8, nose=.15, sash='#b5522e', slv=.7, wide=1.0),
+    samira=dict(h=1.56, head=.158, leg=.42, sw=.122, hw=.112, skin=SK[2], hair='#b9b2b4', top='#33508a', bot='#2f3f6a', trim='#e6c05a', fit='robe', style='scarf', band='#c2483c', fringe='#b9b2b4', nose=.15, hoop=1, belly=.5, fat=1.05, slv=.85, roll='#e6c05a', apron='#f3ead6'),
+    amina=dict(h=1.56, head=.158, leg=.42, sw=.122, hw=.112, skin=SK[2], hair='#b9b2b4', top='#c8653a', bot='#8a4a3c', trim='#f0e0b8', fit='robe', style='scarf', band='#2d7f8a', fringe='#b9b2b4', nose=.15, hoop=1, belly=.5, fat=1.05, slv=.85, roll='#f0e0b8', apron='#f3ead6'),
+    zayd=dict(h=1.64, head=.158, leg=.44, sw=.100, hw=.080, skin=SK[1], hair=None, top='#8a9a5a', bot='#e9dfc8', trim='#5b6a3a', fit='robe', style='bald', beard='long', beardc='#f2ede4', nose=.20, nosered=.2, lean=.04, slv=.9, cuff=1.5),
+    zaki=dict(h=1.52, head=.168, leg=.42, sw=.130, hw=.115, skin=SK[4], hair='#e6e0d8', top='#b85a4a', bot='#efe2c4', trim='#f0d9a8', shirt='#f3ead6', sleeve='#f3ead6', fit='vest', style='wrap', band='#f0d9a8', band2='#b85a4a', beard='full', beardc='#e6e0d8', belly=.85, fat=1.08, nose=.14, slv=.85, sash='#5b6a8a', wide=1.02),
+    mimi=dict(h=1.10, head=.165, leg=.38, sw=.105, hw=.082, skin=SK[1], hair='#6a3a24', top='#7fae6a', bot='#c96a83', trim='#f3e2b0', fit='tunic', style='tails', band='#eab03a', child=True, nose=.07, slv=.55, sash='#c96a83', hemz=.34),
+    sami=dict(h=1.00, head=.172, leg=.35, sw=.11, hw=.092, skin=SK[4], hair='#241f2c', top='#e6b04a', bot='#33508a', trim='#c2483c', fit='tunic', style='tallcap', band='#33508a', band2='#f3e2b0', child=True, nose=.075, slv=.7, wide=1.0, hemz=.36),
+    noor=dict(h=1.40, head=.156, leg=.40, sw=.110, hw=.092, skin=SK[4], hair='#ece8e4', top='#4f8a62', bot='#3f6a4e', trim='#f0c8c0', fit='robe', style='scarf', band='#f3efe0', fringe='#ece8e4', hoop=1, nose=.13, lean=.06, belly=.25, apron='#c9a56a', slv=.7, roll='#f0c8c0', flare=.5),
+    tariq=dict(h=1.74, head=.152, leg=.46, sw=.118, hw=.088, skin=SK[2], hair='#33262c', top='#b9a7c9', bot='#6a5a7a', trim='#efe2c4', fit='tunic', style='short', line=.50, beard='full', nose=.13, slv=.95, cuff=1.4, sash='#6a5a7a', hemz=.26),
 )
 BEASTS = dict(fulful=dict(kind='goat', s=1., c1='#f1ebdf', c2='#3d3a44', c3='#4a4048', earL=1., earR=-.4), cat=dict(kind='cat', s=.42, c1='#e09a4a', c2='#b9662f', c3='#f6ead6'), cat2=dict(kind='cat', s=.42, c1='#8f97a6', c2='#5b6476', c3='#f1ebdf'))
 

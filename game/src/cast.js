@@ -14,4 +14,17 @@ export const CAST = {
   karim: { h: 1.16, face: { iris: '#4a5a3a', iris2: '#a0b070', brow: '#4a2f2a', eye: 1.08, lash: 0, gap: .38, freckles: 1, mouthY: -.55, browW: 1.0 } },
   captain: { h: 2.06, face: { iris: '#4a3a2a', iris2: '#a08050', brow: '#f2ede4', eye: .84, gap: .33, y: .05, age: 2, lash: 0, mouthY: -.60, browW: 1.9, blushK: .8 } },
   porter: { h: 1.80, face: { brow: '#2b2636', eye: .8, tiny: 1, gap: .32, y: .05, mouthY: -.6, browW: 1.3 } },
+  // the Pocket
+  daoud: { h: 1.78, face: { iris: '#4a3a2a', brow: '#d8d2cc', eye: .76, gap: .34, y: .05, age: 2, lash: 0, mouthY: -.60, browW: 1.5, blushK: .4 } },
+  zaman: { h: 1.84, face: { iris: '#5a4a6a', iris2: '#a090b8', brow: '#8d8a92', eye: .80, gap: .37, y: .03, age: 1, lash: 0, mouthY: -.60, browW: 1.0 } },
+  rima: { h: 1.60, face: { iris: '#3a6a7a', iris2: '#8ac0c8', brow: '#3a2a30', eye: 1.0, lash: 2, gap: .37, mouthY: -.55, browW: .85, blushK: .4 } },
+  hadi: { h: 1.46, face: { brow: '#2b2636', eye: .8, tiny: 1, gap: .36, y: .03, mouthY: -.58, browW: 1.1, blushK: .7 } },
+  samira: { h: 1.56, face: { iris: '#4a3326', brow: '#a39ca0', eye: .84, lash: 1, gap: .35, age: 2, mouthY: -.58, browW: 1.25, blushK: .4 } },
+  amina: { h: 1.56, face: { iris: '#4a3326', brow: '#a39ca0', eye: .84, lash: 1, gap: .35, age: 2, mouthY: -.58, browW: 1.25, blushK: .4 } },
+  zayd: { h: 1.64, face: { brow: '#f2ede4', eye: .72, tiny: 1, gap: .33, y: .06, age: 3, mouthY: -.60, browW: 1.7, blushK: .3 } },
+  zaki: { h: 1.52, face: { brow: '#e6e0d8', eye: .74, tiny: 1, gap: .36, y: .04, age: 2, mouthY: -.60, browW: 1.4, blushK: .5 } },
+  mimi: { h: 1.10, face: { iris: '#4a7a4a', iris2: '#a0c880', brow: '#6a3a24', eye: 1.16, lash: 1, gap: .385, freckles: 1, mouthY: -.55, browW: .8, blushK: .5 } },
+  sami: { h: 1.00, face: { iris: '#3a2418', eye: 1.18, lash: 0, gap: .39, mouthY: -.55, browW: .8, blushK: .5 } },
+  noor: { h: 1.40, face: { iris: '#3a5a3a', iris2: '#90b080', brow: '#ece8e4', eye: .82, lash: 1, gap: .34, y: .03, age: 3, mouthY: -.58, browW: 1.0, blushK: .4 } },
+  tariq: { h: 1.74, face: { iris: '#4a3a2a', brow: '#33262c', eye: .82, lash: 0, gap: .35, y: .03, age: 1, mouthY: -.60, browW: 1.2, blushK: .2 } },
 };

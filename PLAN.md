@@ -51,6 +51,21 @@ Seconds of watching, before and after this rule: the jetty 58 to 20, the voyage 
 
 Fifteen or twenty minutes. No fighting, no meters, no losing. Six lamps are left for later voyages.
 
+### The Pocket: the old town inside the walls
+Up the stairs from the quay is a gate, and behind it the oldest part of Port Marjan: one crooked lane
+with cloth overhead, a courtyard with a well and a mulberry, a garden, and the roofs. Everybody calls
+it the Pocket, because things go in and don't come out. Twelve people live there and none of them needs you.
+- **You hear it before you see it.** Then it is bright, then shady, then there is a corner. The sea is
+  never further than one rooftop away.
+- **By day** the goat runs through it with a red pepper inside him, and leaves smoking hoofprints. He
+  finds the lightest bread in Port Marjan, floats up past the washing with hiccups, and you go after him
+  over the roofs. You catch him by jumping off the end of the plank above the gate.
+- **By night** the gate is shut, with the gatekeeper on the outside of it. A baby has not slept for four
+  nights, so nobody is allowed to make a sound. Get in however you like: a rope and a red rag show where
+  children have always climbed. Then make a noise. Any noise.
+- It is also the first try at the sneaking that episode four needs. The rule that worked: **quiet is only
+  interesting if breaking it does something funny.** Nobody is ever caught, and nothing starts again.
+
 ### The light cannot be caught
 Every time Tamra runs at it, it flees. However you got to the top, the goat lies down. If you stop
 chasing and sit down too, it comes to you. Everybody always chased it.

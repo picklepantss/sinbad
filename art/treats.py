@@ -41,6 +41,16 @@ def treats():
     [leafy(o, (0, 0, .01), (math.cos(a), math.sin(a), .25), .24, .05, C('#7fa86a')) for a in (0, 1.4, 2.7, 4.2, 5.4)]
     # a piece of spotted shell as big as a bowl
     o = ob('eggshell'); seed(8); E_ = lambda u, v: np.array([.34 * math.sin(v * 1.35) * math.cos(u * TAU), .34 * math.sin(v * 1.35) * math.sin(u * TAU), .36 - .36 * math.cos(v * 1.35) + (.05 * abs(math.sin(u * TAU * 3.5)) if v > .99 else 0)]); sp = [(R(), R(.3, .95), R(.03, .07)) for _ in range(16)]; ec = lambda u, v: C('#3f8f98') if any(((min(abs(u - a), 1 - abs(u - a)) * v * 2.2) ** 2 + (v - b) ** 2) ** .5 < r * 1.6 for a, b, r in sp) else C('#f0e2c6'); o.grid(E_, 42, 10, ec, both=True, var=.01)
+    # a playing card with a sun on it, bent at one corner from thirty years of being held on to
+    o = ob('card'); bend = lambda u, v: [(u - .5) * .26, .05 * max(0, u + v - 1.35) ** 1.2 - .02 * math.sin(u * 3.1), .02 + v * .38]
+    for s in (-1, 1): o.grid(lambda u, v: [bend(u, v)[0], bend(u, v)[1] + s * .005, bend(u, v)[2]], 6, 8, C('#f6ecd2') if s < 0 else C('#3a5a86'), both=True, var=.01)
+    [o.add([[x0, bend(.5, .5)[1] - .012, z0], [x1, bend(.5, .5)[1] - .012, z0], [x1, bend(.5, .5)[1] - .012, z1], [x0, bend(.5, .5)[1] - .012, z1]], [(0, 1, 2, 3), (3, 2, 1, 0)], MADDER, var=0) for x0, x1, z0, z1 in ((-.105, .105, .045, .055), (-.105, .105, .365, .375), (-.105, -.095, .045, .375), (.095, .105, .045, .375))]
+    P = [(0, bend(.5, .5)[1] - .014, .21)] + [((.075 if k % 2 else .042) * math.cos(k * TAU / 16), bend(.5, .5)[1] - .014, .21 + (.075 if k % 2 else .042) * math.sin(k * TAU / 16)) for k in range(16)]; o.add(P, [(0, 1 + k, 1 + (k + 1) % 16) for k in range(16)] + [(0, 1 + (k + 1) % 16, 1 + k) for k in range(16)], C('#e2a02c'), var=0)
+    # one rose, the red one
+    o = ob('rose'); o.tube([(0, 0, 0), (.015, 0, .14), (-.01, 0, .30), (0, 0, .42)], [.014, .013, .012, .02], C('#4d7f4a'), 6); leafy(o, (.01, 0, .16), (1, .2, .35), .17, .05, C('#5a9a50')); leafy(o, (-.005, 0, .25), (-1, -.2, .3), .16, .05, C('#4d8f58')); RD = C('#cf2f40')
+    for ring, (n, r, h, w, tl) in enumerate(((3, .035, .10, .05, .1), (5, .065, .11, .07, .35), (6, .105, .10, .08, .75), (7, .14, .07, .09, 1.1))):
+        for k in range(n):
+            a = k * TAU / n + ring * .5; d = np.array([math.cos(a), math.sin(a), 0]); q = np.array([-d[1], d[0], 0]); b = np.array([0, 0, .43]); t = b + d * r + [0, 0, h]; o.add([b, b + d * r * .8 + q * w + [0, 0, h * .5], t + q * w * .7, t + d * .02, t - q * w * .7, b + d * r * .8 - q * w + [0, 0, h * .5]], [(0, 1, 2, 3, 4, 5), (5, 4, 3, 2, 1, 0)], np.array([RD * .55, RD * .8, RD, mix(RD, WHITE, .22), RD, RD * .8]), var=.03)
     # a chilli bush in a cracked pot, for places a merchant's cargo might have rolled to
     o = ob('pepperbush'); seed(4); o.lathe([(.16, 0), (.25, .12), (.27, .24), (.22, .34), (.25, .37), (.20, .36)], C('#c67a55'), 12, wob=.02); o.blob((0, 0, .36), (.2, .2, .05), C('#5b3a30'), 1)
     for i in range(46): a, e = R(0, TAU), R(.2, 1.4); d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); q = np.array([0, 0, .38]) + d * R(.1, .36); leafy(o, q, d + [0, 0, .1], R(.18, .30), R(.05, .08), mix(LEAF, DEEP, R(0, .5)), .3)
