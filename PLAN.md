@@ -82,11 +82,8 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
 - Places: gouache. Visible brush, lights that break at the edge like dry paint, white walls that stay
   white, violet-blue shade. No orange or purple cast over everything.
 - People: two flat tones and an ink line that swells and thins. Faces are drawn, so they can act.
-- Everybody in town owns **one thing that says who they are**, and it is never explained: the flour
-  handprints where Halima wipes her hands, the star sewn in the wrong place on Dr Badr, the clothes pegs
-  the two sisters wear on opposite sides, the cards you only see if you walk round behind the players.
-- There are two sheets for every face, as the old studios had: one for close-ups, and a simpler, darker
-  one for when somebody is small on the screen.
+- The townspeople stay **plain**: a shape, two or three flat colours, a scarf or a hat. No badges, props or
+  patterns on their clothes; who they are shows in what they do. (Tried in December 2026, and taken off.)
 - Skies: painted stroke by stroke by our own program, one each for afternoon, sunset and night.
 - The big moments freeze into a **painted still**, the way old TV cartoons did.
 - Words are film subtitles, not boxes. No HUD.

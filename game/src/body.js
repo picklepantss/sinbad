@@ -26,7 +26,6 @@ export class Rig {
 // ---------------------------------------------------------------- people
 const KEYS = ['hy', 'hx', 'hz', 'hipX', 'hipY', 'hipZ', 'spX', 'spY', 'spZ', 'chX', 'chY', 'chZ', 'nkX', 'hdX', 'hdY', 'hdZ', 'aLx', 'aLy', 'aLz', 'aRx', 'aRy', 'aRz', 'eL', 'eR', 'wLx', 'wRx', 'wLz', 'wRz', 'lLx', 'lLz', 'lRx', 'lRz', 'kL', 'kR', 'fL', 'fR', 'lLy', 'lRy'];
 const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
-export const EYE = { p: new THREE.Vector3(0, 0, 1e4), k: 0 };          // where the camera is, and how many pixels tall a metre is one metre away
 export class Person extends Rig {
   constructor(src, face, opt = {}) { super(src, face, opt); this.h = opt.h || 1.6; this.T = zero(); this.P = zero(); this.phase = Math.random() * 6; this.t = Math.random() * 20; this.act = opt.act || 'idle'; this.speed = 0; this.lookAt = null; this.yaw = 0; this.air = 0; this.talking = false; this.sw = [0, 0, 0, 0].map(() => ({ x: 0, z: 0, vx: 0, vz: 0 })); this.legLen = this.b.hips.rest.length(); this.hang = opt.hang ?? .56; }
   tick(dt) {
@@ -41,7 +40,7 @@ export class Person extends Rig {
     const f = ACTS[this.act]; if (f && s < .3 && !(this.air > 0)) f.call(this, T, t, dt, this); if (this.over) this.over(T, t, dt);
     if (this.talking && !this.still) { const q = t * 5.2; T.hdX += sin(q) * .055; T.hdZ += sin(q * .61) * .05; T.chX += sin(q * .5) * .02; }
     if (this.lookAt) { this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()); let y = Math.atan2(v.x, v.z), d = Math.hypot(v.x, v.z), x = -Math.atan2(v.y - this.h * .86, d); const back = abs(y) > 2.1; y = back ? 0 : clamp(y, -1.15, 1.15); x = back ? 0 : clamp(x, -.55, .5); T.hdY = y * .62 + (T.hdY - 0) * .2; T.hdX = x * .8 + T.hdX * .5; T.chY += y * .22; if (this.face) { this.face.look[0] = clamp(y * .7, -1, 1); this.face.look[1] = clamp(-x * 1.4, -1, 1); } } else if (this.face && !this.eyes) { this.face.look[0] = clamp(sin(t * .37) * .5, -1, 1); this.face.look[1] = 0; }
-    const P = this.P, kk = this.snap ? 40 : this.air > 0 ? 16 : s > .3 ? 22 : 9; for (const k of KEYS) P[k] = damp(P[k], T[k], kk, dt); this.pose(dt); if (this.face) { if (EYE.k) this.face.size(.19 * h * EYE.k / Math.max(.3, AX.setFromMatrixPosition(this.root.matrixWorld).distanceTo(EYE.p))); this.face.tick(dt, this.talking); }
+    const P = this.P, kk = this.snap ? 40 : this.air > 0 ? 16 : s > .3 ? 22 : 9; for (const k of KEYS) P[k] = damp(P[k], T[k], kk, dt); this.pose(dt); if (this.face) this.face.tick(dt, this.talking);
   }
   pose(dt) {
     const P = this.P; this.shift('hips', P.hx, P.hy, P.hz); this.turn('hips', P.hipX, P.hipY, P.hipZ); this.turn('spine', P.spX, P.spY, P.spZ); this.turn('chest', P.chX, P.chY, P.chZ); this.turn('neck', P.nkX + P.hdX * .3, P.hdY * .3, P.hdZ * .3); this.turn('head', P.hdX * .7, P.hdY * .7, P.hdZ * .7);
