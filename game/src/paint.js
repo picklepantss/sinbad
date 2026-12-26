@@ -96,14 +96,18 @@ attribute float wid; uniform float time, wind, swayK, winK, home[32]; varying ve
 void main(){
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
-  vec3 transformed = position; vec4 w0 = modelMatrix * vec4(transformed, 1.); float s = uv.x * swayK;
+  vec3 transformed = position; vec3 on = objectNormal;
+  #ifdef USE_INSTANCING
+  transformed = (instanceMatrix * vec4(transformed, 1.)).xyz; on = mat3(instanceMatrix) * on;
+  #endif
+  vec4 w0 = modelMatrix * vec4(transformed, 1.); float s = uv.x * swayK;
 #ifdef LEAVES
   if (uv.x > .985) s = 0.;                                      // a door is not a curtain
 #endif
   w0.xyz += s * wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
   vec4 worldPosition = w0; vec4 mvPosition = viewMatrix * w0; gl_Position = projectionMatrix * mvPosition;
   #include <shadowmap_vertex>
-  vW = w0.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vSway = s; if (wid > .5) { int id = int(wid + .5); if (id > 15) vGlow *= home[id - 16]; else { float q = fract(float(id) * .618) * .92; vGlow *= smoothstep(q, q + .06, winK); } }
+  vW = w0.xyz; vN = normalize(mat3(modelMatrix) * on); vC = color; vGlow = uv.y; vSway = s; if (wid > .5) { int id = int(wid + .5); if (id > 15) vGlow *= home[id - 16]; else { float q = fract(float(id) * .618) * .92; vGlow *= smoothstep(q, q + .06, winK); } }
 }`,
     fragmentShader: `
 #include <common>
@@ -189,11 +193,11 @@ const WITHIN = [
   { h: 0, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 },
   { h: 4.6, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .45, pane: '#2c4c86', lampK: 1 },
   { h: 5.5, amb: '#5d6390', aK: .62, win: '#a3a9d4', wK: .60, sun: '#c9b6d8', sK: .0, pane: '#a6a4cc', lampK: .8 },
-  { h: 6.5, amb: '#8a7c8c', aK: .60, win: '#f2cdb8', wK: .86, sun: '#ffc896', sK: 1.35, pane: '#ffe2cc', lampK: .25 },
-  { h: 8.5, amb: '#94858a', aK: .62, win: '#f0ead9', wK: 1.02, sun: '#ffe4b4', sK: 1.75, pane: '#fff6e2', lampK: 0 },
-  { h: 12.2, amb: '#9c8c88', aK: .64, win: '#f6f1e2', wK: 1.10, sun: '#fff0cc', sK: 1.85, pane: '#fffbef', lampK: 0 },
-  { h: 15.6, amb: '#99877f', aK: .62, win: '#f5e6c8', wK: 1.02, sun: '#ffdca0', sK: 1.75, pane: '#fff2d4', lampK: 0 },
-  { h: 17.8, amb: '#83707c', aK: .58, win: '#f0b98c', wK: .84, sun: '#ffae66', sK: 1.45, pane: '#ffd09a', lampK: .35 },
+  { h: 6.5, amb: '#a2909a', aK: .66, win: '#f2cdb8', wK: .86, sun: '#ffc896', sK: 1.35, pane: '#ffe2cc', lampK: .25 },
+  { h: 8.5, amb: '#b09c98', aK: .74, win: '#f6ecd6', wK: 1.30, sun: '#ffe4b4', sK: 1.75, pane: '#fff6e2', lampK: 0 },
+  { h: 12.2, amb: '#b8a49a', aK: .78, win: '#f8f0de', wK: 1.38, sun: '#fff0cc', sK: 1.85, pane: '#fffbef', lampK: 0 },
+  { h: 15.6, amb: '#b59c8c', aK: .74, win: '#f8e4c0', wK: 1.30, sun: '#ffdca0', sK: 1.75, pane: '#fff2d4', lampK: 0 },
+  { h: 17.8, amb: '#94788a', aK: .62, win: '#f4b888', wK: 1.05, sun: '#ffae66', sK: 1.45, pane: '#ffd09a', lampK: .35 },
   { h: 19.0, amb: '#4c5384', aK: .60, win: '#7f86bf', wK: .50, sun: '#b59ab8', sK: .0, pane: '#6673ae', lampK: 1 },
   { h: 20.3, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 }, { h: 24, amb: '#33457a', aK: .62, win: '#5e86cf', wK: .42, sun: '#86aef2', sK: .55, pane: '#2c4c86', lampK: 1 } ];
 export const indoor = { amb: { value: c('#998') }, win: { value: c('#fff') }, sunIn: { value: c('#fff') }, paneCol: { value: c('#fff') }, dirIn: { value: new THREE.Vector3(.5, .6, -.6).normalize() }, lampI: { value: 0 }, fireI: { value: 1 }, panes: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, paneZ: { value: -2.5 }, want: 0 };
@@ -212,9 +216,13 @@ varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vWin;
 void main(){
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
-  vec3 transformed = position; vec4 worldPosition = modelMatrix * vec4(transformed, 1.); vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition;
+  vec3 transformed = position; vec3 on = objectNormal;
+  #ifdef USE_INSTANCING
+  transformed = (instanceMatrix * vec4(transformed, 1.)).xyz; on = mat3(instanceMatrix) * on;
+  #endif
+  vec4 worldPosition = modelMatrix * vec4(transformed, 1.); vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition;
   #include <shadowmap_vertex>
-  vW = worldPosition.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color; vGlow = uv.y; vWin = uv.x;
+  vW = worldPosition.xyz; vN = normalize(mat3(modelMatrix) * on); vC = color; vGlow = uv.y; vWin = uv.x;
 }`,
     fragmentShader: `
 #include <common>
@@ -235,7 +243,7 @@ void main(){
   vec3 col = alb * (amb * (.86 + .14 * n.y + .10 * dry) + win * w * mix(.62, 1., sh));
   float p = patchK * patchAt(vW + n * .01) * smoothstep(.02, .22, dot(n, dirIn) + big * .16) * smoothstep(.25, .6, sh + dry * .3); col += alb * sunIn * p * (.92 + .5 * big);
   float a = vC.a * lampI; col += alb * mix(vec3(1.18, .70, .33), vec3(1.10, .80, .46), smoothstep(.35, .95, vC.a)) * a * (1.55 + .7 * big) * mix(.80, 1., sh);
-  float g = vGlow; if (g > .001) { vec3 gl = vC.a > .995 ? vec3(1.05, .74, .36) * (.25 + .95 * max(lampI, .0)) * (.7 + .5 * dot(vC.rgb, vec3(.4))) : paneCol * (.80 + .25 * vC.rgb) * (1. + .22 * big); col = mix(col, gl, g); }
+  float g = vGlow; if (g > .001) { vec3 gl = vC.a > .995 ? vC.rgb * mix(.55, 1.45, clamp(lampI, 0., 1.)) : paneCol * mix(.80 + .25 * vC.rgb, vC.rgb * 1.08, step(.8, g) * step(g, .9)) * (1. + .22 * big); col = mix(col, gl, g > .8 ? 1. : g); }
   col /= 1. + max(vec3(0.), col - .72) * .55; gl_FragColor = vec4(col, 1.);
   #include <colorspace_fragment>
 }` });
