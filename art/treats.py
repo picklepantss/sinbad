@@ -17,17 +17,24 @@ def treats():
     o.tube([(0, .19, .10), (0, -.20, .115), (.03, -.27, .06), (.02, -.31, .01)], .009, MADDER, 4)
     # a fig
     o = ob('fig'); o.lathe([(.01, 0), (.09, .02), (.125, .09), (.105, .16), (.05, .23), (.022, .29), (.018, .33)], np.array([C('#5a3560'), C('#5a3560'), C('#6d3f72'), C('#7d4d7c'), C('#8a6a7a'), C('#7f9a5a'), C('#7f9a5a')]), 12)
-    # a paper kite with a tail
-    o = ob('kite'); K = [(0, .0, 0), (.42, 0, .62), (0, 0, 1.05), (-.42, 0, .62)]; mid = (0, -.05, .62)
-    for i in range(4): a, b = K[i], K[(i + 1) % 4]; o.add([a, b, mid], [(0, 1, 2), (2, 1, 0)], [C('#d9453a'), C('#f4e6c4'), C('#eab03a'), C('#2d7f9a')][i], var=.02)
-    o.tube([(0, -.02, 0), (0, -.06, .62), (0, -.02, 1.05)], .012, WOOD, 4); o.tube([(-.42, -.0, .62), (0, -.06, .62), (.42, 0, .62)], .012, WOOD, 4); Tl = [(0, 0, 0), (.12, -.05, -.18), (-.06, -.10, -.36), (.10, -.10, -.56), (-.02, -.06, -.78)]; o.tube(Tl, .009, PALEW, 4, sway=[0, .1, .2, .3, .4])
-    for i in range(1, 5): x, y, z = Tl[i]; o.add([(x, y, z), (x - .10, y, z + .05), (x - .10, y, z - .05)], [(0, 1, 2), (2, 1, 0)], [MADDER, SAFF][i % 2], sway=.1 * i); o.add([(x, y, z), (x + .10, y, z + .05), (x + .10, y, z - .05)], [(0, 1, 2), (2, 1, 0)], [MADDER, SAFF][i % 2], sway=.1 * i)
-    # one sock, striped, hanging by its cuff
-    o = ob('sock'); S_ = [(0, 0, 0), (0, 0, -.12), (0, 0, -.24), (0, -.01, -.33), (0, -.07, -.40), (0, -.16, -.415), (0, -.22, -.40)]; o.tube(S_, [.068, .066, .062, .066, .066, .058, .02], np.array([C('#f4e6c4'), MADDER, C('#f4e6c4'), MADDER, C('#f4e6c4'), MADDER, MADDER]), 10, squash=.8)
-    # a straw hat
-    o = ob('hat'); H_ = C('#e3c27a'); o.lathe([(.14, .012), (.40, .0), (.41, .018), (.17, .04), (.165, .14), (.13, .19), (.01, .205)], np.array([H_ * .7, H_ * .8, mix(H_, WHITE, .3), H_, H_, mix(H_, WHITE, .2), H_]), 18, wob=.02); o.lathe([(.178, .04), (.176, .085)], MADDER, 18)
-    # an old boot
-    o = ob('boot'); L_ = C('#7a4a35'); o.tube([(0, .05, .40), (0, .05, .28), (0, .045, .16), (0, .0, .085), (0, -.12, .07), (0, -.22, .06)], [.092, .085, .08, .082, .075, .045], np.array([L_ * 1.15, L_, L_, L_, L_ * 1.1, L_]), 12); o.box((0, -.06, .02), (.15, .36, .04), DARKW, .012); o.lathe([(.098, 0), (.1, .03)], C('#a5744e'), 12, (0, .05, .385))
+    # a paper kite: a bent cane, a painted sun, a fan at the foot and two long ribbons
+    o = ob('kite'); CR = C('#f1e4c4'); MD = C('#c2483c'); bow = lambda u: (u * .50, .05 * u * u, .60 - .16 * u * u); N_ = 8; T0, B0 = (0, 0, 1.02), (0, 0, .02)
+    for i in range(N_):
+        a, b = bow(-1 + 2 * i / N_), bow(-1 + 2 * (i + 1) / N_); o.add([a, b, T0], [(0, 1, 2), (2, 1, 0)], MD, var=.01); o.add([b, a, B0], [(0, 1, 2), (2, 1, 0)], CR, var=.01)
+    for s_ in (-1, 1): D = [(.085 * math.cos(q), s_ * .012 + .003, .40 + .085 * math.sin(q)) for q in np.arange(14) * TAU / 14]; o.add(D, [tuple(range(14))[::-s_]], C('#e0a03a'), var=0)
+    o.tube([bow(-1 + 2 * i / 10) for i in range(11)], .011, WOOD, 4); o.tube([T0, (0, -.01, .5), (0, 0, -.10)], .010, WOOD, 4); o.add([(0, 0, .10), (-.13, .0, -.14), (.13, .0, -.14)], [(0, 1, 2), (2, 1, 0)], MD, var=.01)
+    for s_ in (-1, 1):
+        Q_ = [(s_ * (.07 + .05 * math.sin(k * 1.3 + s_)), -.05 * math.sin(k * .9), -.12 - .11 * k) for k in range(9)]; o.add([(x - .022, y, z) for x, y, z in Q_] + [(x + .022, y, z) for x, y, z in Q_], [(k, k + 1, k + 10, k + 9) for k in range(8)] + [(k + 9, k + 10, k + 1, k) for k in range(8)], [MD, CR][s_ > 0], sway=[.05 * k for k in range(9)] * 2, var=0)
+    # one slipper, red, with its toe curled over
+    o = ob('slipper'); L_ = C('#b8382f'); o.tube([(0, .17, .045), (0, .10, .045), (0, .0, .045), (0, -.12, .048), (0, -.22, .05), (0, -.30, .085), (0, -.325, .15), (0, -.29, .19), (0, -.255, .175)], [.02, .072, .068, .088, .066, .036, .022, .015, .010], np.array([L_ * .8, L_, L_, L_, L_ * 1.08, L_ * 1.08, SAFF, SAFF, SAFF]), 12, squash=.62); o.blob((0, .045, .072), (.056, .115, .03), C('#5a1f24'), 2, 0); o.tube([(.0, .165, .075), (-.055, .10, .083), (-.062, .0, .086), (-.05, -.075, .096), (0, -.10, .104), (.05, -.075, .096), (.062, .0, .086), (.055, .10, .083), (0, .165, .075)], .011, SAFF, 5)
+    o.box((0, .0, .008), (.13, .33, .016), DARKW, .006); o.blob((0, -.17, .108), (.022, .022, .018), SAFF, 1, 0)
+    # a turban, off somebody
+    o = ob('turban'); H_ = C('#efe0bc'); o.lathe([(.14, .0), (.17, .03), (.16, .16), (.11, .25), (.03, .28)], C('#2f7f86'), 16)
+    for i, (z, k, tl, r) in enumerate(((.07, .185, .022, .060), (.135, .195, -.030, .062), (.195, .165, .024, .056))): o.tube([(k * math.cos(q), k * math.sin(q), z + tl * math.cos(q) + .008 * math.sin(q * 2)) for q in np.linspace(0, TAU, 25)], r, mix(H_, C('#b9a78d'), .14 * i), 8, cap=False)
+    o.tube([(.12, .17, .13), (.17, .28, .05), (.26, .34, .022), (.38, .33, .02)], [.03, .05, .055, .03], H_ * .96, 7, squash=.5); o.blob((0, -.235, .15), (.03, .022, .036), SAFF, 2, 0); o.blob((0, -.255, .15), (.016, .012, .02), C('#3f9c98'), 1, 0)
+    # an old brass lamp. Empty, or not as empty as it was
+    o = ob('lamp'); B_ = C('#cf9a3f'); o.lathe([(.085, 0), (.09, .015), (.045, .035), (.04, .06), (.12, .085), (.155, .13), (.14, .175), (.08, .205), (.07, .215), (.085, .222), (.06, .25), (.02, .28), (.026, .30), (.004, .325)], np.array([B_ * .7, B_, B_ * .8, B_, B_, mix(B_, WHITE, .25), B_, B_ * .8, B_, B_, mix(B_, WHITE, .2), B_, B_, B_]), 16); o.tube([(0, -.11, .12), (0, -.20, .125), (0, -.28, .16), (0, -.335, .20)], [.055, .038, .028, .032], B_, 9); o.blob((0, -.342, .208), (.022, .02, .012), C('#3a2a2a'), 1, 0)
+    o.tube([(0, .13, .165), (0, .21, .215), (0, .265, .18), (0, .25, .115), (0, .19, .085), (0, .125, .105)], [.014, .017, .018, .017, .014, .012], B_ * .92, 7)
     # a bottle with a letter in it
     o = ob('bottle'); G_ = C('#6fae8c'); o.lathe([(.01, 0), (.10, .005), (.11, .04), (.108, .24), (.045, .32), (.04, .42), (.052, .425), (.05, .45)], np.array([G_ * .7, G_ * .8, G_, mix(G_, WHITE, .3), G_, G_, G_ * 1.1, G_ * 1.1]), 14); o.lathe([(.034, .43), (.036, .49), (.0, .495)], C('#b98a5a'), 8); o.tube([(0, -.05, .06), (0, -.05, .25)], .066, C('#f4e6c4'), 9)
     # a feather longer than a boat hook
@@ -41,11 +48,10 @@ def treats():
     [leafy(o, (0, 0, .01), (math.cos(a), math.sin(a), .25), .24, .05, C('#7fa86a')) for a in (0, 1.4, 2.7, 4.2, 5.4)]
     # a piece of spotted shell as big as a bowl
     o = ob('eggshell'); seed(8); E_ = lambda u, v: np.array([.34 * math.sin(v * 1.35) * math.cos(u * TAU), .34 * math.sin(v * 1.35) * math.sin(u * TAU), .36 - .36 * math.cos(v * 1.35) + (.05 * abs(math.sin(u * TAU * 3.5)) if v > .99 else 0)]); sp = [(R(), R(.3, .95), R(.03, .07)) for _ in range(16)]; ec = lambda u, v: C('#3f8f98') if any(((min(abs(u - a), 1 - abs(u - a)) * v * 2.2) ** 2 + (v - b) ** 2) ** .5 < r * 1.6 for a, b, r in sp) else C('#f0e2c6'); o.grid(E_, 42, 10, ec, both=True, var=.01)
-    # a playing card with a sun on it, bent at one corner from thirty years of being held on to
-    o = ob('card'); bend = lambda u, v: [(u - .5) * .26, .05 * max(0, u + v - 1.35) ** 1.2 - .02 * math.sin(u * 3.1), .02 + v * .38]
-    for s in (-1, 1): o.grid(lambda u, v: [bend(u, v)[0], bend(u, v)[1] + s * .005, bend(u, v)[2]], 6, 8, C('#f6ecd2') if s < 0 else C('#3a5a86'), both=True, var=.01)
-    [o.add([[x0, bend(.5, .5)[1] - .012, z0], [x1, bend(.5, .5)[1] - .012, z0], [x1, bend(.5, .5)[1] - .012, z1], [x0, bend(.5, .5)[1] - .012, z1]], [(0, 1, 2, 3), (3, 2, 1, 0)], MADDER, var=0) for x0, x1, z0, z1 in ((-.105, .105, .045, .055), (-.105, .105, .365, .375), (-.105, -.095, .045, .375), (.095, .105, .045, .375))]
-    P = [(0, bend(.5, .5)[1] - .014, .21)] + [((.075 if k % 2 else .042) * math.cos(k * TAU / 16), bend(.5, .5)[1] - .014, .21 + (.075 if k % 2 else .042) * math.sin(k * TAU / 16)) for k in range(16)]; o.add(P, [(0, 1 + k, 1 + (k + 1) % 16) for k in range(16)] + [(0, 1 + (k + 1) % 16, 1 + k) for k in range(16)], C('#e2a02c'), var=0)
+    # an elephant, white, from the longest game of chess in Port Marjan
+    o = ob('elephant'); E = C('#f1e6cc'); K_ = C('#d8c49c'); o.lathe([(.125, 0), (.13, .02), (.105, .04), (.10, .055)], np.array([K_, K_, E, E]), 14); [o.tube([(a * .045, b, .05), (a * .045, b, .14)], [.034, .036], E, 7) for a in (-1, 1) for b in (-.05, .06)]; o.blob((0, .01, .20), (.088, .115, .085), E, 2, .02); o.blob((0, -.115, .245), (.06, .06, .062), E, 2, .02)
+    [o.blob((a * .066, -.09, .245), (.016, .046, .056), K_, 1, .02) for a in (-1, 1)]; o.tube([(0, -.16, .235), (0, -.20, .18), (0, -.195, .11), (0, -.222, .085)], [.028, .023, .018, .014], E, 7); [o.tube([(a * .026, -.155, .21), (a * .036, -.20, .185), (a * .03, -.225, .20)], [.009, .007, .002], WHITE, 5) for a in (-1, 1)]; [o.blob((a * .036, -.163, .262), .0075, C('#241a2c'), 1, 0) for a in (-1, 1)]
+    o.lathe([(.093, -.045), (.092, .0), (.06, .045), (.01, .055)], MADDER, 12, (0, .02, .245)); P_, K2 = crisp([(.05, .05), (.055, .065), (.055, .12), (.072, .128), (.045, .155), (.014, .185), (.003, .21)], [SAFF, E, SAFF, MADDER, MADDER, SAFF]); o.lathe(P_, K2, 10, (0, .02, .245))
     # one rose, the red one
     o = ob('rose'); o.tube([(0, 0, 0), (.015, 0, .14), (-.01, 0, .30), (0, 0, .42)], [.014, .013, .012, .02], C('#4d7f4a'), 6); leafy(o, (.01, 0, .16), (1, .2, .35), .17, .05, C('#5a9a50')); leafy(o, (-.005, 0, .25), (-1, -.2, .3), .16, .05, C('#4d8f58')); RD = C('#cf2f40')
     for ring, (n, r, h, w, tl) in enumerate(((3, .035, .10, .05, .1), (5, .065, .11, .07, .35), (6, .105, .10, .08, .75), (7, .14, .07, .09, 1.1))):
@@ -60,5 +66,5 @@ def treats():
 if __name__ == '__main__':
     reset(); seed(5); obs = [to_object(o) for o in treats()]; export('treats', obs, {})
     if '-look' in sys.argv:
-        for i, o in enumerate(obs): o.location = ((i % 5) * 1.1, (i // 5) * 1.6, .8 if o.name in ('sock', 'kite') else 0)
+        for i, o in enumerate(obs): o.location = ((i % 5) * 1.1, (i // 5) * 1.6, .8 if o.name == 'kite' else 0)
         look(shots() + 'treats.jpg', (2.2, -5.2, 3.2), (2.2, 1.0, .4), 40, (1100, 760), sun=(48, 0, -40))

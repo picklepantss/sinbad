@@ -96,7 +96,8 @@ export const ACTS = {
   // in time with the drums over the wall: one step to a beat
   dance(T, t) { const q = sin(t * 5.44), c = abs(q), l = Math.max(0, q), r = Math.max(0, -q); arms(T, -2.15 - .25 * q, -.30, .85 + .35 * c, -2.15 + .25 * q, .30, .85 + .35 * c); T.hipY = q * .20; T.hipZ = q * .09; T.spZ = -q * .12; T.hdZ = q * .15; T.hdX = -.10; T.lLx = -.45 * l; T.kL = .85 * l; T.lRx = -.45 * r; T.kR = .85 * r; },
   clap(T, t) { const c = abs(sin(t * 5.44)), o = .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
-  cards(T, t) { ACTS.sit.call(this, T, t); const k = (t * .23 + (this.seed || 0)) % 1, up = smooth(.62, .70, k) * smooth(.96, .88, k); arms(T, -.72, -.34, 1.25, -.60, .40, 1.15 + .3 * sin(t * 1.3)); T.hdX = .24 - .38 * up; T.hdZ = .10 * up; T.spX = .14; },
+  // a hand goes out over the board, thinks better of it, and comes back
+  chess(T, t) { ACTS.sit.call(this, T, t); const k = (t * .13 + (this.seed || 0)) % 1, out = smooth(.30, .42, k) * smooth(.68, .54, k), up = smooth(.74, .80, k) * smooth(.97, .90, k); arms(T, -.80, -.58, 2.05, lerp(-.38, -1.02, out), lerp(.34, -.02, out), lerp(1.05, .42, out) + .05 * sin(t * 3) * out); T.aLy = -.25; T.hdX = .30 - .42 * up; T.hdZ = -.10 + .16 * up; T.spX = .14 + .12 * out; },
   lean(T, t) { arms(T, -.62, -.10, .95); T.aLy = .25; T.aRy = -.25; T.spX = .22; T.hdX = -.06 + sin(t * .9) * .03; T.hz = -.03; T.hipZ = .05; },
   tug(T, t) { const q = sin(t * 5); arms(T, -1.15 - .30 * q, -.18, .75 + .5 * q, -1.15 + .30 * q, .18, .75 - .5 * q); T.spX = -.05 + .06 * q; T.chY = .10 * q; T.hdX = -.05; },
   write(T, t) { T.aLx = -.62; T.aLz = -.40; T.eL = 1.25; T.aLy = -.3; T.aRx = -.72 + sin(t * 9) * .02; T.aRz = .34 + sin(t * 2.3) * .05; T.eR = 1.25 + sin(t * 11) * .03; T.hdX = .32; T.hdY = sin(t * 2.3) * .06; T.spX = .06; },

@@ -1,6 +1,6 @@
 # The Goat Who Ate the Map  ·  الجدي الذي أكل الخريطة
 
-A small sea adventure, fifteen or twenty minutes long. The story, the people, the pictures and the music are all original. It borrows only a feeling, the warm painted sea adventures of 1970s television, and uses nothing from any show.
+A small sea adventure, fifteen or twenty minutes long. The story, the people, the pictures and the music are all original. It is set in an old Arabian tale that never happened, and drawn the way 1970s television cartoons were: ink over soft paint. It uses nothing from any show.
 
 ## Play it
 

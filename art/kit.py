@@ -1,13 +1,62 @@
-"""Pieces of the coral-stone coast: houses, balconies, awnings, pots, palms, boats' clutter."""
+"""Pieces of an old harbour out of a story: sun-baked houses, carved windows, onion domes, cloth, pots, palms.
+
+The one rule for anything made here: could somebody in a tale told a thousand years ago have owned it?
+Nobody is checking dates. It only has to feel as though a flying carpet would not be out of place next to it.
+"""
 from lib import *
+import lib, functools, zlib
 
 # the paintbox
-WHITE, CHALK, PINK, APRI, SKYW = C('#f3ede2'), C('#e9e2d4'), C('#eccfc4'), C('#efd6ae'), C('#cfe0e2')
+WHITE, CHALK, PINK, APRI, SKYW = C('#f3ede2'), C('#e6d6b8'), C('#dcab90'), C('#e3c08a'), C('#d6d0b6')      # highlights; then walls: pale stone, rose clay, ochre, a green-grey wash
+LIME, GLAZE, LAPIS, GOLD = C('#efe1c6'), C('#3b9a95'), C('#37649a'), C('#d9a441')                             # sun-warmed plaster; tiles; brass and gilding
 SEAG, TEAL, INDIGO, MADDER, SAFF = C('#4f9c8c'), C('#1f7480'), C('#33508a'), C('#c2483c'), C('#eab03a')
 WOOD, DARKW, PALEW, SAND, STONE = C('#8d5b3a'), C('#5b3a30'), C('#c89a68'), C('#dcc294'), C('#b9a78d')
 CORAL, LEAF, OLIVE, DEEP = C('#d8a183'), C('#5d9a4c'), C('#8fa052'), C('#2f5f52')
 NIGHTW, LIT = C('#27394f'), C('#ffcf73')
 CLOTH = [MADDER, C('#2d7f9a'), SAFF, C('#e7ded0'), C('#7a9a58'), C('#c96a83')]
+
+def own(f):
+    """A piece that rolls its own dice, by where it stands. Redrawing it moves nothing else in town."""
+    @functools.wraps(f)
+    def w(g, *a, **k):
+        n = [round(float(q), 2) for p in a for q in (p if isinstance(p, tuple) else (p,)) if isinstance(q, (int, float))]
+        keep = lib.rng; lib.rng = np.random.default_rng(zlib.crc32(repr((f.__name__, np.round(np.array(g.M[-1]), 2).tolist(), n)).encode()))
+        try: return f(g, *a, **k)
+        finally: lib.rng = keep
+    return w
+
+def keel(w, h, n=8, x=0, z=0, p=.34):
+    """The arch everything here is cut to: broad shoulders, and then a point."""
+    return arch(w, h - w / 2 * p * .55, n, p, x, z)
+
+def cloth(g, f, n, bands, sway):
+    """Woven stuff: f(u, v) -> xyz, dyed in crisp bands [(v0, v1, colour), ...] from top to bottom."""
+    for a, b, c in bands: q = lambda v: a + (b - a) * v; g.grid(lambda u, v: f(u, q(v)), n, max(1, int(round((b - a) * 9))), lambda u, v: c * (1 - .09 * q(v)), both=True, sway=lambda u, v: sway(u, q(v)), var=0)
+
+def weave(g, f, nu, nv, col, both=False, sway=0):
+    """A carpet, knot by knot: col(i, j) paints one square of f(u, v), and every square keeps its own colour."""
+    sw = sway if callable(sway) else (lambda u, v: sway)
+    for j in range(nv):
+        i = 0
+        while i < nu:
+            c = col(i, j); k = i + 1
+            while k < nu and k - i < 4 and col(k, j) is c: k += 1
+            q = [(i / nu, j / nv), (k / nu, j / nv), (k / nu, (j + 1) / nv), (i / nu, (j + 1) / nv)]; g.add([f(u, v) for u, v in q], [(0, 1, 2, 3), (3, 2, 1, 0)] if both == 'two' else [(0, 1, 2, 3)], c, sway=[sw(u, v) for u, v in q], var=0, blotch=.02); i = k
+
+def kilim(nu, nv, a, b, c, n=3):
+    """The pattern: a toothed border, and n stepped diamonds down the middle."""
+    dk = a * .62; w = nv / n
+    def col(i, j):
+        d = min(i, nu - 1 - i, j, nv - 1 - j)
+        if d == 0: return dk
+        if d == 1: return b
+        if d in (2, 3): return c if ((i + 1) // 2 + (j + 1) // 2) % 2 else dk
+        if d == 4: return b
+        cj = (int(j / w) + .5) * w - .5; q = abs(i - (nu - 1) / 2) + int(abs(j - cj) * (nu - 10) / w + .5)
+        return b if q < 1.5 else dk if q < 2.6 else c if q < 4.6 else b if q < 5.6 else a if q < 8.6 or (i + j) % 4 else c
+    return col
+
+def wall(col): return LIME if col is WHITE else col
 
 def pane(g, prof, y, lit=True):
     """A window's inside: dark by day, lit by night."""
@@ -23,33 +72,77 @@ def frame(g, w, h, y, col, x=0, z=0, t=.1, d=.08, pointed=.18):
     for i in range(m - 1):
         g.add(v[[i, m + i, m + i + 1, i + 1]], [(0, 1, 2, 3)], hi, var=.02); g.add(v[[m + i, 2 * m + i, 2 * m + i + 1, m + i + 1]], [(0, 1, 2, 3)], col, var=.02); g.add(v[[3 * m + i, i, i + 1, 3 * m + i + 1]], [(0, 1, 2, 3)], col * .8, var=.02)
 
-def window(g, x, z, w=.8, h=1.3, y=0, col=TEAL, shut=True, lit=True, pots=False):
-    pane(g, arch(w, h, x=x, z=z), y - .015, lit); frame(g, w, h, y, col, x, z, .09, .07)
-    for i in range(1, 3): g.box((x - w / 2 + w * i / 3, y - .04, z + h * .42), (.035, .035, h * .84), col, 0)
-    g.box((x, y - .04, z + h * .5), (w, .035, .035), col, 0); g.box((x, y - .11, z - .06), (w + .34, .26, .1), mix(WHITE, SAND, .3), .02)
-    if shut:
+def bars(g, poly, y, col, step=.17, t=.017, both=True):
+    """Turned wood, laid slantwise and cut to fit a (convex) opening."""
+    P = np.array(poly, float); Q = np.roll(P, -1, 0)
+    for s in (-1, 1):
+        a, b = P[:, 1] + s * P[:, 0], Q[:, 1] + s * Q[:, 0]; lo, hi = a.min(), a.max(); n = max(2, int(round((hi - lo) / (step * 1.414)))); o = np.array([-s * -1, 1.]) / 2 ** .5 * t * 1.0
+        for k in range(1, n):
+            c = lo + (hi - lo) * k / n; E = []
+            for i in range(len(P)):
+                if (a[i] - c) * (b[i] - c) < 0: E.append(P[i] + (Q[i] - P[i]) * (c - a[i]) / (b[i] - a[i]))
+            if len(E) >= 2:
+                e, f = E[0], E[1]; q = [e - o, f - o, f + o, e + o]; q = q if (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]) > 0 else q[::-1]; g.add([(u, y - .012 * (s > 0), v) for u, v in q], [(0, 1, 2, 3)], col * (1 if s > 0 else .86), var=0, blotch=0)
+
+def alfiz(g, w, h, y, col, x=0, z=0, m=.16, d=.06, tile=None, p=.34):
+    """The square panel an arch is set in. `tile` glazes the two corners above it."""
+    A = np.array(keel(w, h, 8, x, z, p))[2:]; A = np.r_[[[x + w / 2, z]], A, [[x - w / 2, z]]]; X1 = w / 2 + m; Z1 = z + A[:, 1].max() - z + m * .8; sp = z + h - w / 2; o = []
+    for a, b in A:
+        if b <= sp + 1e-6: o.append((x + math.copysign(X1, a - x), b)); continue
+        da, db = a - x, b - sp; k = min(X1 / max(abs(da), 1e-6), (Z1 - sp) / max(db, 1e-6)); o.append((x + da * k, sp + db * k))
+    o = np.array(o); f = lambda q, yy: (q[0], yy, q[1]); hi = mix(col, [1, 1, .95], .14); bd = min(.06, m * .35); ins = lambda q: (min(max(q[0], x - X1 + bd), x + X1 - bd), min(q[1], Z1 - bd))
+    for i in range(len(A) - 1):
+        up = min(A[i][1], A[i + 1][1]) > sp - .02; g.add([f(A[i], y - d), f(o[i], y - d), f(o[i + 1], y - d), f(A[i + 1], y - d)], [(0, 1, 2, 3)], hi, var=.015)
+        if up and tile is not None: e0, e1 = ins(o[i]), ins(o[i + 1]); g.add([f(A[i], y - d - .006), f(e0, y - d - .006), f(e1, y - d - .006), f(A[i + 1], y - d - .006)], [(0, 1, 2, 3)], tile, var=.015, blotch=.10)
+        g.add([f(A[i], y + .02), f(A[i], y - d), f(A[i + 1], y - d), f(A[i + 1], y + .02)], [(0, 1, 2, 3)], col * .72, var=.01)
+        if abs(abs(o[i][0] - x) - X1) < 1e-4 and abs(o[i + 1][1] - Z1) < 1e-4 and abs(abs(o[i + 1][0] - x) - X1) > 1e-4 or abs(o[i][1] - Z1) < 1e-4 and abs(abs(o[i + 1][0] - x) - X1) < 1e-4 and abs(o[i + 1][1] - Z1) > 1e-4: g.add([f(o[i], y - d), (x + math.copysign(X1, o[i][0] + o[i + 1][0] - 2 * x), y - d, Z1), f(o[i + 1], y - d)], [(0, 1, 2)], hi, var=.015); up and tile is not None and g.add([f(ins(o[i]), y - d - .006), f(ins((x + math.copysign(X1, o[i][0] + o[i + 1][0] - 2 * x), Z1)), y - d - .006), f(ins(o[i + 1]), y - d - .006)], [(0, 1, 2)], tile, var=.015, blotch=.10)
+    if tile is not None:
+        fr = min(.13, w * .10); fl = mix(LIME, WHITE, .4)
         for s in (-1, 1):
-            with g.at(x + s * (w / 2 + .08), y - .05, z, rz=s * R(.15, .6)):
-                g.box((s * w * .24, 0, h * .42), (w * .46, .045, h * .82), mix(col, WHITE, .06), .015)
-                for j in range(3): g.box((s * w * .24, -.03, h * (.17 + .25 * j)), (w * .34, .02, h * .17), mix(col, DEEP, .25), .01)
-    if pots:
-        for q in (-.24, .08, .3): pot(g, x + q, y - .13, z, .11, plant=True)
+            c0 = (x + s * (X1 - bd - fr * 1.25), Z1 - bd - fr * 1.25); [g.add([(c0[0] + fr * k * math.cos(a), y - d - .010, c0[1] + fr * k * math.sin(a)) for a, k in ((q - .5, .55), (q, 1.), (q + .5, .55), (q, .12))], [(0, 1, 2, 3)], fl, var=0, blotch=0) for q in np.arange(4) * TAU / 4 + TAU / 8]; g.add([(c0[0] + fr * .25 * math.cos(a), y - d - .014, c0[1] + fr * .25 * math.sin(a)) for a in np.arange(4) * TAU / 4], [(0, 1, 2, 3)], GOLD, var=0, blotch=0)
+                                                                               # a thin gilt line round the arch, so the corners read as tiles and not as paint
+        for i in range(1, len(A) - 2): a, b = A[i], A[i + 1]; n1, n2 = (np.array([q[0] - x, q[1] - (sp - .2)]) for q in (a, b)); n1 /= np.linalg.norm(n1); n2 /= np.linalg.norm(n2); g.add([f(a, y - d - .012), f(a + n1 * .035, y - d - .012), f(b + n2 * .035, y - d - .012), f(b, y - d - .012)], [(0, 1, 2, 3)], mix(GOLD, WHITE, .25), var=0, blotch=0)
+    for s in (-1, 1): q = [(x + s * X1, y - d, z), (x + s * X1, y + .02, z), (x + s * X1, y + .02, Z1), (x + s * X1, y - d, Z1)]; g.add(q[::s], [(0, 1, 2, 3)], col * .92, var=.01)
+    g.add([(x - X1, y - d, Z1), (x + X1, y - d, Z1), (x + X1, y + .02, Z1), (x - X1, y + .02, Z1)], [(0, 1, 2, 3)], hi, var=.01); return Z1
+
+@own
+def window(g, x, z, w=.8, h=1.3, y=0, col=TEAL, shut=True, lit=True, pots=False):
+    """A pointed window: carved screen below, a fan of coloured glass above. A lamp behind it after dark."""
+    wd = mix(col, WOOD, .55); P = keel(w, h, 8, x, z); pane(g, P, y - .012, lit); Zt = alfiz(g, w, h, y, mix(LIME, SAND, .22), x, z, .11, .07, tile=pick([GLAZE, LAPIS, None, None, None]) if shut else None)
+    r = z + h * .56; bars(g, [(x - w / 2, z), (x + w / 2, z), (x + w / 2, r), (x - w / 2, r)], y - .03, wd, w / 5.2); g.box((x, y - .035, r), (w, .05, .055), wd, .01, cell=9); g.box((x, y - .035, z + .03), (w, .05, .06), wd, .01, cell=9); g.box((x, y - .07, z - .05), (w + .30, .20, .09), mix(LIME, SAND, .35), .02, cell=9)
+    top = [q for q in P if q[1] > r]; K = [(x + w / 2, r)] + top + [(x - w / 2, r)]; c = np.array([x, r]); G_ = [C('#3f8f9a'), C('#e0a040'), C('#c8574a'), C('#e0a040'), C('#3f8f9a')]; gl = R() < (.75 if pots else .4); e = []
+    for i in range(6):                                                         # five petals of glass, in lead
+        a = math.pi * i / 5; d = np.array([math.cos(a), math.sin(a) + 1e-9]); best = 9.
+        for (a0, b0), (a1, b1) in zip(K[:-1], K[1:]):
+            q0, q1 = np.array([a0, b0]) - c, np.array([a1, b1]) - c; det = d[0] * (q0 - q1)[1] - d[1] * (q0 - q1)[0]
+            if abs(det) < 1e-9: continue
+            t, u = (q0[0] * (q0 - q1)[1] - q0[1] * (q0 - q1)[0]) / det, (d[0] * q0[1] - d[1] * q0[0]) / det
+            if t > 0 and -1e-6 <= u <= 1 + 1e-6: best = min(best, t)
+        e.append(c + d * (best if best < 9 else w / 2))
+    for i in range(5):
+        if gl: g.add([(x, y - .02, r + .03), (e[i][0], y - .02, e[i][1]), (e[i + 1][0], y - .02, e[i + 1][1])], [(0, 1, 2)], G_[i], glow=.85 if lit else 0, var=0, blotch=0)
+        if i: q = e[i]; n = np.array([-(q - c)[1], (q - c)[0]]); n = n / np.linalg.norm(n) * .016; g.add([(c[0] + n[0], y - .035, c[1] + n[1]), (c[0] - n[0], y - .035, c[1] - n[1]), (q[0] - n[0], y - .035, q[1] - n[1]), (q[0] + n[0], y - .035, q[1] + n[1])], [(3, 2, 1, 0)], wd, var=0, blotch=0)
+    if pots and R() < .55:                                                     # somebody's rug, put out to air
+        a, b = pick([(MADDER, SAFF), (INDIGO, C('#d9c08a')), (C('#8a3a4a'), C('#e0c890')), (C('#3f7468'), C('#e0b45c'))]); q = w * .62; L = R(.5, .72)
+        cloth(g, lambda u, v: [x + (u - .5) * q, y - .185 - .012 * math.sin(u * 9) * v, z + .005 - v * L], 5, [(0, .10, a), (.10, .17, b), (.17, .80, a), (.80, .87, b), (.87, 1, a)], lambda u, v: .12 * v); r2 = q * .24; g.add([(x + r2 * k, y - .205, z - L * .48 + r2 * j) for k, j in ((-1, 0), (0, -1), (1, 0), (0, 1))], [(0, 1, 2, 3)], b, sway=.06, var=0, blotch=0); g.add([(x - q / 2, y - .02, z + .012), (x - q / 2, y - .19, z + .012), (x + q / 2, y - .19, z + .012), (x + q / 2, y - .02, z + .012)], [(0, 1, 2, 3)], a, var=0)
 
 def door(g, x, w=1.15, h=2.25, y=0, col=TEAL, z=0):
-    P = np.array(arch(w, h, 10, x=x, z=z)); c = np.array([mix(col * .72, col, (b - z) / h) for a, b in P]); g.add(np.c_[P[:, 0], np.full(len(P), y - .02), P[:, 1]], [tuple(range(len(P)))], c)
-    for i in range(1, 5): g.box((x - w / 2 + w * i / 5, y - .03, z + h * .4), (.025, .03, h * .78), col * .62, 0)
-    for q in (.45, 1.05, 1.6): g.box((x, y - .045, z + q), (w * .94, .03, .07), mix(col, DARKW, .4), .01)
-    g.lathe([(.05, 0), (.07, .03), (0, .05)], SAFF, 8, (x + w * .3, y - .08, z + 1)); frame(g, w, h, y, mix(WHITE, SAND, .35), x, z, .2, .12); g.box((x, y - .22, z + .06), (w + .5, .5, .13), mix(STONE, WHITE, .3), .03)
+    """Two leaves of old wood under a point, studded, in a square of plaster with glazed corners."""
+    wd = mix(col, WOOD, .42); P = np.array(keel(w, h, 10, x, z)); c = np.array([mix(wd * .72, wd, (b - z) / h) for a, b in P]); g.add(np.c_[P[:, 0], np.full(len(P), y - .02), P[:, 1]], [tuple(range(len(P)))], c)
+    for i in range(1, 6): g.box((x - w / 2 + w * i / 6, y - .03, z + h * .4), (.05 if i == 3 else .022, .05 if i == 3 else .03, h * .78), wd * (.55 if i == 3 else .66), 0)
+    for q in (.42, 1.02, 1.6):
+        g.box((x, y - .045, z + q), (w * .94, .03, .08), mix(col, DARKW, .55), .01)
+        for i in range(8): u, v, r = x - w * .42 + w * .84 * i / 7, z + q, .024; g.add([(u - r, y - .068, v), (u, y - .068, v - r), (u + r, y - .068, v), (u, y - .068, v + r)], [(0, 1, 2, 3)], GOLD, var=0, blotch=0)
+    for s in (-1, 1): g.lathe([(.05, 0), (.065, .03), (0, .05)], GOLD, 8, (x + s * w * .1, y - .09, z + 1.18))
+    alfiz(g, w, h, y, mix(LIME, SAND, .3), x, z, .22, .11, tile=GLAZE if float(np.dot(col, [.3, .5, .2])) < .38 else LAPIS); g.box((x, y - .22, z + .06), (w + .5, .5, .13), mix(STONE, WHITE, .3), .03)
 
 def lattice(g, x, z, w, h, y, col, n=5, lit=True):
     g.add([[x - w/2, y, z], [x + w/2, y, z], [x + w/2, y, z + h], [x - w/2, y, z + h]], [(0, 1, 2, 3)], C('#2c4450') if not lit else C('#4e6a6a'), glow=.9 if lit else 0, var=0, blotch=0)
-    m = max(2, int(round(h / w * n)))
-    for i in range(1, n): g.box((x - w/2 + w * i / n, y - .02, z + h/2), (.028, .03, h), col, 0, cell=9)
-    for j in range(1, m): g.box((x, y - .02, z + h * j / m), (w, .03, .028), col, 0, cell=9)
+    bars(g, [(x - w/2, z), (x + w/2, z), (x + w/2, z + h), (x - w/2, z + h)], y - .02, col, w / n * .92, .016)
 
 def rawshan(g, x, z, w=1.9, h=2.5, d=.75, y=0, col=SEAG, lit=True):
-    """The carved wooden balcony-window of the Red Sea coast."""
-    dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .16); lit and g.lamp(x, y - d - .5, z + 1.2, .5); g.eyebox((x, y - d / 2 - .1, z + 1.12), (w + .4, d + .4, 2.3))
+    """A carved wooden bay window, so that the people inside can see everything and nobody can see them."""
+    col = mix(col, WOOD, .48); dk = mix(col, DEEP, .35); lt = mix(col, WHITE, .16); lit and g.lamp(x, y - d - .5, z + 1.2, .5); g.eyebox((x, y - d / 2 - .1, z + 1.12), (w + .4, d + .4, 2.3))
     g.box((x, y - d/2, z + .1), (w + .16, d + .1, .16), dk, .03); g.box((x, y - d/2, z + .42), (w, d, .52), col, .03)
     for i in range(3): g.box((x - w/3 + w/3 * i, y - d - .015, z + .42), (w/3 - .12, .04, .34), lt, .015)
     n = 3
@@ -67,14 +160,14 @@ def rawshan(g, x, z, w=1.9, h=2.5, d=.75, y=0, col=SEAG, lit=True):
 def pot(g, x, y, z, r=.2, col=None, plant=False, tall=1.):
     col = pick([C('#c67a55'), C('#b9664a'), C('#3f8f9c'), C('#d9b487')]) if col is None else col
     g.lathe([(r * .55, 0), (r * .95, r * .7 * tall), (r * .9, r * 1.2 * tall), (r * .62, r * 1.5 * tall), (r * .8, r * 1.72 * tall), (r * .5, r * 1.68 * tall)], col, 10, (x, y, z))
-    if plant: tuft(g, x, y, z + r * 1.6 * tall, r * 1.9, pick([LEAF, OLIVE, C('#4d8a5a')]), 11, pick([None, C('#e2607a'), C('#f3efe0'), SAFF]))
+    if plant: tuft(g, x, y, z + r * 1.6 * tall, r * 1.9, pick([LEAF, OLIVE, C('#4d8a5a')]), 11, pick([None, C('#c8473f'), C('#f3efe0'), None]))
 
 def tuft(g, x, y, z, r, col, n=14, flower=None, sway=.35):
     for i in range(n):
         a = R(0, TAU); e = R(.25, 1.25); l = r * R(.7, 1.15); w = l * R(.13, .2); d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); s = np.array([-math.sin(a), math.cos(a), 0]) * w; b = np.array([x, y, z])
         tip = b + d * l - [0, 0, l * .16]; m = b + d * l * .55 + [0, 0, l * .06]; cc = np.array([col * .62, col * .95, col * .95, mix(col, [1, 1, .6], .3)])
         g.add([b, m + s, m - s, tip], [(0, 1, 3), (0, 3, 2)], cc, sway=[0, sway * .5, sway * .5, sway], var=.09)
-        if flower is not None and R() < .5: g.blob(tip, l * .13, flower, 1, sway=sway)
+        if flower is not None and R() < .5: [g.blob(tip + rng.normal(0, l * .06, 3), l * .06, flower, 1, sway=sway) for _ in range(3)]
 
 def leaves(g, c, r, col, n=120, size=.3, flower=None, sway=.5, sun=(-.5, -.3, .8)):
     """A bush or a tree's crown: leaf dabs over a lump, lit side warm, belly cool, like stippled gouache."""
@@ -107,17 +200,18 @@ def palm(g, x, y, z, h=6., lean=(0, 0), fr=15, sc=1., dates=True, lf=15, scars=T
             for j in range(9): g.blob(p + rng.normal(0, .09, 3) * sc + [0, 0, -.05 * j * sc], .055 * sc, mix(C('#d2722c'), C('#8c3a24'), R()), 1)
 
 def awning(g, x, y, z, w, d, drop=.5, c1=MADDER, c2=WHITE, stripes=8, sag=.16, poles=True, rz=0, zb=0):
-    """Striped cloth on poles, high at the back, scalloped at the front."""
+    """One long piece of dyed cloth on poles: high at the back, heavy in the middle, two woven bands and a scalloped hem at the front."""
+    c1 = mix(c1, C('#b08a68'), .14); c2 = mix(c2, C('#e0c48c'), .55)
     with g.at(x, y, 0, rz=rz):
         a, b = g.xf([[-w / 2, 0, z], [w / 2, -d, z - drop]]); g.awn.append([round(float(q), 2) for q in (a[0], -a[1], b[0], -b[1], a[2], b[2])])         # cloth is springy: the game wants to know where
-        for i in range(stripes):
-            col = c1 if i % 2 else c2; u0, u1 = i / stripes, (i + 1) / stripes
-            def f(u, v): uu = u0 + (u1 - u0) * u; return [(uu - .5) * w, -v * d, z - drop * v - sag * math.sin(math.pi * v) * (.7 + .3 * math.sin(uu * 9)) + .05 * math.cos(math.pi * 2 * u) * v]
-            g.grid(f, 2, 7, lambda u, v: col * (1 - .10 * v), both=True, sway=lambda u, v: .22 * math.sin(math.pi * v) + .06 * v, var=.01)
-            def h(u, v): uu = u0 + (u1 - u0) * u; return [(uu - .5) * w, -d - .01, z - drop - .05 + .05 * math.cos(math.pi * 2 * u) - v * (.16 + .16 * math.sin(math.pi * u))]
-            g.grid(h, 4, 2, col * .93, both=True, sway=lambda u, v: .10 + .4 * v, var=.01)
+        n = max(6, int(w / .42)); lip = lambda u: .13 * 4 * u * (1 - u)        # the front edge hangs between its poles
+        f = lambda u, v: [(u - .5) * w, -v * d, z - drop * v - sag * math.sin(math.pi * v) * (.7 + .3 * math.sin(u * 9)) - lip(u) * v + .02 * math.sin(u * w * 5) * v]
+        cloth(g, f, n, [(0, .76, c1), (.76, .79, c2), (.79, .84, c1), (.84, .94, c2), (.94, 1, c1)], lambda u, v: .22 * math.sin(math.pi * v) + .06 * v)
+        h = lambda u, v: [(u - .5) * w, -d - .01 - .02 * v, z - drop - lip(u) + .02 * math.sin(u * w * 5) - .13 * v]; g.grid(h, n, 1, c1 * .9, both=True, sway=lambda u, v: .10 + .2 * v, var=.01); m = max(8, int(w / .21))
+        for i in range(m):
+            u = (i + .5) / m; p = np.array(h(u, 1)); q = w / m * .5; v = [p + [-q, 0, .01], p + [q, 0, .01], p + [q * .72, -.004, -.055], p + [0, -.01, -.115], p + [-q * .72, -.004, -.055]]; g.add(v, [(0, 1, 2, 3, 4)], c1 * .9, sway=[.3, .3, .4, .5, .4], var=0, blotch=0); g.add(v, [(4, 3, 2, 1, 0)], c1 * .74, sway=[.3, .3, .4, .5, .4], var=0, blotch=0)
         if poles:
-            for s in (-1, 1): g.tube([(s * w * .485, -d * .97, zb), (s * w * .485, -d * .97, z - drop + .1)], .045, mix(WOOD, WHITE, .15), 7); g.colbox((s * w * .485, -d * .97, zb + 1), (.14, .14, 2))
+            for s in (-1, 1): g.tube([(s * w * .485, -d * .97, zb), (s * w * .485, -d * .97, z - drop + .1)], .045, mix(WOOD, WHITE, .15), 7); g.lathe([(.05, 0), (.075, .05), (.02, .14), (.0, .2)], GOLD, 7, (s * w * .485, -d * .97, z - drop + .1)); g.colbox((s * w * .485, -d * .97, zb + 1), (.14, .14, 2))
 
 def lantern(g, x, y, z, s=1., col=SAFF, cord=.3):
     """A hanging brass lamp, lit after dark."""
@@ -126,25 +220,59 @@ def lantern(g, x, y, z, s=1., col=SAFF, cord=.3):
     g.lathe([(.05 * s, 0), (.10 * s, .035 * s), (.115 * s, .09 * s)], mix(col, DARKW, .35), 6, (x, y, z), a0=.3); g.lathe([(.10, .08), (.14, .16), (.10, .25)], C('#e9b765'), 6, (x, y, z), a0=.3, glow=1.0, var=0, blotch=0) if s == 1 else g.lathe([(.10 * s, .08 * s), (.14 * s, .16 * s), (.10 * s, .25 * s)], C('#e9b765'), 6, (x, y, z), a0=.3, glow=1.0, var=0, blotch=0)
     g.lathe([(.12 * s, .25 * s), (.06 * s, .32 * s), (.01, .36 * s)], mix(col, DARKW, .25), 6, (x, y, z), a0=.3)
 
+@own
 def lampline(g, a, b, n=6, sag=.5, colours=(LIT,)):
-    a, b = np.array(a, float), np.array(b, float); P = [a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)] for t in np.linspace(0, 1, 15)]; g.tube(P, .012, DARKW, 4, cap=False, sway=.06)
+    """Little glass oil lamps, each on three chains, along a cord."""
+    a, b = np.array(a, float), np.array(b, float); P = [a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)] for t in np.linspace(0, 1, 15)]; g.tube(P, .012, DARKW, 4, cap=False, sway=.06); n = max(2, int(round(n * .72)))
     for i in range(n):
-        p = a + (b - a) * (i + .5) / n; t = (i + .5) / n; p = p - [0, 0, sag * 4 * t * (1 - t) + .24]; c = pick(colours); g.lamp(*p, .5); g.lathe([(.02, 0), (.09, .05), (.10, .12), (.05, .2), (.01, .22)], c, 7, p, glow=1., sway=.08, var=0)
+        t = (i + .5) / n; q = a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)]; p = q - [0, 0, .46]; c = pick([LIT, LIT, C('#ffb45c'), C('#ffb45c'), C('#7fd0c0')]) if len(colours) > 1 else pick([LIT, C('#ffb45c')]); g.lamp(*p, .5)
+        for k in range(3): e = k * TAU / 3 + .4; g.tube([q, p + [.085 * math.cos(e), .085 * math.sin(e), .19]], .005, mix(GOLD, DARKW, .4), 3, cap=False, sway=.08)
+        g.lathe([(.015, -.03), (.03, 0), (.075, .05), (.085, .10), (.055, .15), (.09, .20)], np.array([GOLD, GOLD, c, c, c * .95, mix(c, WHITE, .3)]), 8, p, glow=1., sway=.08, var=0, blotch=0)
 
+@own
 def laundry(g, a, b, n=5, sag=.3):
-    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); P = [a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)] for t in np.linspace(0, 1, 13)]; g.tube(P, .014, PALEW, 4, cap=False)
+    """Washing: lengths of cloth, and here and there a long robe with its arms out."""
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); P = [a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)] for t in np.linspace(0, 1, 13)]; g.tube(P, .014, PALEW, 4, cap=False); o = np.array([d[1], -d[0], 0]); K = [C('#efe4cc'), C('#efe4cc'), C('#b5523f'), C('#3f7486'), C('#d3a24c'), C('#7d8f5c'), C('#8f5a68'), C('#e2cfa6')]
     for i in range(n):
-        t = (i + R(.35, .65)) / n; w = R(.45, .8); h = R(.6, 1.15); c = pick(CLOTH + [WHITE, SKYW]); p = a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)]
-        g.grid(lambda u, v: p + d * (u - .5) * w * (1 - .1 * v) + [0, 0, -v * h] + np.array([d[1], -d[0], 0]) * .05 * math.sin(u * 8 + i) * v, 3, 4, lambda u, v: c * (1 - .12 * v), both=True, sway=lambda u, v: .06 + .75 * v)
+        t = (i + R(.40, .60)) / n; c = pick(K); p = a + (b - a) * t - [0, 0, sag * 4 * t * (1 - t)]; L = np.linalg.norm(b - a) / n
+        if i % 3 == 1: robe(g, p, d, min(.52, L * .5), R(1.0, 1.25), c); continue
+        w = min(L * .86, R(.5, .85)); h = R(.65, 1.15); e = mix(c, C('#7a4a3a') if c.sum() > 2 else WHITE, .4)
+        cloth(g, lambda u, v: p + d * (u - .5) * w * (1 - .06 * v) + [0, 0, -v * h] + o * .05 * math.sin(u * 8 + i) * v, 4, [(0, .82, c), (.82, .90, e), (.90, 1, c)], lambda u, v: .06 + .75 * v)
+
+def robe(g, p, d, w, h, c):
+    """A long robe hung by its shoulders. p is the middle of the neck, d runs along the line."""
+    p, d = np.array(p, float), np.array(d, float); o = np.array([d[1], -d[0], 0]); wd = lambda v: w * (.30 + .30 * v ** 1.3)
+    e = mix(c, C('#7a4a3a') if c.sum() > 2 else WHITE, .45); cloth(g, lambda u, v: p + d * (u * 2 - 1) * wd(v) + [0, 0, -.02 - .05 * (abs(u * 2 - 1)) * (1 - v) - v * h] + o * (.05 * math.sin(u * 9) * v + .02), 6, [(0, .90, c), (.90, 1, e)], lambda u, v: .05 + .7 * v)
+    for sg in (-1, 1): g.add([p + d * q + [0, 0, -z] + o * (.02 + sg * .012) for q, z in ((-.03, .03), (.03, .03), (.03, .45 * h), (-.03, .45 * h))], [(0, 1, 2, 3)], e, sway=[.05, .05, .3, .3], var=0, blotch=0)
+    for s in (-1, 1): g.grid(lambda u, v: p + d * s * (w * .27 + u * w * .62) + [0, 0, -.05 - .10 * u - v * (.20 + .16 * u)] + o * .02, 3, 2, c * .92, both=True, sway=lambda u, v: .1 + .35 * v, var=0)
+
+def crisp(prof, cols):
+    """An outline for lathe where every band keeps its own colour right up to its edge."""
+    P, K = [], []
+    for i, c in enumerate(cols): e = .0006 * (i > 0); P += [(prof[i][0], prof[i][1] + e), prof[i + 1]]; K += [c, c]
+    return P, np.array(K)
 
 def crate(g, x, y, z, s=.6, col=PALEW, rz=0, fill=None):
+    """What a ship brings home: a bale of cloth tied with rope, a brass-cornered chest or, with `fill`, a square basket of fruit."""
+    hh = s * .8; dk = mix(WOOD, DARKW, .5); rope = C('#cbb084'); kind = 2 if fill is not None else int(abs(math.floor(x * 7.3) + math.floor(y * 3.1) + math.floor(z * 1.3))) % 2
+    def loop(h_, w_, d_, k, along):
+        q = .10 * s; P = [(-w_ + q, -d_), (w_ - q, -d_), (w_, -d_ + q), (w_, d_ - q), (w_ - q, d_), (-w_ + q, d_), (-w_, d_ - q), (-w_, -d_ + q), (-w_ + q, -d_)]; g.tube([(k, u, h_ + v) if along else (u, k, h_ + v) for u, v in P], .020 * s + .006, rope, 5, cap=False)
     with g.at(x, y, z, rz=rz):
-        for k in (.18, .5, .82):
-            for sg in (-1, 1): g.box((sg * s * .48, 0, s * k * .8), (.04, s, s * .2), col, .01, cell=9, var=.07); g.box((0, sg * s * .48, s * k * .8), (s, .04, s * .2), col, .01, cell=9, var=.07)
-        g.box((0, 0, .03), (s * .94, s * .94, .05), col * .7, 0, cell=9); g.colbox((0, 0, s * .4), (s, s, s * .8))
-        if fill is not None:
-            r = s * .115
-            for i in range(26): g.blob((R(-.38, .38) * s, R(-.38, .38) * s, s * .66 + R(0, .12) * s), r, mix(fill, WHITE, R(0, .12)), 1, .06, var=.07)
+        g.colbox((0, 0, s * .4), (s, s, s * .8))
+        if kind == 0:
+            c = [C('#d9c9a4'), C('#a9604a'), C('#5f7a94'), C('#9a9462')][int(abs(math.floor(x * 5.7 + y * 2.3))) % 4]; g.box((0, 0, hh / 2), (s * .97, s * .97, hh), c, .13 * s, cell=max(.2, s * .4), var=.04)
+            for k in (-.22, .22): loop(hh / 2, s * .492, hh * .505, k * s, False)
+            loop(hh / 2, s * .492, hh * .505, 0, True); g.blob((0, -.22 * s, hh + .02 * s), (.06 * s, .05 * s, .035 * s), rope, 1, .05)
+        elif kind == 1:
+            c = mix(col, C('#8a5638'), .55); g.box((0, 0, hh * .36), (s * .94, s * .94, hh * .72), c, .02, cell=max(.25, s * .45)); g.box((0, 0, hh * .86), (s, s, hh * .27), mix(c, WHITE, .06), .05 * s, cell=max(.25, s * .45))
+            for q in (-.30, .30): g.box((q * s, 0, hh * .5), (.085 * s, s * 1.012, hh * 1.006), dk, .006, cell=9)
+            g.box((0, -s * .5, hh * .68), (.17 * s, .03, .22 * s), GOLD, .008, cell=9)
+        else:
+            c = mix(col, C('#d9b06a'), .5)
+            for k in range(6): zz = hh * (k + .5) / 6; w_ = s * (.90 + .05 * zz / hh + .025 * (k % 2)); g.box((0, 0, zz), (w_, w_, hh / 6 + .004), mix(c, WOOD, .28 * (k % 2)), .012, cell=9, var=.03)
+            loop_ = [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]; g.tube([(a_ * s * .475, b_ * s * .475, hh) for a_, b_ in loop_], .028 * s + .008, mix(c, WHITE, .12), 6, cap=False)
+            r = s * .115; g.box((0, 0, hh + .002), (s * .86, s * .86, .02), mix(fill, DARKW, .5), 0, cell=9)
+            for i in range(26): g.blob((R(-.36, .36) * s, R(-.36, .36) * s, hh + R(0, .10) * s), r, mix(fill, WHITE, R(0, .12)), 1, .06, var=.07)
 
 def pyramid(g, x, y, z, r, col, n=4, ball=.075):
     for l in range(n):
@@ -168,10 +296,19 @@ def coil(g, x, y, z, r=.35, n=4, col=PALEW):
 def beams(g, w, y, z, n=7, col=WOOD):
     for i in range(n): g.tube([(-w / 2 + w * (i + .5) / n, y + .1, z), (-w / 2 + w * (i + .5) / n, y - .38, z)], .06, mix(col, WHITE, .1), 6)
 
-def dome(g, x, y, z, r, col=C('#3fa39b'), ribs=0, solid=True):
-    if solid: n = 14; Q_ = [(1.06, 0), (1.04, .35), (.92, .68), (.66, .96), (.3, 1.16), (.02, 1.3)]; g.solid([[x + r * a * math.cos(t), y + r * a * math.sin(t), z + r * b] for a, b in Q_ for t in np.arange(n) * TAU / n], [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(5) for j in range(n)])
-    P = [(r * 1.06, 0), (r * 1.06, .2), (r, .22), (r * 1.03, r * .35), (r * .92, r * .68), (r * .66, r * .96), (r * .3, r * 1.16), (.05, r * 1.32)]
-    cs = np.array([WHITE, WHITE, WHITE] + [mix(col, C('#d8f0d8'), t) for t in (0, .05, .12, .22, .3)]); g.lathe(P, cs, 22, (x, y, z)); g.lathe([(.05, 0), (.13, .12), (.04, .24), (.09, .34), (.02, .46), (.01, .8)], SAFF, 8, (x, y, z + r * 1.3))
+def dome(g, x, y, z, r, col=C('#2f9c96'), ribs=0, solid=True, tall=1.):
+    """An onion of glazed tiles on a painted drum. `ribs` flutes it, for the important ones."""
+    Q_ = [(1.0, 0), (1.0, .30), (.95, .34), (1.05, .52), (1.09, .74), (1.03, .98), (.86, 1.22), (.60, 1.44), (.32, 1.62), (.13, 1.76), (.04, 1.92)]; Q_ = [(a, b if b < .35 else .34 + (b - .34) * tall) for a, b in Q_]; top = Q_[-1][1]
+    if solid: n = 14; q = [Q_[i] for i in (0, 1, 4, 6, 7, 8, 10)]; g.solid([[x + r * a * math.cos(t), y + r * a * math.sin(t), z + r * b] for a, b in q for t in np.arange(n) * TAU / n], [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(q) - 1) for j in range(n)])
+    pl = mix(LIME, SAND, .2); g.lathe([(r * 1.04, 0), (r * 1.04, .06 * r), (r, .08 * r), (r, .27 * r), (r * 1.05, .29 * r), (r * 1.05, .34 * r), (r * .95, .36 * r)], np.array([pl, pl, LAPIS, LAPIS, GOLD, pl, pl]), 24 if r > 1 else 14, (x, y, z)); m = 12 if r < 2.2 else 20
+    for i in range(m if solid else 0):                                         # a ring of diamonds on the drum
+        a = i / m * TAU; e = .085 * r; rr = r * 1.012; P_ = [(x + rr * math.cos(a + da), y + rr * math.sin(a + da), z + .175 * r + dz) for da, dz in ((-e / r, 0), (0, -e), (e / r, 0), (0, e))]; g.add(P_, [(0, 1, 2, 3)], mix(GOLD, WHITE, .35) if i % 2 else mix(GLAZE, WHITE, .35), var=0, blotch=0)
+    S_ = Q_[2:]; hi = C('#e6f0c8')
+    if ribs:
+        k = ribs * 4; f = lambda u, v: (lambda a, b: [x + r * a * math.cos(u * TAU) * (1 + .045 * math.cos(u * TAU * ribs) * min(1, a * 1.6)), y + r * a * math.sin(u * TAU) * (1 + .045 * math.cos(u * TAU * ribs) * min(1, a * 1.6)), z + r * b])(*(np.interp(v * (len(S_) - 1), range(len(S_)), [q[i] for q in S_]) for i in (0, 1)))
+        g.grid(f, k, len(S_) - 1, lambda u, v: mix(mix(col, col * .62, .5 - .5 * math.cos(u * TAU * ribs)), hi, .28 * v), var=0)
+    else: g.lathe([(r * a, r * b) for a, b in S_], np.array([mix(col, hi, t) for t in np.linspace(0, .32, len(S_))]), 22 if r > 1 else 14, (x, y, z))
+    q = min(1.5, .5 + r * .3); g.lathe([(.05 * q, 0), (.15 * q, .13 * q), (.04 * q, .27 * q), (.10 * q, .38 * q), (.03 * q, .50 * q), (.06 * q, .58 * q), (.01, 1.0 * q)], GOLD, 8, (x, y, z + r * top - .06 * q))
 
 def windtower(g, x, y, z, w=1.9, h=4.2, col=WHITE, near=True):
     """Barjeel: the coast's chimney-for-wind."""
@@ -183,6 +320,23 @@ def windtower(g, x, y, z, w=1.9, h=4.2, col=WHITE, near=True):
                 P = arch(w * .22, h * .42, 6, x=s * w * .29, z=z + h * .52); g.add([(a, -w / 2 - .012, b) for a, b in P], [tuple(range(len(P)))], C('#5d6b86'), var=0); near and frame(g, w * .22, h * .42, -w / 2, mix(col, WHITE, .4), s * w * .29, z + h * .52, .04, .05)
             for s in (-.3, .3) if near else (): g.tube([(s * w, -w / 2 + .1, z + h * .97), (s * w, -w / 2 - .5, z + h * .97)], .045, WOOD, 5)
 
+def spire(g, x, y, z, h, r=1.1, col=None, glaze=None):
+    """One of the slim towers that tell a ship it is nearly home."""
+    col = mix(LIME, SAND, .35) if col is None else col; glaze = GLAZE if glaze is None else glaze; q = lambda t: r * (1.12 - .34 * t); hi = mix(col, WHITE, .35); prof, cs = [(r * 1.35, -2), (r * 1.35, .06 * h), (r * 1.2, .075 * h)], [col * .92, col, hi]
+    for a, b, c in ((.08, .27, col), (.27, .275, GOLD), (.275, .315, glaze), (.315, .32, GOLD), (.32, .50, col), (.50, .505, GOLD), (.505, .545, LAPIS), (.545, .55, GOLD), (.55, .70, col)): prof += [(q(a), a * h), (q(b), b * h)]; cs += [c, c]
+    prof += [(q(.7) * 1.25, .715 * h), (q(.7) * 1.3, .725 * h), (q(.7) * 1.6, .74 * h), (q(.7) * 1.65, .775 * h), (q(.7) * 1.45, .775 * h), (q(.7) * 1.45, .75 * h), (r * .56, .75 * h), (r * .54, .90 * h), (r * .72, .905 * h), (r * .72, .915 * h)]; cs += [hi, col * .85, hi, hi, hi, col * .8, col, col, hi, hi]
+    g.lathe(prof, np.array(cs), 12, (x, y, z)); [g.add([(x + r * .57 * math.cos(a + s * .22), y + r * .57 * math.sin(a + s * .22), z + zz * h) for s, zz in ((-1, .765), (1, .765), (1, .85), (0, .875), (-1, .85))], [(0, 1, 2, 3, 4)], C('#4a5570'), glow=1, var=0, blotch=0) for a in np.arange(6) * TAU / 6]; dome(g, x, y, z + .905 * h, r * .64, glaze, solid=False, tall=1.25)
+
+def star(g, x, y, z, r, hh=.5, water=.36, bowl=True):
+    """An eight-pointed pool, as low as a seat, with a lotus of marble that bubbles rather than squirts."""
+    A = np.arange(16) * TAU / 16 + TAU / 32; ring = lambda k, zz: np.array([[x + r * k * (1.0 if i % 2 else .80) * math.cos(a), y + r * k * (1.0 if i % 2 else .80) * math.sin(a), z + zz] for i, a in enumerate(A)]); pl = mix(LIME, WHITE, .4); T_ = [(1, 0, None), (1, hh - .10, None), (1.04, hh - .08, pl), (1.04, hh, pl), (.88, hh, pl), (.86, water - .2, C('#3f8f9c'))]
+    for (a, za, c), (b, zb, d) in zip(T_[:-1], T_[1:]):
+        P, Q = ring(a, za), ring(b, zb)
+        for i in range(16): j = (i + 1) % 16; g.add([P[i], P[j], Q[j], Q[i]], [(0, 1, 2, 3)], [GLAZE, LAPIS][i % 2] if d is None else d, var=.02, blotch=.02)
+    g.add(np.r_[ring(.87, water), [[x, y, z + water]]], [(i, (i + 1) % 16, 16) for i in range(16)], C('#4fb0b4'), var=0)
+    for i in range(16): P, Q = ring(1.006, .06), ring(1.006, hh - .16); a, b, c, d = P[i], P[(i + 1) % 16], Q[(i + 1) % 16], Q[i]; m = (a + b + c + d) / 4; g.add([(a + d) / 2 * .3 + m * .7, (a + b) / 2 * .8 + m * .2, (b + c) / 2 * .3 + m * .7, (c + d) / 2 * .8 + m * .2], [(0, 1, 2, 3)], mix(GOLD, WHITE, .4), var=0, blotch=0)
+    if bowl: s = r / 2.5; g.lathe([(.50 * s, 0), (.34 * s, .12), (.16 * s, water + .06), (.20 * s, water + .12), (.74 * s, water + .30), (.80 * s, water + .36), (.70 * s, water + .33), (.05, water + .30)], pl, 16, (x, y, z)); [g.blob((x + .66 * s * math.cos(a), y + .66 * s * math.sin(a), z + water + .27), (.15 * s, .15 * s, .10), pl, 1, .02) for a in np.arange(8) * TAU / 8]
+
 def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
     for sx, sy, ww, dd in ((0, -1, w, t), (0, 1, w, t), (-1, 0, t, d - 2 * t), (1, 0, t, d - 2 * t)): g.box((sx * (w - t) / 2, sy * (d - t) / 2, z + h / 2 - .05), (ww, dd, h + .1), col, .04 if near else 0, cell=1.1 if near else 9)
     g.box((0, -d / 2 - .03, z + .02), (w + .14, .2, .12), mix(col, SAND, .3), .03)
@@ -191,7 +345,7 @@ def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
         x = -w / 2 + s * (i + .5); zz = z + h
         if style == 0: P = [(x - s * .36, zz), (x + s * .36, zz), (x + s * .36, zz + .14), (x + s * .19, zz + .14), (x + s * .19, zz + .28), (x, zz + .42), (x - s * .19, zz + .28), (x - s * .19, zz + .14), (x - s * .36, zz + .14)]
         elif style == 1: P = [(x - s * .4, zz), (x + s * .4, zz), (x + s * .3, zz + .22), (x, zz + .4), (x - s * .3, zz + .22)]
-        else: P = [(x - s * .42, zz)] + [(x + s * .42 * math.cos(a), zz + .3 * math.sin(a)) for a in np.linspace(0, math.pi, 7)]
+        else: P = [(x - s * .30, zz), (x + s * .30, zz), (x + s * .30, zz + .12), (x + s * .18, zz + .12), (x + s * .18, zz + .24), (x + s * .07, zz + .24), (x + s * .07, zz + .36), (x - s * .07, zz + .36), (x - s * .07, zz + .24), (x - s * .18, zz + .24), (x - s * .18, zz + .12), (x - s * .30, zz + .12)]
         g.prism(P, -d / 2, -d / 2 + t, col, mix(col, WHITE, .4))
 
 def coralstone(g, x, z, y=0, n=8):
@@ -203,11 +357,14 @@ def house(g, x, y, w, d, h, col=WHITE, rz=0, z=0, par=0, solid=True):
     return _House(g, x, y, z, w, d, h, col, rz, par, solid)
 class _House:
     def __init__(s, g, x, y, z, w, d, h, col, rz, par, solid):
-        s.g, s.w, s.d, s.h = g, w, d, h; s.cm = g.at(x, y, z, rz=rz); s.cm.__enter__()
+        col = wall(col); s.g, s.w, s.d, s.h = g, w, d, h; s.cm = g.at(x, y, z, rz=rz); s.cm.__enter__()
         g.box((0, 0, h / 2 - .3), (w, d, h + .6), col, .09, cell=.95, blotch=.045); g.box((0, 0, .14), (w + .12, d + .12, .5), mix(col, STONE, .55), .05)
         if solid:                                                              # the roof is a place, with a low wall round it
             g.colbox((0, 0, h / 2 - 1), (w, d, h + 2)); [g.colbox((a * (w - .3) / 2, b * (d - .3) / 2, h + .27), (w if b else .3, d if a else .3, .54)) for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0))]
         parapet(g, w, d, h, col, par); s.f = -d / 2
+        for q in (-.52, -.12): g.box((0, -d / 2 - .02, h + q), (w + .04, .07, .06), mix(col, WHITE, .3), .01, cell=9)                  # a carved band under the roof
+        n = int(w / .42); t = GLAZE if par == 0 else LAPIS if par == 2 else col * .80
+        for i in range(n): a, b, r = -w / 2 + w * (i + .5) / n, h - .32, .125; g.add([(a - r, -d / 2 - .014, b), (a, -d / 2 - .014, b - r), (a + r, -d / 2 - .014, b), (a, -d / 2 - .014, b + r)], [(0, 1, 2, 3)], t if i % 2 or par == 1 else mix(GOLD, col, .3), var=.02, blotch=0)
     def __enter__(s): return s
     def __exit__(s, *a): s.cm.__exit__(None, None, None)
     def side(s, k):

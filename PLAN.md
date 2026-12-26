@@ -1,8 +1,8 @@
 # The Goat Who Ate the Map
 ### الجدي الذي أكل الخريطة
 
-An original sea adventure with the feeling of a 1970s painted-cel TV cartoon. The spark is the
-*mood* of a 1975 Arabian-Nights series: a child, a small boat, an enormous sea, a new marvel every
+An original sea adventure out of an old Arabian tale. Only the way it is *drawn*, ink over soft paint,
+comes from 1970s television; the world itself is old. The spark is the *mood* of a 1975 Arabian-Nights series: a child, a small boat, an enormous sea, a new marvel every
 week. Nobody and nothing from that show is in here. The people, places, story, music and drawings
 are ours.
 
@@ -77,18 +77,28 @@ Hints come from people and from the goat, never from a pop-up.
 - If a player tries something clever, it works, and somebody remarks on it.
 - One idea used five ways beats five ideas used once.
 
+## Does it belong in the tale?
+Port Marjan is not a real place in a real year, and nobody is checking dates. The test is a feeling:
+**would a flying carpet look out of place next to it?** If it would, the thing goes, however well it is made.
+- Yes: domes and slim towers, pointed arches, blue and green tiles, carved wooden windows with coloured glass,
+  star-shaped pools, brass oil lamps, bales, chests, carpets, astrolabes, hourglasses, an elephant that tells the time.
+- No (all of these were in here once): straw hats, socks and boots, playing cards, wall clocks, a telescope,
+  striped beach awnings and party flags, shutters and flower boxes, round castle towers, iron rails,
+  slatted packing crates, a net that looked like a football goal.
+- The same goes for words. Nobody says "ten past four". A sign is by order of the Sultan, not the Management.
+
 ## How it should look
 The rule of old cel animation: **inked, flat-coloured people in front of soft painted places.**
 - Places: gouache. Visible brush, lights that break at the edge like dry paint, white walls that stay
   white, violet-blue shade. No orange or purple cast over everything.
 - People: two flat tones and an ink line that swells and thins. Faces are drawn, so they can act.
-- The townspeople stay **plain**: a shape, two or three flat colours, a scarf or a hat. No badges, props or
+- The townspeople stay **plain**: a shape, two or three flat colours, a scarf, a cap or a turban. No badges, props or
   patterns on their clothes; who they are shows in what they do. (Tried in December 2026, and taken off.)
 - Skies: painted stroke by stroke by our own program, one each for afternoon, sunset and night.
 - The big moments freeze into a **painted still**, the way old TV cartoons did.
 - Words are film subtitles, not boxes. No HUD.
-- Port Marjan is a coral-stone harbour: white walls, carved wooden balconies in sea-green, wind
-  towers, striped awnings, laundry.
+- Port Marjan is a coral-stone harbour under a palace: lime-washed walls, tiled doorways, carved wooden
+  windows, wind towers, green and gold domes, plain dyed awnings, washing on the line.
 
 ## How it is made
 - **Blender** (Python scripts in `art/`) makes every model: town, boat, island-crab, goat, people, Rukh, nest.
