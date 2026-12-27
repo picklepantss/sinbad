@@ -5,9 +5,16 @@ import { Visits } from './visits.js';
 import { Circle } from './circle.js';
 import { sea } from './sea.js';
 import { wait, until } from './stage.js';
-const { PI } = Math;
+const { PI, sin, cos } = Math;
 export async function living(G) {
-  const { W, player: P, goat, cam: C, stage, tamra, folk, sound } = G, c = W.crab; G.mode = 'walk'; G.townOn = true; G.lock(true); G.life ??= new Life(G); await G.life.start(G.day0 ?? 5.6); G.visits ??= new Visits(G); G.circle ??= new Circle(G); G.extra = dt => { G.visits.tick(dt); G.circle.tick(dt); };
+  const { W, player: P, goat, cam: C, stage, tamra, folk, sound } = G, c = W.crab, s = G.save.get().town || {}, fresh = !s.woke, noon = s.h > 7 && s.h < 17.5; G.mode = 'walk'; G.townOn = true; G.lock(true); G.life ??= new Life(G); await G.life.start(G.day0 ?? (fresh ? 5.2 : s.h ?? 5.2)); G.life.days = s.day || 0; G.visits ??= new Visits(G); G.circle ??= new Circle(G); G.extra = dt => { G.visits.tick(dt); G.circle.tick(dt); };
   G.market.stock(false); G.market.carpet(); W.lit = 1; W.star.g.visible = false; c.g.position.set(12, 0, 64); c.g.rotation.y = PI; c.rise = c.wantRise = 0; sea.isle.value.set(12, 64, 30, 1); c.wantOpen = 0; W.dhowAt = [58, 24, PI * .5 + .3, 0]; W.boat.held = false; Object.assign(W.boat, { x: 13.2, z: 11.2, h: 0, v: 0 }); goat.b.face.map = 1; if (G.lampMesh) G.lampMesh.visible = false; tamra.over = null; tamra.act = 'idle'; tamra.face.set('calm'); tamra.lookAt = null;
-  P.place(W.ground, -52.6, 23.2, 1.9, 1.4); goat.place(W.ground, -51.6, 24.4, 1.6, 1.4); goat.route = null; goat.follow(); C.free(); C.yaw = 1.9; C.pitch = .12; C.at.copy(P.wp).y += 1.1; G.quiet = false; G.free = true; sound.play('town'); G.lock(false); await stage.iris(true, 1.1); await until(() => false);
+  P.place(W.ground, -52.6, 23.2, 1.9, 1.4); goat.place(W.ground, -51.6, 24.4, 1.6, 1.4); goat.route = null; goat.follow(); C.free(); C.yaw = 1.9; C.pitch = .12; C.at.copy(P.wp).y += 1.1; G.quiet = false; G.free = true; G.lock(false);
+  if (G.part === 'out') { sound.play('town'); await stage.iris(true, 1.1); } else { if (fresh) G.visits.onOut = () => { G.visits.onOut = null; opening(G).catch(e => console.error(e)); }; await G.visits.wake(fresh ? { first: 1, day: 0 } : noon ? { nap: 1, h: s.h, day: s.day } : { day: (s.day || 0) + (s.h > 5.3 ? 1 : 0) }); }
+  await until(() => false);
+}
+// out of the door, on the first morning, and there it all is
+async function opening(G) {
+  const { cam: C, player: P, goat, stage, sound } = G, V = G.visits, tall = G.camera.aspect < 1, live = () => !V.at; await until(() => !V.busy); if (!live()) return; const a = P.wp.clone(), d = [.60, -.80], at = (f, s, y) => [a.x + d[0] * f - d[1] * s, y, a.z + d[1] * f + d[0] * s]; P.frozen = true; const [gx, , gz] = at(1.55, 1.6, 0); goat.goTo(gx, gz, 'idle', 2.5);
+  tall ? C.tall(at(-6.4, 1.6, 3.5), at(40, 3.4, 9), at(-5.2, 1.4, 3.2), at(40, 3.4, 9), 7.5, 46) : C.cut(at(-6.4, 3.3, 3.1), at(40, 4.3, 7), at(-4.8, 3.1, 2.9), at(40, 4.3, 7.2), 7.5, 40); stage.card('<span lang="ar" dir="rtl">هنا لا يُقفل باب</span>Nobody<br>Locks a Door', 3.6, 'tale'); const [px, , pz] = at(1.75, .55, 0); await V.glide(px, pz, 1.15, 2.5); P.vel.set(0, 0, 0); P.yaw = 2.5; await wait(3.0); P.frozen = false; goat.follow(); C.free(); C.yaw = 2.5; C.pitch = .16;
 }

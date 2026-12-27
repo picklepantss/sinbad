@@ -89,6 +89,8 @@ export const ACTS = {
   sell(T, t) { const k = sin(t * .8); T.aRx = -.95; T.aRz = .1 - .55 * k; T.eR = .45; T.aLx = .4; T.aLz = -.15; T.eL = 1.55; T.aLy = .5; T.chY = k * .22; T.hdY = k * .3; T.hdZ = .05; },
   polish(T, t) { arms(T, -.85, -.55, 1.45, -.85 + sin(t * 7) * .07, .5 + cos(t * 7) * .06, 1.3); T.hdX = .26; T.hdZ = .08; },
   lie(T, t) { T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -1.45; T.lLx = .0; T.lRx = -.35; T.kL = .1; T.kR = .8; arms(T, -2.4, .3, 1.7); T.hdX = .3; T.chX = sin(t) * .03; },
+  // in bed, with your legs still in it: a stretch first, and then nothing much
+  sitBed(T, t) { const q = smooth(.05, .45, t) * smooth(1.7, 1.1, t); T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -.10; T.lLx = -1.48; T.lRx = -1.44; T.lLz = .07; T.lRz = -.10; T.kL = .10; T.kR = .16; arms(T, -.50, -.12, .62); T.aLy = -.4; T.aRy = .4; T.spX = .16; T.chX = .06; T.hdX = -.04 + sin(t * .7) * .03; T.hdZ = .10 * smooth(1.2, 2.4, t); T.aLx = lerp(T.aLx, -2.75, q); T.aRx = lerp(T.aRx, -2.6, q); T.aLz = lerp(T.aLz, .42, q); T.aRz = lerp(T.aRz, -.30, q); T.eL = lerp(T.eL, .35, q); T.eR = lerp(T.eR, .9, q); T.spX = lerp(T.spX, -.10, q); T.hdX = lerp(T.hdX, -.30, q); },
   reach(T) { arms(T, -1.75, -.25, .15); T.hdX = -.25; T.spX = -.08; T.hy = .02; },
   hug(T) { arms(T, -1.05, -.55, .85); T.hdZ = .12; T.spX = .12; },
   hop(T, t) { const q = abs(sin(t * 6)); T.hy = q * .10; arms(T, -.3, .9 + q * .5, .7); T.kL = T.kR = .5 * (1 - q); T.lLx = T.lRx = -.28 * (1 - q); },

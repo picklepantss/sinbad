@@ -302,12 +302,3 @@ sami sleepy: …is there a *whale* in it?
 dunya happy!: If you lie down and shut your eyes. There’s *always* a whale in it.`,
 ];
 
-// what Sitti has to say about it in the morning
-export const CARRIED = [`sitti dry: You weigh more than you *look.*
-T wonder: You *carried* me?
-sitti calm: The *porter* carried you. I carried the *goat.*`, `sitti dry: You talk in your sleep.
-T worry: What did I *say?*
-sitti calm: “Budge up.”`, `T happy: Did I hear the *end?*
-sitti dry: You heard it with your eyes shut.`, `sitti calm: You were snoring.
-T cross: That was *Fulful.*
-sitti dry: He was *humming.*`];

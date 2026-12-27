@@ -1326,7 +1326,7 @@ T wonder: How long did that take?
 sitti calm!: I never got round to mending it.`,
   again: [`sitti dry: Eat something. You’ve been let in and out of every house in town, and I expect they all gave you *tea.*`, `T wonder: Sitti, is it rude to go in if nobody answers?
 sitti calm: It depends what you do when you’re in there.`, `sitti sly: That goat’s put on weight. He’s been *visiting.*`],
-  look: { l_map: ['Look at the map', `T happy: That’s the bite. And that’s where we *went.* It was in there all the time.`], l_shelf: ['Look at the shelf', `T calm: There’s nothing on it yet. Sitti says it isn’t empty. It’s *early.*`], l_window: ['Look out', `T calm: There’s the lighthouse. *One* home. Six to go.`] },
+  look: { l_map: ['Look at the map', `T happy: That’s the bite. And that’s where we *went.* It was in there all the time.`], l_shelf: ['Look at the shelf', V => { const L = V.given.filter(k => PRESENT[k]), seen = V.saw ??= new Set(), k = L.find(q => !seen.has(q)) ?? L[(V.nth.shelf = (V.nth.shelf ?? -1) + 1) % (L.length || 1)]; if (!k) return 'T calm: There’s nothing on it yet. Sitti says it isn’t empty. It’s *early.*'; seen.add(k); return V.at.up.some(q => q.n === 'sitti') ? PRESENT[k] : PRESENT[k].replace(/^sitti \w+!?: .*$/gm, '').trim() || `T happy: That’s from *${WHOSE[k]}.*`; }], l_window: ['Look out', `T calm: There’s the lighthouse. *One* home. Six to go.`] },
   empty: `T calm: Everything’s where it lives.`,
   asleep: `sitti sleep: …not *in* the boat, dear… the goat goes *next* to the boat…`,
   bye: ``,
@@ -1494,6 +1494,101 @@ bahir wonder!: …Nobody’s ever left me with a *door.*`,
 bahir think: …Nobody’s asked me that for thirty years.
 bahir wonder!: Bahir. I *think* it’s Bahir.`,
 };
+// ---- mornings, in the loft
+export const WHOSE = { yunus: 'Yunus', safiya: 'Safiya', halima: 'Halima', salim: 'Salim', khan: 'Nasrin and Nuri', idris: 'Idris', layla: 'Layla', siraj: 'Siraj', badr: 'Master Badr', yasin: 'Sheikh Yasin', ghali: 'Ghali', sabir: 'Sabir', zaman: 'Zaman', rima: 'Rima', dunya: 'Dunya', daoud: 'Daoud', huda: 'Huda', hanan: 'Hanan', chess: 'Zayd. Or Zaki', tower: 'the porter', noor: 'Noor', samira: 'Samira', amina: 'Amina', palace: 'the Sultan' };
+export const MORNING = {
+  first: `sitti calm: He’s been up for an *hour.*
+T shock: That’s my *blanket!*
+sitti dry: It was.
+T cross: Did he eat *all* of it?
+sitti calm: He left you the *middle.* …No. That’s gone as well.`,
+  rules: `sitti calm: Go on out, before it gets hot. Nobody locks a door here. You *knock* because you’re polite. Not because you have to.
+T wonder: What if I *don’t* knock?
+sitti dry: Knock, and you get tea. Don’t knock, and you get a *story.* Either way, wipe your feet.`,
+  why: `sitti calm: Dunya tells hers under the fig tree. Every evening, when the lamps are lit.
+T happy: Did everybody *come?*
+sitti calm: There were five of us last night. And one was asleep.
+T wonder: Where was everybody *else?*
+sitti calm: At home. With the door shut.
+T think: …Has anybody *knocked?*
+sitti sly!: Now, *there’s* a thought.`,
+  blanket: [`T cross: *Fulful!* That was the *good* one!
+sitti dry: They’re all the good one. Until they’re *his.*`, `T sleepy: …He’s done it *again.*
+sitti calm: He likes the wool ones. I’ve started getting them in *plain.*`, `T dry: That’s the *third* blanket.
+sitti dry: That’s the third *breakfast.*`],
+  gone: `T dry: Good *morning,* Fulful.`,
+  carried: [`sitti dry: You weigh more than you *look.*
+T wonder: You *carried* me?
+sitti calm: The *porter* carried you. I carried the *goat.*`, `sitti dry: You talk in your sleep.
+T worry: What did I *say?*
+sitti calm: “Budge up.”`, `T happy: Did I hear the *end?*
+sitti dry: You heard it with your eyes shut.`, `sitti calm: You were snoring.
+T cross: That was *Fulful.*
+sitti dry: He was *humming.*`],
+  many: [`T sleepy: Is it *today?*
+sitti calm: It was when I looked.`, `sitti dry: The sun’s been up for an hour. It did it all by itself.`, `T sleepy: Five more *minutes.*
+sitti dry: You’ve *had* them. I counted.`, `sitti calm: There’s bread. It’s Halima’s, so mind your fingers.`, `T sleepy: I dreamed I was a *whale.*
+sitti calm: You took up the *room.*`],
+  alone: `T sleepy: …She’s left the bread out. With a *plate* on it. Against *you.*`,
+  nap: [`T happy: I wasn’t *asleep.*
+sitti dry: No. You were thinking. With your mouth open.`, `T sleepy: What did I *miss?*
+sitti calm: The hot part.`],
+  napAlone: [`T happy: I wasn’t *asleep,* Fulful. I was *resting.*`, `T sleepy: …It’s gone all *gold* out there.`],
+};
+// ---- what people leave on your step, after their first evening under the tree
+export const PRESENT = {
+  yunus: `T wonder: There’s a *teapot* on our shelf.
+sitti calm: Yunus left it on the step. He says it’s his second best. He’s got thirty-nine second bests.`,
+  safiya: `sitti calm: Safiya’s sent you a cup. She says it’s for when *you* have somebody round.`,
+  halima: `T happy: It’s still *warm!*
+sitti dry: Don’t get attached to it. It’s a *loaf.*`,
+  salim: `T shock: That’s the melon that’s not for *sale!*
+sitti calm: No. It’s come to *stay.*`,
+  khan: `sitti calm: That’s from Nasrin. Nuri says, don’t unroll it too fast. It’s *shy.*`,
+  idris: `T glad: It’s the *boat!* Only *little!*
+sitti dry: That one, he could get out of the *door.*`,
+  layla: `T happy: It’s *crooked.*
+sitti calm: She says it’s the only one she’s ever made that looks as if it’s *listening.*`,
+  siraj: `T wonder: There’s something in there. It’s *winking.*
+sitti calm: Siraj says it’s the only light in town he doesn’t have to put *out.*`,
+  badr: `sitti dry: Master Badr has *lent* you a telescope. You may look at anything but his house.`,
+  yasin: `T wonder: It’s page *four.* It’s *only* page four.
+sitti calm: He says it’s the best one.`,
+  ghali: `T wonder: What’s it *for?*
+sitti calm: You put it in your ear. Then you can hear what Ghali can’t.`,
+  sabir: `sitti calm: Sabir’s left you a jar of water. He carried it all the way round the harbour, so that it’d be *fresh.*`,
+  zaman: `T wonder: It’s going *up.*
+sitti dry: He says not to worry about it.`,
+  rima: `T wonder: What’s in it?
+sitti calm: Last Tuesday. She says it was a *nice* one.`,
+  dunya: `T wonder: A paper *bird.*
+sitti calm: There’s a story inside, if you unfold it. She says *don’t* unfold it.`,
+  daoud: `T wonder: What does it *open?*
+sitti dry: Nothing. It’s for a gate that’s never been locked. He wanted you to have it in *case.*`,
+  huda: `T wonder: They’re a bit *small.*
+sitti calm: They’re *yours.* From the night you were born. She’s had them in a drawer.`,
+  hanan: `T shock: That’s the one she took *off* me!
+sitti dry: You can have it back on one condition.
+T worry: *What* condition?
+sitti dry: She didn’t say. She only *looked.*`,
+  chess: `T worry: Don’t they *need* it?
+sitti dry: Thirty-one years, and neither of them’s noticed it’s *gone.*`,
+  tower: `T wonder: Who *drew* that?
+sitti calm: The porter. It’s a cat. Or it’s the harbour. It depends which way *up.*`,
+  noor: `T happy: It’s a *flower.* In one of our own pots.
+sitti calm: She came and planted it while you were asleep. She said not to *say.*`,
+  samira: `T wonder: It’s half a *plate.*
+sitti calm: That’s Samira’s half.`,
+  amina: `T wonder: It’s half a *plate.*
+sitti calm: That’s Amina’s half.`,
+  plate: `T glad: They *fit!*
+sitti calm: Don’t tell them. They’ll only want it *back.*`,
+  palace: `T wonder: There’s a *chair* in our house.
+sitti dry: He brought it himself. He stopped for a rest eleven times. He sat *on* it.`,
+};
+// in front of the first door that isn't hers
+export const TIP = `T think: I could *knock.*
+T sly: …Or I could just sort of *lean* on it.`;
 // for a door that was left on the latch by somebody on tiptoe
 export const LATCH = [`H think: Funny. I found that door on the latch, last time.
 T sly: It was probably the *wind.*

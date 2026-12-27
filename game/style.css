@@ -20,7 +20,7 @@ h1 span{display:block;text-align:left;font-size:.36em;line-height:1.35;color:#ff
 #title button{font:400 clamp(26px,3vw,38px)/1 Rakkas,serif;color:var(--ink);background:#ffe3a3;border:0;padding:.42em .95em .36em;border-radius:14px 18px 15px 20px/18px 14px 19px 15px;cursor:pointer;box-shadow:0 5px 0 #b5522e,0 10px 26px rgba(18,20,50,.35);transition:transform .15s,box-shadow .15s}
 #title button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #b5522e,0 14px 30px rgba(18,20,50,.35)}
 #title button:active{transform:translateY(4px);box-shadow:0 1px 0 #b5522e}
-#title button#cont+button,#title #start.again{background:rgba(255,244,220,.88);box-shadow:0 5px 0 #6c86a0}
+#title .again{font-size:clamp(20px,2.3vw,29px);background:rgba(255,244,220,.88);box-shadow:0 5px 0 #6c86a0}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #load{margin:0;display:flex;gap:14px;align-items:center;font-size:17px;text-shadow:0 1px 6px rgba(18,30,58,.8)}
 #load i{display:block;width:min(46vw,260px);height:10px;border-radius:6px;background:rgba(255,244,220,.22);overflow:hidden}

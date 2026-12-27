@@ -28,7 +28,7 @@ export const PLACES = {
   fisher: [[25, -.15, 0, 'doze', 1.2]], fish: [[27.4, -.42, P, 'sell']], nets: [[27.2, -4.75, 0, 'sitMend', 1.21], [28.7, -4.75, -.2, 'sitMend', 1.21]], oven2: [[24.9, -9.7, -.5, 'knead']], wool: [[1.3, -10.75, .3, 'polish']],
   jetty: [[9.4, 9.4, P, 'hips']], porch: [[-54.4, 24.0, 1.25, 'knead']],
   // up the hill
-  gate: [[6.6, -104.35, 0, 'stand']], gate2: [[6.6, -104.35, 0, 'sitEdge', 12.84 + .47]], book: [[1.4, -103.0, 0, 'readEdge', 12.84 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.35, 0, 'lean'], [-6, -89.35, 0, 'lean'], [7.6, -89.35, 0, 'lean'], [8.6, -89.35, 0, 'lean']], pavilion: [[23.45, -100.45, 0, 'sitEdge', 0], [25.2, -99.3, -1.2, 'sitEdge', 0], [21.7, -99.3, 1.2, 'sitEdge', 0]],
+  gate: [[5.8, -105.5, 0, 'stand']], gate2: [[5.8, -105.5, 0, 'sitEdge', 13.10 + .47]], book: [[1.4, -103.0, 0, 'readEdge', 12.84 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.35, 0, 'lean'], [-6, -89.35, 0, 'lean'], [7.6, -89.35, 0, 'lean'], [8.6, -89.35, 0, 'lean']], pavilion: [[23.45, -100.45, 0, 'sitEdge', 0], [25.2, -99.3, -1.2, 'sitEdge', 0], [21.7, -99.3, 1.2, 'sitEdge', 0]],
   // work that Folk and Pocket know how to do; they only need to be got there
   tray: ['@', 'tea'], carpet: ['@', 'carpet', .2], spice: ['@', 'spice'], fruit: ['@', 'fruit'], lamps: ['@', 'lamps'], bread: ['@', 'bread'], scope: ['@', 'scope'], ledger: ['@', 'ledger', .1], clocks: ['@', 'clocks', H], weather: ['@', 'weather', -H], birds: ['@', 'birds', P], sweets: ['@', 'sweets', H], garden: ['@', 'noor', -.6],
   chessW: [[-.62, -66.9, H, 'chess', 6.72]], chessE: [[1.42, -66.9, -H, 'chess', 6.72]],
@@ -73,7 +73,7 @@ export const DAYS = Object.fromEntries(Object.entries({
   samira: '6.6 home|7.4 balconyS|9.6 well|10.6 home|14 balconyS|16.8 trough|18 home|19.6 ~circle|21.8 bed', amina: '6.6 home|7.5 balconyA|9.65 well|10.7 home|14.1 balconyA|16.2 home|19.6 ~circle|21.8 bed',
   zayd: '7.2 chessW|12.05 mosque|12.9 home|14.4 chessW|18.25 mosque|19 home|19.6 ~circle|22 bed', zaki: '7.3 chessE|12.05 mosque|12.9 home|14.4 chessE|18.25 mosque|19 home|19.6 ~circle|22 bed',
   daoud: '5.8 ledger|12.05 mosque|12.8 home|14 ledger|18.6 home|19.6 ~circle|22 bed', mimi: '6.6 ball|8.1 school|11.4 home|13 ball|17 tag2|18.6 home|19.5 circle|21 bed', sami: '6.7 ball2|8.1 school|11.4 home|13 ball2|17 tag|18.6 home|19.5 circle|21 bed', jiddo: '6.4 ybench|10.2 bench|12.05 mosque|12.9 home|13.4 bed|15 bench2|17.2 tea|18.25 mosque|19 circle|21.2 bed',
-  noor: '6.2 garden|16.9 ybench|18.4 garden|19.6 ~circle|22 garden', sitti: '5.6 porch|8.2 jetty|12.3 home|15 jetty|17.6 porch|19.4 circle|23.7 bed',
+  noor: '6.2 garden|16.9 ybench|18.4 garden|19.6 ~circle|22 garden', sitti: '4.8 home|6.6 porch|9 jetty|12.3 home|15 jetty|17.6 porch|19.4 circle|23.7 bed',
   latif: '7.6 inspect|11.6 home|15 inspect|17.6 pavilion|19 home|24 home', jabir: '0 gate', bahir: '0 home',
 }).map(([n, s]) => [n, day(s)]));
 // ---- and once somebody has knocked: he can't stop. A different door every day, whatever is on the table, and always last at tag
@@ -82,7 +82,7 @@ export const FREE = Object.fromEntries(Object.entries({
 }).map(([n, s]) => [n, day(s)]));
 export const VISITS = ['yunus', 'sitti', 'chess', 'safiya', 'idris', 'layla', 'huda', 'yasin', 'samira'];                    // who has him to lunch. They don't know either
 // ---- where the chairs have got to. x, z, which way, and somewhere to look for the ground from
-export const STRAYS = [[23.9, -.75, 0, 3], [10.9, 8.9, .3, 3], [24.0, -9.9, -.4, 3], [-29.4, -12.0, .2, 3], [-12.5, -37.7, .5, 7.6], [-23.2, -31.3, 1.4, 7.6], [14.3, -27.0, P, 7.6], [.4, -65.6, P, 9.5], [6.9, -68.4, -2.2, 9.5], [-4.4, -61.0, 1.5, 9.5], [6.6, -104.35, 0, 15.4], [1.4, -103.0, 0, 15.4], [-8.4, -89.6, 0, 15.4], [-54.0, 25.3, 1.0, 3]];
+export const STRAYS = [[23.9, -.75, 0, 3], [10.9, 8.9, .3, 3], [24.0, -9.9, -.4, 3], [-29.4, -12.0, .2, 3], [-12.5, -37.7, .5, 7.6], [-23.2, -31.3, 1.4, 7.6], [14.3, -27.0, P, 7.6], [.4, -65.6, P, 9.5], [6.9, -68.4, -2.2, 9.5], [-4.4, -61.0, 1.5, 9.5], [5.8, -105.5, 0, 15.4], [1.4, -103.0, 0, 15.4], [-8.4, -89.6, 0, 15.4], [-54.0, 25.3, 1.0, 3]];
 // ---- who thinks of bringing a light
 export const LAMPED = ['masud', 'sitti', 'ghali', 'halima', 'daoud', 'yasin', 'layla', 'amina', 'porter', 'badr', 'yunus', 'huda', 'idris', 'safiya', 'dunya', 'noor', 'siraj', 'shukri', 'latif'];
 // ---- how fast each of them goes, and how far they lean on the way
