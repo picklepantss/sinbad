@@ -36,7 +36,7 @@ export class Street {
     const { G, life } = this, L = G.folk.list; let m; if ((m = /^([hn])([<>])([\d.]+)$/.exec(t))) { const v = m[1] === 'h' ? life.h : G.circle.nights; return m[2] === '<' ? v < +m[3] : v > +m[3]; }
     if ((m = /^(\w*)([@>])(\w+)$/.exec(t))) { const p = m[1] ? L[m[1]] : q, S = p?.L; if (!S || S.place !== m[3] || S.in || p.hidden) return false; const going = !S.round && S.legs.length > 0; return m[2] === '>' ? going : !going; }
     if ((m = /^(by|not):(\w+)$/.exec(t))) { const p = L[m[2]], near = !p.hidden && !p.L.in && hypot(p.x - q.x, p.z - q.z) < 9 && abs(p.y - q.y) < 2; return near === (m[1] === 'by'); }
-    const h = HOME[q.n] || q.n, H = G.visits.heard[h]; switch (t) { case 'new': return !life.met.has(q.n); case 'met': return life.met.has(q.n); case 'came': return G.circle.hung.includes(h) && G.circle.nights > 0; case 'known': return !!H && Object.keys(H).some(k => k[0] === 'v'); case 'crept': return !!H?.c; case 'freed': return !!life.freed; case 'before': return !life.freed; case 'goat': return this.goatNear(); }
+    const h = HOME[q.n] || q.n, H = G.visits.heard[h]; switch (t) { case 'new': return !life.met.has(q.n); case 'met': return life.met.has(q.n); case 'came': return G.circle.hung.includes(h) && G.circle.nights > 0; case 'known': return !!H && Object.keys(H).some(k => k[0] === 'v'); case 'crept': return !!H?.c; case 'freed': return !!life.freed; case 'before': return !life.freed; case 'tagged': return !!G.tag?.old_; case 'untagged': return !G.tag?.old_; case 'it': return !!G.tag?.still; case 'goat': return this.goatNear(); }
     console.warn('street: when is', t); return false;
   }
   goatNear() { const g = this.G.goat, P = this.G.player; return P.ride === g || g.mode !== 'off' && g.ground === P.ground && hypot(g.pos.x - P.pos.x, g.pos.z - P.pos.z) < 4; }
@@ -63,13 +63,13 @@ export class Street {
   async aside(lines, o) { const { G } = this; if (G.scripted || G.chatting && !this.over) return; this.hush(); G.chatting = lines; this.hush_ = max(this.hush_, 9); for (const [who, t, m, x] of lines) { x?.cam?.(); if (await G.say(who, t, m, { ...o, ...(typeof x === 'object' ? x : {}) }) === 'cut') break; await wait(.12); } if (G.chatting === lines) { G.chatting = null; G.tamra.face.set('calm'); } }
   end() { const c = this.cur; this.cur = null; this.G.player.auto = null; if (!c) return; for (const p of c.up) { p.talk = 0; p.with = null; if (p.L) p.L.stroll = 0; } }
   hush() { this.tok++; if (!this.cur) return; this.end(); this.G.visits.hushUp(); }
-  async direct([a, b, ...r]) { const { G } = this, T = G.tamra; if (a === 'parrot') return G.say('Parrot', [b, ...r].join(' '), 'cross', { aside: this.over }); if (a === 'T') { const secs = +r[0] || 2; if (this.sat) return wait(.4); T.act = b; wait(secs).then(() => { if (T.act === b) T.act = 'idle'; }); return wait(secs * .6); } }
+  async direct([a, b, ...r]) { const { G } = this, T = G.tamra; if (a === 'it') return G.tag.old(); if (a === 'parrot') return G.say('Parrot', [b, ...r].join(' '), 'cross', { aside: this.over }); if (a === 'T') { const secs = +r[0] || 2; if (this.sat) return wait(.4); T.act = b; wait(secs).then(() => { if (T.act === b) T.act = 'idle'; }); return wait(secs * .6); } }
   // ---------------------------------------------------------------- every moment
   tick(dt) {
     const { G, life } = this, P = G.player, L = G.folk.list; this.t += dt; if (this.day !== life.days) { this.day = life.days; this.hailed = {}; this.past = {}; this.you = {}; this.rung = { morning: 0, evening: 0 }; }
     const c = this.cur; if (c) { c.t += dt; if (G.chatting !== G.visits || G.in.at || c.up.some(q => q.hidden && q !== c.more)) { this.hush(); } else { const d = min(...c.up.map(q => q === c.more ? 99 : G.folk.near(q))); if (d > (c.more ? 30 : c.over ? this.sat ? 14 : 10.5 : c.walk ? 9 : 7)) this.hush(); else if (c.walk) this.along(c, d); } this.hush_ = this.sat ? 4.5 + random() * 4 : c.over ? 14 + random() * 8 : 9; }
     if (this.sat) this.sitting(dt);
-    if ((this.lookT -= dt) > 0) return; this.lookT = .35; this.gT -= .35; if (!this.free() && !this.sat) return; if (!G.visits.call && !(P.ride && P.pace > 5) && (this.watch() || this.nod() || this.greet())) return;
+    if ((this.lookT -= dt) > 0) return; this.lookT = .35; this.gT -= .35; if (!this.free() && !this.sat || G.tag?.me) return; if (!G.visits.call && !(P.ride && P.pace > 5) && (this.watch() || this.nod() || this.greet())) return;
     if ((this.hush_ -= .35) > 0 || G.chatting || G.quiet || G.visits.call || P.ride && P.pace > 5) return;
     const e = this.hear(); if (e) { this.n[e.id] = (this.n[e.id] || 0) + 1; this.run(e, L[e.who[0]], { over: 1 }); return; }
     if (this.sat) { if (this.sat.t > 5) { const q = this.beside_(1); if (q) this.talk(q); } return; }
@@ -82,7 +82,7 @@ export class Street {
   }
   // a word as you go by
   hail() {
-    const { G } = this, L = G.folk.list, P = G.player; for (const n in this.hails) { const q = L[n]; if (this.hailed[n] || q.hidden || q.L.in || q.talk || q.asleep) continue; const d = G.folk.near(q); if (d > 6 || d < 1.4) continue; const dx = q.x - P.wp.x, dz = q.z - P.wp.z; if ((dx * sin(P.yaw) + dz * cos(P.yaw)) / d < .15) continue; const e = this.hails[n].filter(e => this.fits(e, q)).pop(); if (!e) continue; this.hailed[n] = 1; if (random() < .2) continue; this.you[n] = 1; this.hush_ = 8; this.run(e, q, { over: 1 }).then(() => { this.hush_ = 9 + random() * 8; }); q.with = null; return; }
+    const { G } = this, L = G.folk.list, P = G.player; for (const n in this.hails) { const q = L[n]; if (this.hailed[n] || q.hidden || q.L.in || q.talk || q.asleep || q.L.held) continue; const d = G.folk.near(q); if (d > 6 || d < 1.4) continue; const dx = q.x - P.wp.x, dz = q.z - P.wp.z; if ((dx * sin(P.yaw) + dz * cos(P.yaw)) / d < .15) continue; const e = this.hails[n].filter(e => this.fits(e, q)).pop(); if (!e) continue; this.hailed[n] = 1; if (random() < .2) continue; this.you[n] = 1; this.hush_ = 8; this.run(e, q, { over: 1 }).then(() => { this.hush_ = 9 + random() * 8; }); q.with = null; return; }
   }
   // ---------------------------------------------------------------- manners
   call(q) { return CALLED[q.n] || q.n[0].toUpperCase() + q.n.slice(1); }

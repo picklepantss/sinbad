@@ -6,7 +6,7 @@ import { damp, dampAng, clamp, smooth } from './body.js';
 import { glow } from './paint.js';
 import { CIRCLE, TELLER, LAMPED } from './days.js';
 import { Chairs } from './chairs.js';
-import { NAMED, FULL, CHAIRS, CHAIRS0, GOING, TRAIL, STOP, RUNNING, OPENS, OPENS0, SADDLE, DOWN, LIGHT, LAST, NUDGE, BESIDE, ENDING } from './tales.js';
+import { NAMED, FULL, CHAIRS, CHAIRS0, GOING, TRAIL, STOP, RUNNING, OPENS, OPENS0, SADDLE, DOWN, LIGHT, LAST, NUDGE, BESIDE, ENDING, TOMORROW } from './tales.js';
 import { read } from './talk.js';
 const { sin, cos, PI, hypot, atan2, abs, min, max, random, floor } = Math, v3 = (x, y, z) => new THREE.Vector3(x, y, z), V = v3(0, 0, 0), V2 = v3(0, 0, 0);
 const TREE = { x: -11.5, z: -32 }, GATE = { x: 3, y: 13.1, z: -107.5 }, LOW = 12.84, FLAT = 12, SHY = [-.5, -104.5, .9], KIDS = ['mimi', 'sami', 'hadi', 'zuzu', 'karim', 'anis', 'nawal', 'bulbul'], OLD = { sitti: 1.7, yasin: 1.6, zayd: 1.5, zaki: 1.5, salim: 1.7, noor: 1.6, shukri: 1.8, ghali: 1.7 };
@@ -43,7 +43,7 @@ export class Climb {
   left(P) { const T = this.trunk.P; let b = 1e9, s = 0; for (const p of T) { const d = (p[0] - P.x) ** 2 + (p[2] - P.z) ** 2 + (p[1] - P.y) ** 2 * 4; if (d < b) { b = d; s = p[4]; } } return this.trunk.L - s; }
   lead(dt, down) {
     const { G, life } = this, cam = G.camera, P = G.player.wp, mine = this.left(P), still = G.player.pace < .5, home = mine < (down ? 9 : 13); for (const q of this.cast) {
-      const S = q.L, leg = S.legs[0]; if (!leg || leg.k !== 'walk') continue; const g = q.goes, d = this.left(q) - (mine + (this.close_ && g.off > 6 ? g.off - 4 : g.off)); let v = clamp(g.v + d * .6, 0, g.max); if (home) v = max(v, g.v * 1.15); else if (down) v = max(v, g.off < 0 ? g.v * .62 : still ? 0 : g.v * .4);
+      const S = q.L, leg = S.legs[0]; if (!leg || leg.k !== 'walk') continue; const g = q.goes, d = this.left(q) - (mine + (this.close_ && g.off > 6 ? g.off - 4 : g.off)); let v = clamp(g.v + d * .6, 0, g.max); if (this.adrift) v = g.max; else if (home) v = max(v, g.v * 1.15); else if (down) v = max(v, g.off < 0 ? g.v * .62 : still ? 0 : g.v * .4);
       if (d > 5 && hypot(q.x - P.x, q.z - P.z) > 13 && life.unseen(q, cam)) v = 7; leg.k2 = max(.001, v / (S.pace * (S.fast || 1)));
     }
     this.rem = mine; if (!down && !this.looked && P.x > 19 && P.z < -55 && P.z > -74 && G.player.pace > 1 && !G.scripted && this.cast.filter(q => hypot(q.x - P.x, q.z - P.z) < 16).length > 6) this.behind().catch(e => console.error(e));
@@ -111,19 +111,29 @@ export class Climb {
   }
   // when she has sat down
   async ending(my) {
-    const { G, C, life } = this, live = () => C.tok === my; C.wantZoom = .35; await wait(.7); if (!live()) return; if (this.L.bahir.L.place !== 'circle') { await this.say(BESIDE); if (!live()) return; await wait(.8); } this.phase = 'story'; for (const q of this.cast) if (q.L.place === 'climb') q.L.place = 'circle'; C.telling = 1; this.L.dunya.p.act = 'tell'; await C.say(ENDING, { on: d => d[0] === 'up' ? this.crane() : C.direct(d) }); if (!live()) return; C.telling = 0; this.L.dunya.p.act = 'sitEdge'; await wait(3.4); if (!live()) return; this.done();
+    const { G, C, life } = this, live = () => C.tok === my; C.wantZoom = .35; await wait(.7); if (!live()) return; if (this.L.bahir.L.place !== 'circle') { await this.say(BESIDE); if (!live()) return; await wait(.8); if (!live()) return; } this.phase = 'story'; for (const q of this.cast) if (q.L.place === 'climb') q.L.place = 'circle'; C.telling = 1; this.L.dunya.p.act = 'tell'; await C.say(ENDING, { on: d => d[0] === 'up' ? this.crane() : C.direct(d) }); if (!live()) return; C.telling = 0; this.L.dunya.p.act = 'sitEdge'; await wait(3.4); if (!live()) return; this.done();
   }
   // and the picture goes up, into the lamps
   crane() { const { C, G } = this; if (G.cam.shot?.home) G.cam.back(); C.wantZoom = 0; C.dim_ = 1; let t = 0; until(dt => { t += dt; C.crane = smooth(0, 5, t) * smooth(16, 11, t); return t > 16 || !C.view; }).then(() => { C.crane = 0; }); G.sound.play('home'); return wait(1); }
-  done() { const { C, G, life } = this; life.freed = true; life.change(); C.after = 0; this.stop(); C.settle_?.(); G.visits.save(); }
+  // she's gone off to see to something else, in the middle of it. Then the evening goes along without her, and nobody minds
+  drift(dt) {
+    const { C, G, life } = this, P = G.player.wp, F = this.phase, r = F === 'up' || F === 'down' ? this.rem ?? 99 : hypot(P.x - TREE.x, P.z - TREE.z); if (this.was_ !== F || C.view || G.scripted) { this.was_ = F; this.best = 1e9; this.slack = 0; } if (!['up', 'down', 'last', 'story'].includes(F)) return;
+    if (r < this.best - 1.5) { this.best = r; this.slack = 0; } else this.slack += dt; const w = this.slack > 75; if (w !== !!this.adrift) { this.adrift = w; if (!C.view) life.rate = w ? 1 : .15; }
+    if (F === 'up' && life.h > 22.6) { if (this.cast.some(q => hypot(q.x - P.x, q.z - P.z) < 14)) this.say(TOMORROW, { aside: 1 }); this.stop(); } else if (F !== 'up' && !C.view && (life.h > 23.1 || life.h < 12)) this.done(1);
+  }
+  // off to bed
+  get loose() { return ['up', 'down', 'last', 'story'].includes(this.phase) && !this.C.view && !this.G.scripted && !this.G.player.frozen; }
+  leave() { if (['wait', 'talk', 'up'].includes(this.phase)) this.stop(); else this.done(1); }
+  // (and if it was cut short, the end of the story is still to come)
+  done(early) { const { C, G, life } = this; if (early) C.owed = 1; life.freed = true; life.change(); C.after = 0; this.stop(); C.settle_?.(); if (early) { C.keep(false); life.rate = G.in.at ? .35 : 1; for (const q of this.cast) if (q.L.place === 'climb') { life.free(q); q.L.legs = []; q.hidden = false; q.p.act = 'idle'; life.go(q, 'circle'); } } G.visits.save(); }
   stop() {
-    const { C, G, life } = this; this.on = 0; this.phase = 'over'; G.quiet = false; G.lampAt = null; G.lampOn = 0; G.dist = 0; G.player.load = 0; G.unthing(this.gate); G.unthing(this.put_); G.tamra.over = null; for (const q of this.mine) if (q.halo) q.halo.visible = false; this.mine = []; for (const q of [...this.cast, this.L.bahir, this.L.latif, this.L.jabir]) { q.L.stroll = 0; if (q.L.side0 !== undefined) { q.L.side = q.L.side0; q.L.side0 = undefined; } q.haul = 0; q.reads = 0; q.mien = null; if (q.p.over && !q.nap) q.p.over = null; } G.W.palace.wantOpen = 0; this.light = 0; life.lively = 0; C.big = null; C.exact = undefined; if (!life.freed) { C.flat = undefined; if (C.placed) for (const c of C.placed.values()) this.chairs.drop(c); C.placed = null; C.keep(false); life.rate = 1; } this.off?.();
+    const { C, G, life } = this; this.on = 0; this.phase = 'over'; for (const c of [...this.cast.flatMap(q => q.load || []), this.hers, this.his]) if (c?.who) this.chairs.drop(c); this.hers = this.his = null; if (G.cam.shot?.home) G.cam.back(); G.quiet = false; G.lampAt = null; G.lampOn = 0; G.dist = 0; G.player.load = 0; G.unthing(this.gate); G.unthing(this.put_); G.tamra.over = null; for (const q of this.mine) if (q.halo) q.halo.visible = false; this.mine = []; for (const q of [...this.cast, this.L.bahir, this.L.latif, this.L.jabir]) { q.L.stroll = 0; if (q.L.side0 !== undefined) { q.L.side = q.L.side0; q.L.side0 = undefined; } q.haul = 0; q.reads = 0; q.mien = null; if (q.p.over && !q.nap) q.p.over = null; } G.W.palace.wantOpen = 0; this.light = 0; life.lively = 0; C.big = null; C.exact = undefined; if (!life.freed) { C.flat = undefined; if (C.placed) for (const c of C.placed.values()) this.chairs.drop(c); C.placed = null; C.keep(false); life.rate = 1; } this.off?.();
   }
   // ---------------------------------------------------------------- every moment
   tick(dt) {
     const { G, C, life } = this, L = this.L; this.t += dt; if (this.phase === 'wait') return this.waiting(dt); if (this.phase === 'up') { this.lead(dt); this.gate_(dt); } else if (this.phase === 'down' || this.phase === 'tree' && this.trunk) { this.lead(dt, 1); if (this.phase === 'down') this.overhear(dt, DOWN, 1.6); }
     if (this.phase === 'last' && !C.view && !G.chatting && (this.gap -= dt) < 0) { this.gap = 14; this.say(C.once('nudge', NUDGE), { aside: 1 }); } for (const q of this.cast) { if (q.late_ && !(q.L.wait > 0)) { q.late_ = 0; q.hidden = false; } if (q.goal >= 0 && !q.L.legs.length && q.L.place === 'climb') { q.L.place = 'circle'; q.L.stroll = 0; if (q.light && !q.light.at) life.lights.beside(q); } }
-    if (this.phase === 'up' && life.h > 22.6) { this.stop(); return; }
+    this.drift(dt); if (this.phase === 'over') return; if (this.hers && G.player.swim && !this.wet && !G.chatting) { this.wet = 1; this.say('T dry: …I don’t think this is the *way.*', { aside: 1 }); }
     // the lamps they carry, and one light between them for faces
     let n = 0; V2.set(0, 0, 0); const P = G.player.wp; for (const q of this.mine) { const g = q.own; if (g) { g.updateWorldMatrix(true, false); q.halo.position.setFromMatrixPosition(g.matrixWorld).y += .12; q.halo.visible = !q.hidden && !G.in.at; } const at = g ? q.halo.position : q.light?.p; if (!at) continue; const d = hypot(q.x - P.x, q.z - P.z), w = q.hidden ? 0 : smooth(13, 3, d) + .02; V2.addScaledVector(at, w); n += w; }
     this.glowK = damp(this.glowK, this.light * smooth(0, .45, G.W.palace.open || 0), 5, dt); const at = this.at ??= v3(P.x, P.y + 1.5, P.z); if (n > .01) { V2.multiplyScalar(1 / n); V2.y += .5; at.lerp(V2, 1 - Math.exp(-3 * dt)); } const door = this.glowK * smooth(17, 8, hypot(P.x - GATE.x, P.z - GATE.z)), k = clamp(n); if (!G.in.at) { if (door > .02) { G.lampAt = V.set(GATE.x, 16.4, -111.2).lerp(at, (1 - door) * .9).clone(); G.lampOn = max(1.9 * door, .55 * k); this.lit = 1; } else if (C.on * smooth(25, 13, C.far) < .25) { G.lampAt = at; G.lampOn = .62 * k; this.lit = 1; } else if (this.lit) this.lit = 0; } this.hall(dt);

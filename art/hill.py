@@ -127,11 +127,12 @@ def terrace(g, flags, archwall, rugflat, steps):
         for i in range(m): q = a + (b - a) * (i + .5) / m; g.prism([(q - .32, z + 4.5), (q + .32, z + 4.5), (q + .22, z + 4.78), (q, z + 5.02), (q - .22, z + 4.78)], TY + .45, TY + .8, c, mix(c, WHITE, .5))
     g.box((TX1 + .05, (Y1 + TY) / 2, z + 1.2), (.44, TY - Y1 + .6, 4.6), w, .05, cell=1.6, blotch=.06, solid=True); g.colbox((TX1 + .05, (Y1 + TY) / 2, z + 4), (.44, TY - Y1 + .6, 5)); g.box((TX1 + .05, (Y1 + TY) / 2, z + 3.55), (.6, TY - Y1 + .6, .14), mix(w, WHITE, .4), .03, cell=2.); vine(g, [(TX1 - .2, 92.5, z + 2.4), (TX1 - .2, 97.4, z + 2.8), (TX1 - .2, 102.6, z + 2.3)], .9)
     # a round pavilion at the top of the avenue: four pillars, a gilt lid and a seat all the way round
+    def bench(a): a0, a1 = a + .10, a + TAU / 8 - .10; P = [(r * math.cos(q), r * math.sin(q)) for q in (a0, (a0 + a1) / 2, a1) for r in (1.72, 2.2)]; g.add([(p, q, .62) for p, q in P] + [(p, q, .2) for p, q in P], [(0, 1, 3, 2), (2, 3, 5, 4), (0, 2, 8, 6), (2, 4, 10, 8), (3, 1, 7, 9), (5, 3, 9, 11)], mix(c, SAND, .2)); g.colbox((1.95 * math.cos((a0 + a1) / 2), 1.95 * math.sin((a0 + a1) / 2), .4), (.7, .7, .5))
     with g.at(AX, 98.6, z):
         g.lathe([(2.5, 0), (2.5, .16), (2.36, .20), (0.02, .21)], MARB[2], 20); g.colbox((0, 0, .05), (4.2, 4.2, .3)); c = mix(LIME, WHITE, .3)
         for i in range(8):
             a = i * TAU / 8 + TAU / 16; x, y = 2.05 * math.cos(a), 2.05 * math.sin(a); g.lathe([(.17, .2), (.17, .34), (.10, .40), (.09, 2.7), (.19, 2.95), (.19, 3.05)], c, 8, (x, y, 0)); g.colbox((x, y, 1.5), (.26, .26, 3))
-            if i not in (1, 5): a0, a1 = a + .10, a + TAU / 8 - .10; P = [(r * math.cos(q), r * math.sin(q)) for q in (a0, (a0 + a1) / 2, a1) for r in (1.72, 2.2)]; g.add([(p, q, .62) for p, q in P] + [(p, q, .2) for p, q in P], [(0, 1, 3, 2), (2, 3, 5, 4), (0, 2, 8, 6), (2, 4, 10, 8), (3, 1, 7, 9), (5, 3, 9, 11)], mix(c, SAND, .2)); g.colbox((1.95 * math.cos((a0 + a1) / 2), 1.95 * math.sin((a0 + a1) / 2), .4), (.7, .7, .5))
+            if i not in (1, 5): bench(a)
             A = [(-.72, 3.0), (-.62, 3.3), (-.36, 3.62), (0, 3.86), (.36, 3.62), (.62, 3.3), (.72, 3.0)]; b = a + TAU / 16
             with g.at(1.90 * math.cos(b), 1.90 * math.sin(b), 0, rz=b + math.pi / 2):
                 for y_, sg in ((-.12, 1), (.12, -1)): [g.add([(p0[0], y_, p0[1]), (p1[0], y_, p1[1]), (p1[0], y_, 4.1), (p0[0], y_, 4.1)], [(0, 1, 2, 3)[::sg]], c) for p0, p1 in zip(A[:-1], A[1:])]
@@ -142,6 +143,8 @@ def terrace(g, flags, archwall, rugflat, steps):
     for x, y in ((-6.4, 104.7), (12.4, 104.7), (17.6, 104.7), (-11.4, 104.7), (22.6, 104.7), (27.2, 104.6)): pot(g, x, y, z, .42, plant=True)
     for x, y, h in ((26.6, 89.9, 6.6), (27.9, 99.4, 7.4), (-13.8, 95.2, 7.0)): palm(g, x, y, z, h, (R(-.6, .6), R(-.6, .2)))
     g.mark('terrace', 6.8, 90.0, z, 0); g.mark('front', GX, TY - 2.8, z, math.pi)
+    c = mix(LIME, WHITE, .3)
+    with g.at(AX, 98.6, z): bench(TAU / 8 + TAU / 16)      # and one across the back, where you can see over the fountain to the city and the sea. Last, so that the dice fall the same way for everything else
 
 def gatehouse(g, archwall):
     """The front door. It is seven times as tall as the man who lives behind it."""

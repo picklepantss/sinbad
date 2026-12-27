@@ -49,6 +49,8 @@ export class Sound {
   broom(v = .05) { this.noise('bandpass', 2900, 1500, .34, v, .7); }
   scrub(v = .045) { v *= 2.4; this.noise('bandpass', 1500, 2300, .13, v, 1); this.noise('bandpass', 2300, 1400, .13, v * .8, 1, (this.ac?.currentTime || 0) + .17); }
   pat(v = .10) { this.noise('lowpass', 560, 170, .09, v); this.tone('sine', 150, 92, .07, v * .5); }
+  // somebody small, running away and enjoying it
+  giggle(v = .05, k = 1) { if (!this.on) return; const t = this.ac.currentTime, n = 3 + floor(random() * 3); for (let i = 0; i < n; i++) { const f = 560 * k * (1.12 - i * .05) * (.96 + random() * .1), w = t + i * (.105 + random() * .02); this.tone('triangle', f, f * 1.32, .075, v * (1 - i * .12), w); this.noise('bandpass', 1900 * k, 1300 * k, .05, v * .35, 1.4, w); } }
   tok(v = .05) { this.tone('triangle', 1150, 640, .035, v); this.noise('bandpass', 2100, 1200, .02, v * .6, 2); }
   clack(v = .05) { this.tone('triangle', 520, 330, .05, v); this.noise('bandpass', 1500, 800, .05, v, 1.5); }
   clink(v = .02) { this.bell(103 + floor(random() * 3) * 2, undefined, v, this.sfx); }

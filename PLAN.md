@@ -77,6 +77,40 @@ Hints come from people and from the goat, never from a pop-up.
 - If a player tries something clever, it works, and somebody remarks on it.
 - One idea used five ways beats five ideas used once.
 
+## After the voyage: a town that gets on without you
+The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.
+
+**You are the one who knocks.** Forty-two people live in Port Marjan, in twenty-two houses, a tower and a palace. Each of
+them has a body of their own (from Bulbul, who is under a metre, to Siraj, who can light lamps without a ladder), a walk, a
+trade, friends, and a day. They get up, bake, go to school, fetch water, go to the mosque, eat, quarrel, nap, drink tea and go
+home, and each of them is somewhere at any moment, whether anybody is looking or not. A day and its night take about
+seventeen minutes, and the small hours go by twice as fast as the rest.
+
+- **Knock**, and you are asked in: tea, a story, and one thing in the room you can have a go at. If they are out, the neighbours
+  shout for them and they come running home, straight past you, and open the door as if they'd been in all along. The only times
+  nobody comes are prayers, the middle of the night, and the evening, when they are all under the tree.
+- **Or lean on the door, very gently.** Nothing is locked. You see what they do when nobody's looking. When you are caught, you
+  have to join in. Nobody is ever punished; the most that happens is that you are carried home to bed.
+- **What you get for it is company.** Everybody you have called on comes to the fig tree that night with a lamp, to hear Dunya
+  tell the next part, and the lamps stay up there. That is the only score there is: look up.
+- **The last guest is the Sultan.** He has four hundred and six chairs out and has never had a visitor, because the whole town is
+  certain that you can't just knock. You can.
+
+### The hours
+The knocker-up and the first loaf. Doves in front of the mosque. School. The well, and who has the good bucket. The heat, when
+only the cats are about. Tea. Tag round the pool, until somebody is called in for supper (whoever is It then is It until tomorrow;
+old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree. A man with a lantern, telling nobody it is one o'clock.
+
+### Rules this part taught us
+- **A day needs gaps in it.** People really walk to where they are going. An old man with five things to do does none of them:
+  Jiddo used to reach his tea just in time to leave it. Check with a clock, not with the timetable.
+- **Nobody waits for you.** They were already doing something when you arrived, and they go back to it when you leave.
+- **Sit down and things come to you**: the tea, the doves, whoever was going to sit there anyway.
+- **The mosque is quiet.** The jokes stop at the step. Nothing on its walls but geometry, and no pretend writing.
+  There is no made-up call to prayer: the town goes quiet and the doves go up. If there is ever a voice, it should be a real one.
+- **No conversation twice in a row**, and what people say depends on whether they know you, whether you have asked them to the
+  tree, whether you have crept in, and what time it is.
+
 ## Does it belong in the tale?
 Port Marjan is not a real place in a real year, and nobody is checking dates. The test is a feeling:
 **would a flying carpet look out of place next to it?** If it would, the thing goes, however well it is made.
@@ -132,5 +166,7 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
 ## Tests we hold ourselves to
 - Five minutes on the quay doing nothing should be a pleasure.
 - Riding the goat with nowhere to go should be a pleasure too.
+- So should sitting on a bench in the town all day, saying nothing.
+- Pick anybody and follow them from dawn to bed. It should look like a life.
 - Nobody should ever have to ask "where do I go?" The goat is always looking at the answer.
 - Any frame, paused, should look like a painted background with a cel laid over it.

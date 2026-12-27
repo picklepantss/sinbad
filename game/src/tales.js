@@ -100,6 +100,17 @@ export const CHAT = [
 [['jiddo', 'mimi'], `jiddo calm: Wake me at the good bit.
 mimi dry: It’s *all* the good bit, Jiddo.
 jiddo calm: …Then don’t.`],
+[['mimi', 'sami'], `mimi dry: You’re sitting on my *foot.*
+sami worry: I thought it was a *cushion.*`],
+[['jiddo', 'sitti'], `jiddo calm: When *I* was a boy the stories were longer.
+sitti dry: When you were a boy they were about *you.*`],
+[['hadi', 'mimi'], `hadi calm: I’m only staying for the *start.*
+mimi dry: You said that yesterday. You cried at the *end.*`],
+[['sitti'], `sitti calm: Have you *eaten?*
+T dry: *Yes,* Sitti.
+sitti calm: Then have *this.*`],
+[['dunya', 'jiddo'], `jiddo wonder: Which one is it tonight?
+dunya sly: I’ll know when I *hear* it.`],
 [['zuzu', 'karim'], `zuzu cross: You’re on my *cushion.*
 karim glad: It hasn’t got your *name* on it.
 zuzu sly: It’s got my *pudding* on it.`],
@@ -228,6 +239,7 @@ export const LAST = `bahir happy: One for you. And one for you. And one for…
 > wait .9
 bahir wonder: …Oh. I seem to have given them all *away.*`;
 export const NUDGE = [`dunya calm: Sit, *sit.* There’s two left at the *front.*`, `sitti dry: He’s a *sultan,* habibti. Nobody’s ever told him where to *sit.*`];
+export const TOMORROW = `sitti calm: Tomorrow, then. He’s waited *this* long.\nnuri sleepy: …My *legs* have gone home already.`;
 export const BESIDE = `T happy!: Sit by *me.*
 > beside
 bahir glad!: …It’s *better* down here. You can see the *others.*`;

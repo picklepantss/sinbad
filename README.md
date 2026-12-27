@@ -1,6 +1,6 @@
 # The Goat Who Ate the Map  ·  الجدي الذي أكل الخريطة
 
-A small sea adventure, fifteen or twenty minutes long. The story, the people, the pictures and the music are all original. It is set in an old Arabian tale that never happened, and drawn the way 1970s television cartoons were: ink over soft paint. It uses nothing from any show.
+A small sea adventure, fifteen or twenty minutes long, and then a town you can go on living in for as long as you like: knock on doors, drink tea, creep in, play tag, sit under the tree in the evening. The story, the people, the pictures and the music are all original. It is set in an old Arabian tale that never happened, and drawn the way 1970s television cartoons were: ink over soft paint. It uses nothing from any show.
 
 ## Play it
 
@@ -13,19 +13,20 @@ The game is the `game/` folder. It needs a web server, because browsers won't lo
 | walk | WASD or arrows | left thumb | left stick |
 | look | drag the mouse | right thumb | right stick |
 | jump | Space | round button | A |
-| talk, do, feed him | E | the button that appears | X or B |
+| talk, do, knock, sit, feed him | E | the button that appears | X or B |
 | the goat: call, hop on, hop off | Q | goat button | Y |
 | flying | same as walking; Space beats the Rukh's wings | left thumb; round button | left stick; A |
 
-It remembers which chapter you reached. `?ch=1` to `?ch=7` at the end of the address starts at a chapter; `?low` uses the lighter phone settings.
+It remembers which chapter you reached. `?ch=1` to `?ch=7` at the end of the address starts at a chapter, and `?ch=8` in the town, on an ordinary morning; `?low` uses the lighter phone settings.
 
 ## What is where
 
-- `art/` makes everything you see. `town.py`, `skyline.py` (the plain houses behind it, the palace and the desert), `pocket.py` (the walled old town), `island.py`, `boats.py`, `people.py`, `rukh.py` and `treats.py` build the models in Blender (`pip install bpy numpy pillow`, then `python3 town.py`). `paint.py` paints the skies and brush marks. `npm install` once in `art/` for the tool that shrinks the models. `art/blend/` holds Blender files you can open. Each script also packs its model, squeezed with gzip and written as text, into `game/assets/*.model.json`, which is what the game loads. After rebuilding one, run `python3 sizes.py` so the loading bar knows its new size.
+- `art/` makes everything you see. `town.py`, `skyline.py` (the plain houses behind it, the palace and the desert), `pocket.py` (the walled old town), `island.py`, `hill.py` (the mosque, the tea place, the way up to the palace), `homes.py` and `rooms.py` (the inside of every house), `boats.py`, `people.py`, `rukh.py` and `treats.py` build the models in Blender (`pip install bpy numpy pillow`, then `python3 town.py`). `paint.py` paints the skies and brush marks. `npm install` once in `art/` for the tool that shrinks the models. `art/blend/` holds Blender files you can open. Each script also packs its model, squeezed with gzip and written as text, into `game/assets/*.model.json`, which is what the game loads. After rebuilding one, run `python3 sizes.py` so the loading bar knows its new size.
 - `game/src/story.js` is the whole story, in order, with every line of dialogue. `folk.js` has what the townspeople say, and the party on the quay. `caravan.js` is the camels on the dunes.
 - `pocket.js` is life inside the walls, by day and by night. `chase.js` is the first five minutes, `footsteps.js` the two games of only moving when nobody is looking (the map on the jetty, the captain's oranges), `atsea.js` the voyage, `aerie.js` the giant bird. `appetite.js` is what the goat can eat and what it does to him; `player.js` is how it feels to walk, ride, swim and float; `flight.js` is flying.
+- **The town after the voyage.** `days.js` is everybody's timetable and `life.js` makes them keep to it, on foot (`ways.js` finds the way). `doors.js`, `visits.js` and `coming.js` are knocking, creeping in, and people running home because you knocked; `indoors.js` and `rooms.js` are the rooms and what you can touch in them; `talk.js` is what people say at home and `street.js` what they say outside. `passing.js` is greetings and sitting down, `tag.js` the children's game, `doves.js` the doves. `circle.js` is the evening under the tree, `tales.js` the story told there, `climb.js` and `chairs.js` the night you all go and fetch the Sultan. `mornings.js` is waking up. `hours.js` is what each hour sounds like.
 - `game/src/paint.js` and `sea.js` are the painted look. `sound.js` plays all the music and noises live.
-- `tests/play.cjs` plays the game from Begin to the last scene by itself (needs Playwright); `node tests/play.cjs 3 5` does only chapters 3 and 4, and `LAZY=1` plays somebody who just stands there. `touch.cjs` plays with real finger events, `listen.cjs` measures every tune and noise, `wander.cjs` runs about the old town at random looking for holes to fall into, `hand.cjs` lets you play one decision at a time from the command line.
+- `tests/play.cjs` plays the game from Begin to the last scene by itself (needs Playwright); `node tests/play.cjs 3 5` does only chapters 3 and 4, and `LAZY=1` plays somebody who just stands there. `touch.cjs` plays with real finger events, `listen.cjs` measures every tune and noise, `wander.cjs` runs about the old town at random looking for holes to fall into, `hand.cjs` lets you play one decision at a time from the command line. `live.cjs 7 2` lives in the town for two days, doing whatever the dice say, and complains if anybody gets stuck. `ways.cjs` paces the town out again; run it after moving a wall.
 
 No image-generating AI was used for any picture.
 

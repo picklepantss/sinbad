@@ -581,6 +581,23 @@ jiddo: [
 T wonder: What has?
 jiddo calm: The *sun.* So I moved.`],
 ['@bench2', `jiddo happy: This is my last bench. After this one, it’s *tea.*`],
+['@tea untagged', `jiddo calm: I’m still *It,* you know.
+T wonder: Still *what?*
+jiddo think: We were playing. Round that pool, there. And somebody’s mother called, and they all went in for their *supper.*
+T worry: When *was* this?
+jiddo happy: I was *nine.*
+> wait .5
+jiddo sly: …*Tag.*
+> it
+T shock: …
+jiddo glad: Sixty-six *years!*`],
+['@tea tagged', `T sly: *Tag.*
+jiddo calm: No tagging *back.*
+T dry: Who *says?*
+jiddo happy: I did. When I was *nine.*`],
+['tagged', `jiddo happy: I slept like a *baby.*
+T dry: You *always* sleep like a baby.
+jiddo sly: This time I’d *earned* it.`],
 ['@tea', `jiddo think: I had a boat, once. Or I had a *friend* with a boat.
 jiddo happy: Somebody got *wet.*`],
 ['', `T wonder: How old are you, Jiddo?
@@ -706,8 +723,8 @@ salim: [['@fruit', `salim happy: Sweet oranges! *Sour* oranges! *Tamra!*`]],
 faraj: [['@spice goat', `faraj worry: Go *round!* Go *round!* …Thank you.`]],
 nuri: [['@carpet known', `nuri happy: Shoes *off!* …No. That’s *indoors.*`]],
 nawal: [['@fish', `nawal glad: Mind Grandpa! He’s *working!*`]],
-zuzu: [['@chase', `zuzu glad: *TAMRA!* You’re a *PIRATE!*`]],
-karim: [['@chase2', `karim glad: She’s on *our* side! She’s got the *goat!*`]],
+zuzu: [['@chase', `zuzu glad: *TAMRA!* You’re a *PIRATE!*`], ['@chase it', `zuzu glad: You’re still *It!* You’re still *IT!*`]],
+karim: [['@chase2', `karim glad: She’s on *our* side! She’s got the *goat!*`], ['@chase2 it', `karim worry: Don’t let her *touch* you! She’s still *It!*`]],
 sitti: [['@jetty', `sitti dry: *Shoes,* Tamra.`]],
 safiya: [['known', `safiya happy: Hello, love.`]],
 ghali: [['@nets', `ghali calm: That’s Tamra. That’s *eight* feet.`]],
@@ -716,7 +733,7 @@ zaman: [['@clocks', `zaman glad: You’re just in time!`]],
 hadi: [['@birds', `hadi happy: They like your *bell!*`]],
 tariq: [['@sweets', `tariq sleepy: Morning, Tamra. …Is it morning?`]],
 layla: [['@lamps', `layla calm: Don’t run past them. They *flicker.*`]],
-mimi: [['@ball', `mimi proud: *“Tamra. Going by. In a hurry.”*`]],
+mimi: [['@ball', `mimi proud: *“Tamra. Going by. In a hurry.”*`], ['@ball it', `mimi sly: *“Tamra. Still It.”*`]],
 sami: [['@ball2', `sami glad: Kick it *back!* Kick it *BACK!*`]],
 anis: [['@deliver', `anis glad: Coming *through!* Hot! *Hot!*`]],
 jiddo: [['@bench known', `jiddo happy: Is that you? You’re in my *sun,* habibti.`]],
