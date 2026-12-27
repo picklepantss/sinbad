@@ -193,7 +193,7 @@ def build():
     # telescope terrace, pots, benches
     for x, y in ((-22, 26.5), (-1, 26.5), (6, 26.6), (17, 26.5), (26, 27), (1.3, 39.6), (10.6, 39.6), (19, 39)): pot(u, x, y, T, R(.3, .45), plant=True)
     for x in (12, 20): u.box((x, 27.0, T + .24), (2.4, .7, .48), mix(CHALK, SAND, .4), .06, solid=True)
-    lampline(u, (-3.0, 29.0, T + 4.6), (-9.6, 31, T + 4.8), 6, .7, (LIT, C('#ff9a6a'), C('#9fe0c8'), C('#f0a0b0'))); u.tube([(-3, 29, T), (-3, 29, T + 4.7)], .06, WOOD, 7); u.tube([(9, 29, T), (9, 29, T + 4.7)], .06, WOOD, 7); lampline(u, (-3, 29, T + 4.6), (9, 29, T + 4.6), 9, .9, (LIT, C('#ff9a6a'), C('#9fe0c8')))
+    lampline(u, (-1.0, 30.1, T + 4.6), (-9.6, 31, T + 4.8), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8'), C('#f0a0b0'))); u.tube([(-1, 30.1, T), (-1, 30.1, T + 4.7)], .06, WOOD, 7); u.tube([(9, 29, T), (9, 29, T + 4.7)], .06, WOOD, 7); lampline(u, (-1.0, 30.1, T + 4.6), (9, 29, T + 4.6), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8')))
     palm(u, 20.5, 33.5, T, 7.4, (1.0, -.5)); palm(u, 24.6, 35.5, T, 6.2, (.4, -.9)); palm(u, -21.5, 36.6, T, 6.8, (-.7, -.8)); u.mark('scope', 15.9, 28, T, 0)
     ob = C('#c9953a'); u.lathe([(.34, 0), (.30, .10), (.17, .18), (.14, .62), (.22, .72), (.24, .78)], mix(LIME, SAND, .4), 8, (17, 27.7, T)); hc = np.array([17, 27.7, T + 1.36])
     for k, (ax, tl, rr, wd) in enumerate(((0, 0, .60, .034), (1.57, 0, .57, .026), (.5, 1.25, .53, .030), (.5, .85, .50, .018))): u.tube([hc + Matrix.Rotation(ax, 3, 'Z') @ (Matrix.Rotation(tl, 3, 'X') @ Vector((rr * math.cos(q), 0, rr * math.sin(q)))) for q in np.linspace(0, TAU, 33)], wd, ob if k % 2 == 0 else mix(ob, WHITE, .25), 6, cap=False)

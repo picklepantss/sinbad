@@ -186,6 +186,22 @@ T wonder: And under *those?*
 nuri worry: We’ve never liked to look.
 > nasrin pour 2.2
 nasrin calm!: There’s one knot wrong in every single one, you know. I do it on purpose. So that they’ll know it’s *allowed.*`,
+  greetOf: { nuri: `nuri glad: In, in! Shoes *off!* It’s *all* carpet.` },
+  visitOf: { nuri: `> nuri @host sitTea
+nuri happy: Sit anywhere you like. Not *there.* He’s asleep.
+T wonder: *Who* is?
+nuri calm: The runner. He had a late night. There was *sand* in his fringe.
+T sly: How does a carpet get sand in its fringe?
+nuri worry: Wind.
+T dry: Through a shut window.
+nuri sad: …It was a *very* good wind.
+T wonder: Would you ever sell him?
+nuri shock: Four people asked, only *this* week! I told them he’d got moths.
+T calm: *Has* he?
+nuri worry: No. But he *heard* me. He’s not been the right shape since.
+T happy: I think he’s the best one in the whole *harbour.*
+> sound flutter
+nuri happy!: …There. Did you see that? He’s gone all *flat.*` },
   alone: `> nuri @alone fuss
 nuri happy: There. That’s your tangles out. Who’s a *handsome* runner?
 nuri calm: Did you fly today? …No. No, of course not. Carpets don’t.

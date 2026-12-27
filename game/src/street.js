@@ -1041,3 +1041,22 @@ export const NIGHT = [
   ['h>21.9 h<23.4', 'Ten o’clock, and all’s *well!*', 'It *was!*'], ['', 'All’s *well!* Go back to *sleep!*', 'I was *IN* it!'], ['h>23.4', 'Nearly midnight! Nothing to *report!*', 'Then *don’t!*', 'That *was* the report!'], ['', 'The moon’s *up!*', 'So’s *everybody,* now!'],
   ['', 'All’s well! …Evening, *cat.*'], ['', 'Somebody’s left their *washing* out!', '…Is it *red?*', 'It’s *red.*', 'Leave it, then.'], ['h>1.6 h<2.8', 'Two o’clock, and the *fish* are fine!'], ['h>3.2 h<4.6', 'Nearly *morning!*', '*NEARLY!*'], ['', 'All’s well!', 'Goodnight, *Masud.*', '…Goodnight.'],
 ];
+// ---- when there's somebody at a door and nobody in, the street sees to it
+export const SHOUT = [['glad', '*{N}!* Your *door!*'], ['happy', '{N}! It’s Tamra! *And* the goat!'], ['glad', '{N}! Somebody’s *knocking!*'], ['sly', '*{N}!* You’ve got *company!* Did you *sweep?*'], ['glad', '{N}! There’s a goat on your *step!*'], ['happy', '*{N}!* You’re *wanted!*']];
+// ---- and if it's a long way, somebody else takes it on from there
+export const RELAY = [['happy', '*{N}!* …It’s your *door!*'], ['glad', '…*{N}!* Tamra’s at *yours!*'], ['calm', '*{N}!* …They want you at *home!*'], ['glad', '{N}! …*{N}!* …*Door!*']];
+// ---- and this is what comes back. The second one is off their own balcony
+export const COMING = {
+  yunus: ['glad: Coming! It’s *hot!* Mind! It’s *hot!*'], safiya: ['happy: It’s *open,* love! …Oh, I’ll *come.*'], idris: ['sleepy: …Mm? Somebody hold the *fish.*'], nawal: ['proud: Coming! I’m the *captain* when he’s out!'],
+  nasrin: ['glad: Coming! Nobody *pull* that one!'], nuri: ['worry: Coming! Go *round* them! Everybody go *round!*'], ghali: ['glad: Friend, foe or *fish?* …I’m coming *anyway!*'], faraj: ['worry: Com— *ah*— com— …no. *Coming!*'],
+  halima: ['glad: Coming! Somebody *turn* that one!'], anis: ['glad: *I’ll* go! I’m quicker!'], shukri: ['glad: Is it somebody *hungry?* Don’t let them get *away!*'], salim: ['glad: Coming! And nobody *squeeze* anything!'],
+  layla: ['worry: Coming! Nobody *breathe* near the blue one!'], badr: ['shock: *Now?* In *daylight?* …I’m coming, I’m coming.'], yasin: ['calm: *Patience!* …I’m talking to my *knees.*'], huda: ['glad: Coming! Boil some *water!* …No? *Still* coming!'], tariq: ['happy: *Shhh!* …Coming! *Shhh!*'],
+  siraj: ['calm: Coming. …It’s not too *bright,* is it?'], hanan: ['calm: Read to the bottom of the page! I’ll *know!*'], sabir: ['worry: Coming! I can’t *run!* It *slops!*'], masud: ['sleepy: All’s well. *Coming.* All’s *well.*'], porter: ['glad: Coming! Is it *heavy?*'],
+  zaman: ['glad: Coming! In forty *seconds!* …Forty-*five!*'], rima: ['proud: I *said!* Didn’t I say? Visitors, with a chance of *goat!*'], dunya: ['sly: I’m *coming,* love! Don’t let anything happen till I *get* there!'],
+  samira: ['glad: At *mine?* Not *hers?* …Coming! *Coming!*', 'glad: Is that *you?* Stay there! I’m coming *down!*'], amina: ['glad: Did you *see* that? They knocked at *mine!* …Coming!', 'glad: Don’t go to *hers!* I’m coming *down!*'],
+  zayd: ['worry: Coming! Nobody *touch* that horse!'], zaki: ['glad: *I’ll* go! Don’t let him touch the *horse!*'], daoud: ['glad: Coming! Somebody write down that I’ve *gone!*'], mimi: ['calm: *One* moment. I’m writing it *down.*'],
+};
+// ---- through a door that was wide open a moment ago
+export const BEHIND = ['H calm: …Who *is* it?\nT dry: You just ran *past* me.', 'H happy: *Who* is it?\nT happy: You *know* who it is!', 'H calm: One *moment!* …*There.*', 'H wonder: Now, who could *that* be?\nT sly: I can hear you *puffing.*'];
+// ---- and if you've gone by the time they get there
+export const WIND = ['think: …Must’ve been the *wind.*', 'wonder: *Hello?* …Hm.', 'dry: That goat *knocks,* now.'];

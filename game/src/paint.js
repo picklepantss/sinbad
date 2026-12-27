@@ -33,8 +33,8 @@ export function setHour(t) { t = Math.max(0, Math.min(3, t)); const i = Math.min
 const DAY = [
   { h: 0, ...HOURS[3], sun: [.06, .82, .50], mix: 3 },
   { h: 4.5, ...HOURS[3], sun: [-.60, .48, .52], mix: 3 },
-  { h: 5.35, sun: [.74, .20, .58], sunCol: '#a59ccc', sunK: .40, sky: '#6272b0', skyK: .62, ground: '#565a8c', gK: .44, haze: '#67779f', hazeSun: '#b48fa4', hazeK: .0028, night: .80, ink: '#1f1933', mix: 2 },
-  { h: 6.3, sun: [.90, .19, .42], sunCol: '#ffc7a4', sunK: 1.0, sky: '#8590c8', skyK: .62, ground: '#a48f9c', gK: .45, haze: '#bfc4d2', hazeSun: '#ffd3b6', hazeK: .0027, night: .22, ink: '#2e1f33', mix: 1.05 },
+  { h: 5.35, sun: [.74, .20, .58], sunCol: '#b3bdd6', sunK: .42, sky: '#5f7db8', skyK: .62, ground: '#50628c', gK: .44, haze: '#6f8db0', hazeSun: '#d6bfae', hazeK: .0028, night: .80, ink: '#1f1933', mix: 2 },
+  { h: 6.3, sun: [.90, .19, .42], sunCol: '#ffdcb2', sunK: 1.0, sky: '#84a0cc', skyK: .62, ground: '#a59a96', gK: .45, haze: '#c4d4de', hazeSun: '#fbe3c6', hazeK: .0027, night: .22, ink: '#2e1f33', mix: 1.05 },
   { h: 7.7, sun: [.80, .38, .50], sunCol: '#ffeaca', sunK: 1.02, sky: '#8b9ccf', skyK: .61, ground: '#b29b9e', gK: .46, haze: '#cadde6', hazeSun: '#f6ead8', hazeK: .0022, night: 0, ink: '#33222e', mix: .22 },
   { h: 9.4, sun: [.60, .62, .50], sunCol: '#fff3da', sunK: 1.05, sky: '#90a0d0', skyK: .62, ground: '#bca49a', gK: .48, haze: '#d2e8ea', hazeSun: '#f2f1e2', hazeK: .0019, night: 0, ink: '#33222e', mix: 0 },
   { h: 12.2, sun: [.06, .90, .43], sunCol: '#fff8e8', sunK: 1.10, sky: '#93a5d6', skyK: .66, ground: '#c4ac9a', gK: .52, haze: '#d8edee', hazeSun: '#f2f4e6', hazeK: .0018, night: 0, ink: '#33222e', mix: 0 },
@@ -285,7 +285,7 @@ export const sky = { a: { value: null }, b: { value: null }, n: { value: null },
 export const SKYFN = `
 uniform sampler2D skyA, skyB, skyN; uniform float skyMix, skyDawn;
 vec3 skyAt(vec3 d){ float u = atan(d.x, d.z) / 6.2831853 + .5; float e = asin(clamp(d.y, -1., 1.)) * 57.29578; float v = clamp((e + 4.) / 86., .012, .995); vec2 q = vec2(u, v);
-  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, skyDawn > .5 ? vec2(1. - q.x, q.y) : q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; if (skyDawn > .5) b = mix(b, dot(b, vec3(.3, .5, .2)) * vec3(1.02, .97, 1.10), .42) + vec3(.03, .02, .05); vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); n = mix(n, dot(n, vec3(.3, .5, .2)) * vec3(.20, .68, 2.5), .62); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
+  vec3 a = textureLod(skyA, q, 0.).rgb, b = textureLod(skyB, skyDawn > .5 ? vec2(1. - q.x, q.y) : q, 0.).rgb, n = textureLod(skyN, q, 0.).rgb; if (skyDawn > .5) b = mix(b, dot(b, vec3(.3, .5, .2)) * vec3(1.0, 1.0, 1.05), .46) + vec3(.03, .03, .035); vec3 col = mix(a, b, smoothstep(.0, 1., skyMix)); n = mix(n, dot(n, vec3(.3, .5, .2)) * vec3(.20, .68, 2.5), .62); return mix(col, n, smoothstep(1.15, 2.6, skyMix)); }`;
 export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn };
 export function skyDome() {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...light, ...skyUni, moon: sky.moon, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
