@@ -36,10 +36,11 @@ export class Person extends Rig {
     const br = sin(t * 1.7), sway = sin(t * .53) * .5 + sin(t * .31 + 1) * .5; T.aLz = -this.hang; T.aRz = this.hang; T.aLx = .05 + br * .02; T.aRx = .05 - br * .015; T.eL = .28; T.eR = .28; T.chX = br * .018; T.spZ = sway * .03; T.hipZ = -sway * .035; T.hx = sway * .012 * h; T.hdZ = -sway * .03; T.hdY = sin(t * .37) * .10; T.lLz = .04 + sway * .035; T.lRz = -.04 + sway * .035; T.fL = 0;
     if (s > .05) {                                                                               // walking into running, one cycle per two steps
       const run = smooth(2.2, 4.4, s), st = lerp(.58, 1.18, run) * h / 1.36 * 1.12; this.phase += dt * s / st * PI * lerp(1.12, .92, run); const p = this.phase, k = min(1, s / 1.1), amp = lerp(.52, .86, run) * k; T.lLx = -sin(p) * amp - .10 * run; T.lRx = sin(p) * amp - .10 * run; T.kL = max(0, cos(p - .35)) * lerp(.85, 1.55, run) * k + .10 + run * .12; T.kR = max(0, -cos(p - .35)) * lerp(.85, 1.55, run) * k + .10 + run * .12; T.fL = sin(p + .4) * .25 * k; T.fR = -sin(p + .4) * .25 * k;
-      const sg = lerp(.42, .95, run) * k; T.aLx = sin(p) * sg + .1; T.aRx = -sin(p) * sg + .1; T.eL = lerp(.35, 1.45, run); T.eR = T.eL; T.aLz += .10 * run; T.aRz -= .10 * run; T.spX = lerp(.04, .20, run) * k; T.chY = sin(p) * .16 * k; T.hipY = -sin(p) * .13 * k; T.hipZ = cos(p) * .05 * k; T.spZ = -cos(p) * .05 * k; T.hy = (abs(cos(p)) * lerp(.018, .05, run) - lerp(.012, .03, run)) * h * k * 1.2; T.hdX = -.10 * run - .02; T.hdY = -T.chY * .7; T.hdZ = 0; T.hx = 0; T.lLz = .02; T.lRz = -.02;
+      const sg = lerp(.42, .95, run) * k; T.aLx = sin(p) * sg + .1; T.aRx = -sin(p) * sg + .1; T.eL = lerp(.35, 1.45, run); T.eR = T.eL; T.aLz += .10 * run; T.aRz -= .10 * run; T.spX = lerp(.04, .20, run) * k; T.chY = sin(p) * .16 * k; T.hipY = -sin(p) * .13 * k; T.hipZ = cos(p) * .05 * k; T.spZ = -cos(p) * .05 * k; T.hy = (abs(cos(p)) * lerp(.018, .05, run) - lerp(.012, .03, run)) * h * k * 1.2; T.hdX = -.10 * run - .02; T.hdY = -T.chY * .7; T.hdZ = 0; T.hx = 0; T.lLz = .02; T.lRz = -.02; if (this.limp) { T.kR = .06; T.fR = 0; T.lRz = -.02 - .10 * max(0, sin(p + .6)); T.hipZ += .10 * max(0, sin(p + .6)) * k; T.spZ -= .13 * max(0, -sin(p + .4)) * k; T.hy -= .02 * max(0, -sin(p)) * h; }
     }
     if (this.air > 0) { const u = this.vy > 0 ? 1 : 0; T.lLx = u ? -1.0 : -.45; T.kL = u ? 1.3 : .6; T.lRx = u ? .25 : .1; T.kR = u ? .7 : .35; T.aLz = u ? .5 : .85; T.aRz = -T.aLz; T.aLx = T.aRx = -.35; T.eL = T.eR = .5; T.spX = u ? .12 : -.02; T.hdX = u ? -.1 : .18; }
     const f = ACTS[this.act]; if (f && s < .3 && !(this.air > 0)) f.call(this, T, t, dt, this); if (this.over) this.over(T, t, dt);
+    if (this.heart > 0) { const q = smooth(0, .35, this.heart) ; this.heart -= dt; T.aRx = lerp(T.aRx, -.60, q); T.aRz = lerp(T.aRz, .74, q); T.eR = lerp(T.eR, 1.62, q); T.hdX += .20 * q; T.spX += .06 * q; }      // good morning
     if (this.hang < .3) { const g = (.42 - this.hang) * .8; T.aLz += g * max(0, cos(T.aLx)); T.aRz -= g * max(0, cos(T.aRx)); }                 // arms go round a big belly, not through it
     if (this.talking && !this.still) { const q = t * 5.2; T.hdX += sin(q) * .055; T.hdZ += sin(q * .61) * .05; T.chX += sin(q * .5) * .02; }
     if (this.lookAt) { this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()); let y = Math.atan2(v.x, v.z), d = Math.hypot(v.x, v.z), x = -Math.atan2(v.y - this.h * .86, d); const back = abs(y) > 2.1; y = back ? 0 : clamp(y, -1.15, 1.15); x = back ? 0 : clamp(x, -.55, .5); T.hdY = y * .62 + (T.hdY - 0) * .2; T.hdX = x * .8 + T.hdX * .5; T.chY += y * .22; if (this.face) { this.face.look[0] = clamp(y * .7, -1, 1); this.face.look[1] = clamp(-x * 1.4, -1, 1); } } else if (this.face && !this.eyes) { this.face.look[0] = clamp(sin(t * .37) * .5, -1, 1); this.face.look[1] = 0; }
@@ -109,6 +110,56 @@ export const ACTS = {
   write(T, t) { T.aLx = -.62; T.aLz = -.40; T.eL = 1.25; T.aLy = -.3; T.aRx = -.72 + sin(t * 9) * .02; T.aRz = .34 + sin(t * 2.3) * .05; T.eR = 1.25 + sin(t * 11) * .03; T.hdX = .32; T.hdY = sin(t * 2.3) * .06; T.spX = .06; },
   shh(T, t) { T.aRx = -1.02; T.aRz = .50; T.eR = 2.0; T.aRy = .25; T.aLx = -.30; T.aLz = .35; T.eL = .9; T.spX = .08; T.hdX = .04 + sin(t * 3) * .02; },
   push(T, t) { const q = sin(t * 1.6); arms(T, -1.25, -.05, .55 + .25 * q); T.spX = .20 + .10 * q; T.lLx = -.35; T.kL = .4; T.lRx = .30; T.kR = .1; T.hy = -.03; T.hdX = -.08; },
+  // ---- a whole day of it
+  stand(T, t) { arms(T, .06, -.34 + this.hang * .1, .22); T.hdY = sin(t * .3) * .06; T.hdZ = 0; },
+  gaze(T, t) { arms(T, .42, -.10, .62); T.aLy = .5; T.aRy = -.5; T.chX = -.05; T.hdX = -.06 + sin(t * .4) * .03; T.hdY = sin(t * .17) * .25; },
+  far(T, t) { T.aRx = -1.35; T.aRz = .62; T.eR = 1.95; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; T.hdY = sin(t * 1.1) * .7; T.chY = sin(t * 1.1) * .25; },
+  knock(T, t) { const q = max(0, sin(t * 13)); T.aRx = -1.32; T.aRz = .12; T.eR = .75 + .34 * q; T.hdX = -.02; T.hdZ = .08; },
+  stir(T, t) { T.aRx = -.86 + sin(t * 2.6) * .10; T.aRz = .22 + cos(t * 2.6) * .12; T.eR = .80; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; T.hdX = .20; T.spX = .06; T.spZ = sin(t * 2.6) * .02; },
+  // from as high up as he can reach, because that's how you show off with tea
+  pour(T, t) { const q = smooth(-.2, .8, sin(t * .9)); T.aRx = lerp(-.95, -1.95, q); T.aRz = .28; T.eR = lerp(1.0, .55, q); T.aLx = -.62; T.aLz = -.42; T.eL = 1.0; T.hdX = .16 + .06 * q; T.chX = -.04 * q; },
+  wash(T, t) { const q = smooth(-.1, .7, sin(t * 1.5)); T.spX = .42 - .22 * q; T.hz = -.04; arms(T, lerp(-.95, -1.25, q), -.42, lerp(.55, 2.05, q)); T.hdX = .12 + .14 * q; T.kL = T.kR = .25; T.lLx = T.lRx = -.16; },
+  scrub(T, t) { const q = sin(t * 5.2); T.spX = .52; T.hdX = .02; T.hz = -.05; arms(T, -.82 + .20 * q, -.18, .40 - .22 * q, -.82 - .20 * q, .18, .40 + .22 * q); T.kL = T.kR = .28; T.lLx = T.lRx = -.18; },
+  // hand over hand, and the bucket is always heavier than it was yesterday
+  draw(T, t) { const q = sin(t * 2.5); arms(T, -1.45 - .62 * q, -.16, .95 + .5 * q, -1.45 + .62 * q, .16, .95 - .5 * q); T.spX = .10 + .05 * abs(q); T.hdX = .10; T.chY = .12 * q; T.kL = T.kR = .14; },
+  knead(T, t) { const q = sin(t * 4.2); arms(T, -.80 - .16 * q, -.22, .52 - .25 * q); T.spX = .20 + .06 * q; T.hdX = .18; T.hz = .02 * q; },
+  sweep(T, t) { const q = sin(t * 2.3); arms(T, -.75, -.38 + .22 * q, .9, -.95, .42 + .22 * q, .55); T.chY = q * .30; T.spX = .16; T.hdX = .22; },
+  teach(T, t) { const q = smooth(.2, .7, sin(t * .55)); T.aLx = -.66; T.aLz = -.42; T.eL = 1.25; T.aRx = lerp(-.5, -1.45, q); T.aRz = lerp(.3, .05, q); T.eR = lerp(1.25, .25, q) + .08 * sin(t * 4) * q; T.hdX = lerp(.18, -.04, q); T.hdY = sin(t * .47) * .4; },
+  stool(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; T.spX = .12; arms(T, -.62, -.34, 1.0); const q = smooth(.55, 1, sin(t * .5)); T.aRx = lerp(-.62, -.98, q); T.eR = lerp(1.0, 2.1, q); T.aRz = .5; T.hdX = .05 - .16 * q; },
+  // a very large man on a very small stool
+  squat(T, t) { T.hy = -this.b.hips.rest.y * .90; T.lLx = T.lRx = -1.95; T.lLz = .22; T.lRz = -.22; T.kL = T.kR = 2.15; T.spX = .30; arms(T, -1.05, -.30, 1.0); T.hdX = -.16 + sin(t * .8) * .03; T.hdZ = sin(t * .37) * .08; },
+  listen(T, t) { ACTS.sit.call(this, T, t); const k = sin(t * .11 + this.h * 9), chin = smooth(.25, .6, k), fwd = smooth(-.2, -.6, k); T.aRx = lerp(-.55, -.98, chin); T.aRz = lerp(.50, .62, chin); T.eR = lerp(.85, 2.2, chin); T.spX = .10 + .14 * chin + .08 * fwd; T.hdZ = .10 * chin; T.hdX = -.06 + .03 * sin(t * .9) - .06 * fwd; },
+  tell(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.40; T.kR = 1.36; const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.2, .8, sin(t * .37)); T.spX = .08 + .10 * b * (1 - w); arms(T, lerp(-.75, -1.55, w) + .20 * a, lerp(-.25, .30, w) + .12 * b, lerp(1.1, .55, w), lerp(-.75, -1.55, w) - .20 * a, lerp(.25, -.30, w) + .12 * b, lerp(1.1, .55, w)); T.hdY = sin(t * .45) * .45; T.hdX = -.05 * w + .05 * a; },
+  eat(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.1, .7, sin(t * 1.3)); T.spX = .20 - .10 * q; T.aRx = lerp(-.80, -.98, q); T.eR = lerp(.45, 2.15, q); T.aRz = lerp(.25, .52, q); T.hdX = .16 - .12 * q; T.hdZ = .02 * sin(t * 6) * (1 - q); },
+  sitMend(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.4, .9, sin(t * 1.4)); arms(T, -.72, -.42, 1.10, -.72 - .28 * q, .42 - .30 * q, 1.10 - .35 * q); T.hdX = .26 - .10 * q; T.spX = .16; },
+  sitRead(T, t) { ACTS.sit.call(this, T, t); arms(T, -.82, -.40, 1.22); T.hdX = .24; T.hdY = sin(t * .55) * .16; T.spX = .12; },
+  sleep(T, t) { const b = sin(t * 1.05), wall = this.root.position.x > 0; T.hy = -this.b.hips.rest.y + .072 * this.h; T.hipX = -1.50; T.lLx = .02; T.lRx = -.10; T.kL = .10; T.kR = .28; arms(T, wall ? -.10 : .12, wall ? -.25 : -.04, wall ? 1.75 : 1.5 + .06 * b, -.10, .30, .35); T.aLy = wall ? -1.5 : 1.25;      // one arm over the side, or, if that's where the wall is, across the chest
+    T.chX = .04 * b; T.hdX = .10; T.hdY = .35; T.hdZ = .06; T.hx = 0; T.spZ = T.hipZ = 0; T.lLz = .10; T.lRz = -.14; },
+  // ---- at home, when nobody's looking
+  // a big man, lighter than you'd think (somebody else turns him round)
+  twirl(T, t) { const q = sin(t * 5.4), c = abs(q); arms(T, -.25, 2.15 + .25 * q, .55, -.35, -1.15 - .25 * q, .75); T.hy = .035 + .03 * c; T.spZ = q * .10; T.hipZ = -q * .08; T.hdZ = q * .16; T.hdX = -.16; T.lLx = -.42 * max(0, q); T.kL = .9 * max(0, q); T.lRx = -.42 * max(0, -q); T.kR = .9 * max(0, -q); T.fL = T.fR = .35; },
+  rock(T, t) { const q = sin(t * 1.7); T.spX = .30; T.hdX = .20; T.hdZ = .10; T.aRx = -.86 + .10 * q; T.aRz = .16; T.eR = .30; T.aLx = -.25; T.aLz = -.55; T.eL = 1.6; T.spZ = q * .02; },
+  cheer(T, t) { const q = abs(sin(t * 5)); T.hy = -this.b.hips.rest.y * .46; T.lLx = -1.35; T.lRx = -.35; T.kL = 1.55; T.kR = 1.75; T.fR = .5; T.spX = .34 - .12 * q; T.hdX = -.02; arms(T, -1.30 - .55 * q, -.10, 1.5 - .7 * q, -1.0, .30, 1.2); T.hdZ = sin(t * 2.4) * .08; },
+  // an ear to the wall
+  listen2(T, t) { T.spZ = -.16; T.hdZ = -.24; T.hdY = -.25; T.spX = .10; T.aRx = -1.30; T.aRz = .30; T.eR = 2.1; T.aLx = -1.25; T.aLz = -.10; T.eL = .35; T.hx = -.02; T.chX = .02 * sin(t * 1.7); T.kL = .1; },
+  sniff(T, t) { const q = smooth(-.2, .8, sin(t * 1.1)); T.spX = .44 - .10 * q; T.hdX = -.02 - .18 * q; T.chX = -.08 * q; T.hz = -.05; arms(T, .42, -.10, .75); T.aLy = .5; T.aRy = -.5; },
+  // getting the tangles out of something that would rather be left alone
+  fuss(T, t) { const q = sin(t * 3.4); T.spX = .38; T.hdX = .10; T.hdZ = .10 * sin(t * .8); T.hz = -.04; T.aRx = -.95 + .16 * q; T.aRz = .20 + .14 * q; T.eR = .70 - .25 * q; T.aLx = -.80; T.aLz = -.25; T.eL = .60; T.kL = T.kR = .18; T.lLx = T.lRx = -.12; },
+  weave(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = T.kR = 1.4; const q = sin(t * 2.2); arms(T, -1.15 - .22 * q, -.05, .85 + .3 * q, -1.15 + .22 * q, .05, .85 - .3 * q); T.hdX = .06; T.hdY = .12 * q; T.spX = .10; },
+  tellStand(T, t) { const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.1, .7, sin(t * .47)); T.spX = .10 * b * (1 - w); arms(T, lerp(-.75, -1.65, w) + .20 * a, lerp(-.35, .45, w) + .12 * b, lerp(1.1, .45, w), lerp(-.75, -1.65, w) - .20 * a, lerp(.35, -.45, w) + .12 * b, lerp(1.1, .45, w)); T.hdY = sin(t * .45) * .5; T.hdX = -.05 * w; T.chY = .1 * a; },
+  sitPour(T, t) { ACTS.sit.call(this, T, t); const q = smooth(-.4, .5, sin((this.pourT = (this.pourT || 0) + .033) * 2.2 - 1.2)); T.aRx = lerp(-.95, -1.75, q); T.aRz = .16; T.eR = lerp(1.0, .45, q); T.aLx = -.70; T.aLz = -.30; T.eL = .9; T.hdX = .16 + .04 * q; },
+  // pulling a blanket up over somebody, without waking them
+  tuck(T, t) { const q = smooth(0, 1, min(1, t * 1.1)); T.spX = .52 - .16 * q; T.chX = .22; T.hipX = .10; T.hdX = .10; arms(T, -1.05 - .25 * q, -.12, .25 + .55 * q); T.lLx = -.30; T.lRx = .16; T.kL = .30; T.kR = .22; T.hy = -.035; },
+  // one hand on the heart, for the high notes
+  sing(T, t) { arms(T, -.72, -.30, 1.95, -.30, .55, .7); T.aLy = -.6; T.hdX = -.20 + sin(t * 1.9) * .06; T.hdZ = sin(t * .95) * .14; T.spZ = sin(t * .95) * .07; T.hipZ = -sin(t * .95) * .06; T.chX = -.06; },
+  blow(T, t) { const u = sin(min(1, (t * .9) % 1.3) * PI); T.spX = .34; T.chX = .20; T.hdX = -.10 + u * .10; arms(T, .30, -.16, .5); T.lLx = -.10; T.lRx = .08; T.kL = T.kR = .16; T.hy = -.02; },
+  // standing, bowing, kneeling. Everybody in the row keeps the same time; `when` is set from outside
+  pray(T, t) {
+    const u = (this.when ?? t) % 34, k = (a, b, c, d) => smooth(a, b, u) * (1 - smooth(c, d, u)), bow = k(11, 12.4, 15, 16.2), down = k(18.4, 20, 23, 24) + k(26.6, 27.8, 30.4, 31.4), kneel = clamp(k(17.4, 18.6, 31.6, 33.2));
+    arms(T, -.46, -.58, 1.42, -.50, .58, 1.46); T.aLy = -.35; T.aRy = .35; T.hdX = .16; T.hdY = T.hdZ = T.spZ = T.hipZ = T.hx = 0;
+    if (bow > 0) { T.spX = .82 * bow; T.chX = .36 * bow; T.hdX = lerp(.16, .05, bow); T.hz = -.11 * bow; arms(T, lerp(-.46, -.78, bow), lerp(-.58, -.10, bow), lerp(1.42, .18, bow)); T.aLy = lerp(-.35, 0, bow); T.aRy = -T.aLy; }
+    if (kneel > 0) { const r = this.b.hips.rest.y, L = this.legLen; T.hy = lerp(0, -r + L * .36, kneel); T.lLx = T.lRx = -1.42 * kneel; T.kL = T.kR = 2.55 * kneel; T.fL = T.fR = .75 * kneel; arms(T, lerp(-.46, -.72, kneel), lerp(-.58, -.16, kneel), lerp(1.42, .42, kneel)); T.aLy = T.aRy = 0; T.hdX = .22; T.spX = .05;
+      if (down > 0) { T.hy = lerp(T.hy, -r + L * .74, down); T.hipX = 1.42 * down; T.spX = lerp(.05, .42, down); T.lLx = T.lRx = lerp(-1.42, -1.62, down); T.kL = T.kR = lerp(2.55, 1.68, down); arms(T, lerp(-.72, -2.35, down), lerp(-.16, -.02, down), lerp(.42, 1.45, down)); T.hdX = lerp(.22, -.12, down); T.hz = .02 * down; } } },
 };
 
 // ---------------------------------------------------------------- four legs, not in use

@@ -29,6 +29,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #sub{position:fixed;left:50%;bottom:calc(var(--b) + 5.2vh);transform:translateX(-50%);width:min(92vw,820px);text-align:center;font-size:clamp(20px,2.15vw,28px);line-height:1.28;font-weight:500;z-index:5;pointer-events:none;text-shadow:0 0 3px #1a1428,0 0 3px #1a1428,0 2px 2px #1a1428,0 2px 14px rgba(20,16,40,.75);animation:rise .22s ease-out;text-wrap:balance}
 #who{display:block;font-size:.72em;font-weight:700;letter-spacing:.02em;margin-bottom:.05em}
 #sub.aside #line{font-style:normal;opacity:.96}
+#sub.low{font-size:clamp(18px,1.9vw,25px);font-style:italic}#sub.low #line{opacity:.90}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}}
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;z-index:7;font:400 clamp(40px,7vw,92px)/1 Rakkas,serif;color:#fff6df;text-shadow:0 2px 0 #7b3328,0 4px 0 rgba(36,26,44,.6),0 8px 40px rgba(20,16,40,.7);pointer-events:none;animation:fade .9s;transition:opacity .7s;padding:6vw}
 #card small{display:block;font:500 clamp(18px,2.2vw,28px)/1.35 Baloo,sans-serif;margin-top:.5em;color:#ffe9bd;text-shadow:0 1px 10px rgba(20,16,40,.9),0 0 3px #1a1428}

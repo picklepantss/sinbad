@@ -19,6 +19,29 @@ def flags(g, x0, x1, y0, y1, z, s=.95, cols=(C('#dccdb0'), C('#d2c0a4'), C('#e4d
             g.add(v[:4], [(0, 1, 2, 3)], c3, var=.045, blotch=.07)
             for k in range(4): g.add(v[[4 + k, 4 + (k + 1) % 4, (k + 1) % 4, k]], [(0, 1, 2, 3)], c3 * .90, var=.02)
 
+def porch(g):
+    """Outside Sitti's door: a half round of paving built out over the rocks, and a low wall to sit on and watch who is coming."""
+    with g.at(-55.976, -23.422, 0, rz=1.25):                                      # the door is at the origin and the sea is towards -y
+        cx, cy, R_, z = .75, .35, 3.45, 1.43; ang = lambda a: (cx + R_ * math.cos(a), cy + R_ * math.sin(a)); A0, A1 = -2.98, -.56; n = 21
+        g.lathe([(R_ + .55, -2.6), (R_ + .30, -.4), (R_ + .16, .9), (R_ + .12, z - .05)], np.array([C('#6f7f78'), mix(STONE, C('#7d8f8c'), .4), mix(STONE, SAND, .4), mix(STONE, SAND, .5)]), 40, (cx, cy, 0), wob=.05)
+        g.add([(cx, cy, z - .012)] + [(cx + (R_ + .14) * math.cos(t), cy + (R_ + .14) * math.sin(t), z - .012) for t in np.arange(40) * TAU / 40], [(0, 1 + i, 1 + (i + 1) % 40) for i in range(40)], mix(SAND, C('#cdb79c'), .5))
+        g.solid([(cx, cy, z)] + [(cx + (R_ + .14) * math.cos(t), cy + (R_ + .14) * math.sin(t), z) for t in np.arange(24) * TAU / 24], [(0, 1 + i, 1 + (i + 1) % 24) for i in range(24)])
+        g.solid([(cx + (R_ + .14) * math.cos(t), cy + (R_ + .14) * math.sin(t), zz) for t in np.arange(24) * TAU / 24 for zz in (-2.6, z)], [(i * 2, ((i + 1) % 24) * 2, ((i + 1) % 24) * 2 + 1, i * 2 + 1) for i in range(24)])
+        for ring, (r0, r1, k) in enumerate(((0, .62, 1), (.66, 1.42, 7), (1.46, 2.26, 13), (2.30, 3.12, 19))):                                          # paving in rings, like the inside of an onion
+            for i in range(k):
+                a, b = (i + .5 * (ring % 2)) * TAU / k + .02 / max(r0, .3), (i + 1 + .5 * (ring % 2)) * TAU / k - .02 / max(r0, .3); c = pick([C('#dccdb0'), C('#d2c0a4'), C('#e4d8c2'), C('#cdb79c')])
+                if ring == 0: g.add([(cx + r1 * math.cos(t), cy + r1 * math.sin(t), z + .004) for t in np.arange(9) * TAU / 9], [tuple(range(9))], C('#c9a27a')); continue
+                m_ = max(2, 9 - k // 3); T_ = np.linspace(a, b, m_); h = z + R(-.004, .010); g.add([(cx + r0 * math.cos(t), cy + r0 * math.sin(t), h) for t in T_] + [(cx + r1 * math.cos(t), cy + r1 * math.sin(t), h) for t in T_], [(j, m_ + j, m_ + j + 1, j + 1) for j in range(m_ - 1)], c, var=.04, blotch=.07)
+        for i in range(n):                                                          # the wall, whitewashed, one course of stones with a smooth top
+            a, b = A0 + (A1 - A0) * i / n, A0 + (A1 - A0) * (i + 1) / n; m_ = (a + b) / 2; q = ang(m_); w_ = R_ * (b - a)
+            with g.at(q[0], q[1], z, rz=m_ + math.pi / 2): g.box((0, 0, .17), (w_ - .012, .34, .40), mix(CHALK, STONE, R(.1, .4)), .03, cell=.6, var=.03); g.box((0, 0, .395), (w_ + .03, .40, .07), mix(WHITE, SAND, .12), .02, cell=.6); g.colbox((0, 0, .1), (w_ + .02, .36, .66))
+        for a in (A0, A1): q = ang(a); g.lathe([(.27, 0), (.25, .5), (.29, .52), (.27, .60), (.10, .64)], mix(WHITE, SAND, .12), 12, (q[0], q[1], z), solid=False); g.colbox((q[0], q[1], z + .3), (.46, .46, .7))
+        q = ang(A1); lantern(g, q[0], q[1], z + .64, 1.35, cord=0)
+        for a, r_, s in ((-2.86, .30, 1), (-2.72, .20, 0)): q = ang(a); pot(g, cx + (R_ - .62) * math.cos(a), cy + (R_ - .62) * math.sin(a), z, r_, plant=bool(s))
+        for i in range(17):                                                         # and its feet are in the rocks
+            a = -3.05 + 2.85 * i / 16 + R(-.05, .05); rr = R_ + R(.75, 1.35); g.blob((cx + rr * math.cos(a), cy + rr * math.sin(a), R(-.55, -.05)), (R(.6, 1.1), R(.55, 1.0), R(.5, .95)), mix(STONE, C('#7d8f8c'), R(.1, .7)), 2, .32, sd=i + 700, top=mix(STONE, WHITE, .35))
+        g.mark('wallseat', cx + (R_) * math.cos(-1.45), cy + R_ * math.sin(-1.45), z + .43, 0); g.mark('porch', cx, cy - .6, z, 0)
+
 def quaywall(g, x0, x1, y, z, rows=4):
     for r in range(rows):
         x = x0 - (r % 2) * .6
@@ -118,7 +141,7 @@ def build():
         pot(r, 2, -2, 6.6, .34, plant=True); pot(r, 1.2, -2.6, 6.6, .24, plant=True)
     r.box((15.7, 18, 2.6), (2.2, .4, 5), CHALK, .05, solid=True); lampline(r, (14.6, 13.3, 4.6), (16.9, 13.3, 4.4), 3, .35); pot(r, 15.2, 15.5, Q, .4, plant=True); crate(r, 16.2, 16, Q, .7)
     with house(r, 20.4, 17.2, 7.2, 8.4, 8.4, WHITE, par=2, z=GR) as h:
-        pane(r, keel(1.9, 2.4, 8, -1.5, .1), h.f - .012); alfiz(r, 1.9, 2.4, h.f, C('#d3a27e'), -1.5, .1, .26, .13, tile=GLAZE); door(r, 1.9, 1.1, 2.2, h.f, SEAG); rawshan(r, -1.6, 3.4, 2.3, y=h.f, col=C('#5f7f9e')); window(r, 1.9, 3.7, .9, 1.5, h.f, C('#5f7f9e'), pots=True)
+        pane(r, keel(1.9, 2.4, 8, 1.7, .1), h.f - .012); alfiz(r, 1.9, 2.4, h.f, C('#d3a27e'), 1.7, .1, .26, .13, tile=GLAZE); door(r, -1.5, 1.1, 2.2, h.f, SEAG);        # her door is beside the oven. For a while it was behind it rawshan(r, -1.6, 3.4, 2.3, y=h.f, col=C('#5f7f9e')); window(r, 1.9, 3.7, .9, 1.5, h.f, C('#5f7f9e'), pots=True)
         for i in (-2.2, 0, 2.2): window(r, i, 6.1, .75, 1.2, h.f, C('#5f7f9e'))
         dome(r, 1.5, 1.5, 8.4, 1.45, C('#d59a45'))
     with house(r, 29.4, 17, 8, 8, 5.8, PINK, par=1, z=GR) as h:
@@ -142,7 +165,8 @@ def build():
     u.tube([(tx, ty, T + .2), (tx + .1, ty, T + 1.2), (tx - .15, ty + .1, T + 2.2), (tx + .1, ty, T + 3.2)], [.5, .34, .32, .26], tr, 10); u.colbox((tx, ty, T + 1.5), (.8, .8, 3))
     for a, ln, up in ((.3, 2.1, 1.2), (1.9, 2.0, 1.5), (3.3, 2.3, 1.1), (4.7, 2.0, 1.4), (5.6, 1.5, 1.9)): u.tube([(tx, ty, T + 2.3), (tx + math.cos(a) * ln * .5, ty + math.sin(a) * ln * .5, T + 2.4 + up * .7), (tx + math.cos(a) * ln, ty + math.sin(a) * ln, T + 2.5 + up)], [.22, .14, .07], tr, 7)
     for a, d, z, s in ((.3, 2.2, 3.9, 1.5), (1.9, 2.1, 4.2, 1.5), (3.3, 2.4, 3.8, 1.6), (4.7, 2.1, 4.1, 1.5), (0, .2, 5.0, 1.7), (5.6, 1.3, 4.8, 1.3), (2.6, 1.2, 4.9, 1.3)): leaves(u, (tx + math.cos(a) * d, ty + math.sin(a) * d, T + z), (s, s, s * .68), C('#4f8f4c'), 150, .42)
-    for i in range(7): a = i * .9; lantern(u, tx + 1.9 * math.cos(a), ty + 1.9 * math.sin(a), T + 2.55 + .3 * (i % 2), 1, cord=.7)
+    fl = Geo('figlamps')
+    for i in range(7): a = i * .9; lantern(fl, tx + 1.9 * math.cos(a), ty + 1.9 * math.sin(a), T + 2.55 + .3 * (i % 2), 1, cord=.7)
     u.mark('fig', tx - .3, ty - 2.2, T, 0)
     with house(du, -19, 43, 9, 7, 6.6, WHITE, z=T) as h: door(du, 2, y=h.f, col=C('#8a4a7a')); window(du, -2.4, 1.1, 1, 1.4, h.f, TEAL, pots=True); rawshan(du, -1.8, 3.2, 2.6, y=h.f, col=SEAG); window(du, 2.2, 3.6, .9, 1.4, h.f, SEAG); dome(du, 1.6, 0, 6.6, 1.8)
     with house(du, -9.4, 43.5, 8, 7, 9.0, APRI, z=T, par=2) as h: door(du, -2, y=h.f, col=TEAL); rawshan(du, 1.3, 3.2, 2.6, y=h.f, col=C('#8a5a3c')); window(du, -2.2, 3.6, .9, 1.4, h.f, TEAL); [window(du, i, 6.4, .8, 1.2, h.f, TEAL) for i in (-2.4, 0, 2.4)]; windtower(du, -1.8, 1, 9, 2, 4.4, APRI)
@@ -192,9 +216,9 @@ def build():
         with m.at(x, y, z, rz=rz):
             fn = (lambda a, b: [(a - .5) * w, .03 * math.sin(a * 9) * b, -b * h]) if hang else (lambda a, b: [(a - .5) * w, (b - .5) * h, .02 + .012 * math.sin(a * 11 + b * 7)])
             weave(m, fn, 21, 33 if hang else 31, kilim(21, 33 if hang else 31, *rugs[k % 5], 3), sway=(lambda a, b: .22 * b) if hang else 0)
-    m.tube([(-1.4, 11.9, Q + 3.0), (6.6, 11.9, Q + 3.0)], .05, WOOD, 7)
-    for x in (-1.4, 2.6, 6.6): m.tube([(x, 11.9, Q), (x, 11.9, Q + 3.1)], .055, WOOD, 7); m.colbox((x, 11.9, Q + 1), (.2, .2, 2))
-    for i in range(4): rug(-.6 + i * 1.05 + (2.4 if i > 1 else 0), 11.85, Q + 2.98, .95, 2.2 + .2 * (i % 2), i)
+    for a, b in ((-1.45, 1.15), (4.0, 6.6)): m.tube([(a - .08, 11.9, Q + 3.0), (b + .08, 11.9, Q + 3.0)], .05, WOOD, 7)                                   # a rail either side of the door, so that there still is one
+    for x in (-1.45, 1.15, 4.0, 6.6): m.tube([(x, 11.9, Q), (x, 11.9, Q + 3.1)], .055, WOOD, 7); m.colbox((x, 11.9, Q + 1), (.2, .2, 2))
+    for i in range(4): rug((-.68, .38, 4.77, 5.83)[i], 11.85, Q + 2.98, .95, 2.2 + .2 * (i % 2), i)
     rug(2.6, 9.3, Q, 2.0, 2.8, 4, False)
     for i in range(5): m.tube([(-1.1 + .3 * (i % 3), 9.0, Q + .14 + .25 * (i // 3)), (-1.1 + .3 * (i % 3), 10.4, Q + .14 + .25 * (i // 3))], .14, rugs[i][0], 9); m.tube([(-1.1 + .3 * (i % 3), 8.99, Q + .14 + .25 * (i // 3)), (-1.1 + .3 * (i % 3), 9.01, Q + .14 + .25 * (i // 3))], .1, rugs[i][1], 9)
     m.colbox((-.8, 9.7, Q + .3), (1.0, 1.5, .6)); m.mark('carpet', 4.9, 10.0, Q, .2); m.mark('shyrug', 2.6, 9.3, Q, 0)
@@ -244,7 +268,7 @@ def build():
             for i in range(int(Ln / 1.3)): l.blob((i * 1.3 + R(-.3, .3), s * R(2.4, 3.1), R(-.3, .35)), (R(.7, 1.1), R(.6, .9), R(.5, .8)), mix(STONE, C('#7d8f8c'), R(.1, .7)), 2, .3, sd=i + 50 * s, top=mix(STONE, WHITE, .35))
         for i in (.25, .6, .9): l.box((Ln * i, 1.7, Q + .3), (.3, .3, .7), CHALK, .04); lantern(l, Ln * i, 1.7, Q + .66, 1.5, cord=0)
     cx, cy = -61, -17; l.lathe([(9.6, -2.5), (9.0, .4), (8.4, 1.25), (8.2, 1.4), (0.01, 1.4)], np.array([C('#5f7f7c'), STONE, SAND, C('#ddd0b4'), C('#ddd0b4')]), 30, (cx, cy, 0), wob=.12); l.solid([[cx + 8.4 * math.cos(t), cy + 8.4 * math.sin(t), 1.4] for t in np.arange(24) * TAU / 24] + [[cx, cy, 1.4]], [(i, (i + 1) % 24, 24) for i in range(24)])
-    for i in range(34): a = i / 34 * TAU + R(-.05, .05); rr = R(8.6, 10.2); l.blob((cx + rr * math.cos(a), cy + rr * math.sin(a), R(-.4, .3)), (R(.9, 1.7), R(.8, 1.5), R(.7, 1.4)), mix(STONE, C('#7d8f8c'), R(.1, .7)), 2, .32, sd=i, top=mix(STONE, WHITE, .35))
+    for i in range(34): a = i / 34 * TAU + R(-.05, .05); rr = R(8.6, 10.2); (l if math.hypot(cx + rr * math.cos(a) + 56.07, cy + rr * math.sin(a) + 22.60) > 4.5 else Geo('scrap')).blob((cx + rr * math.cos(a), cy + rr * math.sin(a), R(-.4, .3)), (R(.9, 1.7), R(.8, 1.5), R(.7, 1.4)), mix(STONE, C('#7d8f8c'), R(.1, .7)), 2, .32, sd=i, top=mix(STONE, WHITE, .35))
     H = 15.5; z0 = 1.4; r_ = lambda z: 4.0 - 1.15 * ((z - z0) / H) ** .8 if z > z0 else 4.0; bands = []; prof = []; bk = lambda t: mix(mix(C('#dcbd8c'), C('#cf9f78'), .5 + .5 * math.sin(t * 74)), LIME, .25 + .45 * t)
     for a, b, k in ((0, .30, None), (.30, .305, GOLD), (.305, .355, GLAZE), (.355, .36, GOLD), (.36, .62, None), (.62, .625, GOLD), (.625, .675, LAPIS), (.675, .68, GOLD), (.68, 1, None)):
         for t in np.linspace(a, b, max(2, int((b - a) * 36))): z = z0 + H * t; prof.append((r_(z) + (.03 if k is not None else 0), z)); bands.append(bk(t) if k is None else k)
@@ -286,9 +310,10 @@ def build():
         a = i * TAU / 7 - math.pi / 2; e = (cx + 1.15 * math.cos(a), cy + 1.15 * math.sin(a)); l.tube([(cx, cy, zt + .45), (cx + .6 * math.cos(a), cy + .6 * math.sin(a), zt + .62), (*e, zt + 1.0)], [.06, .045, .05], C('#c9933f'), 6); l.lathe([(.05, 0), (.22, .05), (.24, .1), (.2, .12)], C('#c9933f'), 10, (*e, zt + 1.0)); l.lathe([(.17, .1), (.23, .3), (.18, .52)], C('#86a6ac'), 7, (*e, zt + 1.0)); l.lathe([(.24, .5), (.14, .66), (.03, .78)], C('#c9933f'), 7, (*e, zt + 1.0)); l.mark(f'lamp{i}', *e, zt + 1.3)
     l.mark('lamproom', cx + 3.7 * math.cos(1.2), cy + 3.7 * math.sin(1.2), zt, 1.2); l.mark('towertop', cx, cy, zt + 1.6); l.mark('tower', cx, cy, z0)
     with house(l, -57.4, -23.6 + 1.6, 4.6, 3.6, 2.9, WHITE, z=1.4, rz=1.25, par=2) as h: door(l, -.9, 1.0, 2.0, h.f, INDIGO); window(l, 1.0, 1.0, .8, 1.1, h.f, INDIGO, pots=True)
+    porch(l)
     l.mark('sitti2', -57.2, -13.6, 1.4, 1.0); 
-    for x, y in ((-54.6, -14.6), (-55.4, -20.0), (-54.9, -19.3), (-66.4, -12.6)): pot(l, x, y, 1.4, .34, plant=True)
-    palm(l, -55.0, -22.8, 1.35, 5.4, (.9, -.6), sc=.92); laundry(l, (-59.6, -23.3, 3.6), (-65.6, -22.4, 3.7), 6); l.tube([(-65.6, -22.4, 1.3), (-65.6, -22.4, 3.8)], .05, WOOD, 6); lantern(l, -56.0, -19.4, 3.0, 1.4)
+    for x, y in ((-54.6, -14.6), (-55.45, -19.95), (-52.95, -19.45), (-66.4, -12.6)): pot(l, x, y, 1.4, .34, plant=True)
+    palm(l, -52.95, -18.6, 1.35, 5.4, (.9, .5), sc=.92); laundry(l, (-59.6, -23.3, 3.6), (-65.6, -22.4, 3.7), 6); l.tube([(-65.6, -22.4, 1.3), (-65.6, -22.4, 3.8)], .05, WOOD, 6); lantern(l, -56.0, -19.4, 3.0, 1.4)
 
     # ------------------------------------------------------------------ the hill behind, and far houses
     for s in (-1, 1):                                                                                                # rocky shore either side
@@ -303,7 +328,7 @@ def build():
     # ------------------------------------------------------------------ and what makes it a town (hill.py)
     import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning); hill.school(u, T, pocket.rugflat); hill.avenue(h, T, flags, pocket.archwall); hill.terrace(h, flags, pocket.archwall, pocket.rugflat, steps); hill.gatehouse(h, pocket.archwall)
     for k in (q, r, u, l, f, m, h): P.update(k.pts)
-    return [q, r, u, m, l, f, h, *hill.gateleaves()], P
+    return [q, r, u, m, l, f, h, fl, *hill.gateleaves()], P
 
 if __name__ == '__main__':
     reset(); t = time.time(); gs, P = build(); X = [g for g in gs if g.name.startswith('x_')]; gs = [g for g in gs if g not in X]; print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []) + [[23.6, 10.0, 2.0, 2.2]]; obs = [to_object(g, lamps) for g in gs]

@@ -46,9 +46,9 @@ export function setDay(h) {
   lamps.on.value = h < 12 ? 3 : (h - 17.7) / 2.1; lamps.off.value = h > 12 ? -3 : (h - 5.3) / 1.7; lamps.win.value = h < 12 ? h < 4 ? Math.max(.07, .30 - h * .09) : h < 6.4 ? .07 + (h - 4) * .16 : Math.max(0, .45 - (h - 6.4) * .5) : h < 20 ? Math.max(0, (h - 17.4) / 2.6) : h < 21.6 ? 1 : 1 - (h - 21.6) * .29; return mix;
 }
 // Who is lit. The street lamps go on one after another, in the order the lamplighter gets to them, and out again the same way; windows when there is somebody behind them.
-export const lamps = { on: { value: 3 }, off: { value: -3 }, win: { value: 1 }, home: { value: new Float32Array(32).fill(1) } };
-export const LAMPS = `uniform float lampsOn, lampsOff; float lampWay(vec3 p){ return p.z < -44. ? clamp(p.z + 78., 0., 34.) * .01 : p.z < -25. ? .35 + .01 * (abs(p.x + 5.4) * .45 + max(0., p.z + 44.) * .6) : .55 + .01 * abs(p.x + 4.4); } float lampLit(vec3 p){ float s = lampWay(p); return smoothstep(s, s + .02, lampsOn) * (1. - smoothstep(s, s + .02, lampsOff)); }`;
-export const lampUni = { lampsOn: lamps.on, lampsOff: lamps.off };
+export const lamps = { on: { value: 3 }, off: { value: -3 }, win: { value: 1 }, home: { value: new Float32Array(32).fill(1) }, fig: { value: new THREE.Vector2(1, 1) } };
+export const LAMPS = `uniform float lampsOn, lampsOff; uniform vec2 fig; float figTree(vec3 p){ return smoothstep(5.4, 3.4, length(p.xz - vec2(-11.5, -32.))) * step(5., p.y); } float lampWay(vec3 p){ return p.z < -44. ? clamp(p.z + 78., 0., 34.) * .01 : p.z < -25. ? .35 + .01 * (abs(p.x + 5.4) * .45 + max(0., p.z + 44.) * .6) : .55 + .01 * abs(p.x + 4.4); } float lampLit(vec3 p){ float s = lampWay(p); return smoothstep(s, s + .02, lampsOn) * (1. - smoothstep(s, s + .02, lampsOff)) * mix(1., fig.x, figTree(p)); }`;
+export const lampUni = { lampsOn: lamps.on, lampsOff: lamps.off, fig: lamps.fig };               // fig: how bright it is under the big tree, and whether the lamps that were always there are there
 
 const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
 const COMMON = `

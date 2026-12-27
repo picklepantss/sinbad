@@ -11,7 +11,7 @@ export class Stage {
   constructor() { this.sub = $('#sub'); this.who = $('#who'); this.line = $('#line'); this.hint = $('#hint'); this.wipeEl = $('#wipe'); this.r = 150; this.busy = 0; this.queue = 0; this.setWipe(0); }
   setWipe(r) { this.r = r; this.wipeEl.style.setProperty('--r', r + 'vmax'); this.wipeEl.style.visibility = r > 99 ? 'hidden' : 'visible'; document.body.classList.toggle('dark', r < 60); }
   iris(open, s = .9) { const a = Math.min(100, this.r), b = open ? 100 : 0; return over(s, k => this.setWipe(a + (b - a) * (open ? k * k : 1 - (1 - k) * (1 - k)))); }
-  show(name, text, col) { this.sub.hidden = false; this.who.textContent = name || ''; this.who.style.color = col || '#ffd97a'; this.line.innerHTML = text.replace(/\*(.+?)\*/g, '<em>$1</em>'); this.sub.classList.toggle('aside', !name); this.sub.style.animation = 'none'; void this.sub.offsetWidth; this.sub.style.animation = ''; }
+  show(name, text, col, low) { this.sub.hidden = false; this.sub.classList.toggle('low', !!low); this.who.textContent = name || ''; this.who.style.color = col || '#ffd97a'; this.line.innerHTML = text.replace(/\*(.+?)\*/g, '<em>$1</em>'); this.sub.classList.toggle('aside', !name); this.sub.style.animation = 'none'; void this.sub.offsetWidth; this.sub.style.animation = ''; }
   clear() { this.sub.hidden = true; }
   prompt(t) { if (t === this.pt) return; this.pt = t; $('#act').hidden = !t; $('#act b').textContent = t || ''; }
   stick(s) { const e = $('#stick'); if (!s) { e.hidden = true; return; } e.hidden = false; e.style.left = s.x + 'px'; e.style.top = s.y + 'px'; e.firstElementChild.style.transform = `translate(${s.dx * 40}px,${s.dy * 40}px)`; }

@@ -320,11 +320,12 @@ def ladder(g, x, y, z0, z1, lean=.5, w=.42, rz=0):
 def column(g, x, y, H, r=.22, col=None, cap=None, solid=True):
     col = mix(LIME, WHITE, .5) if col is None else col; cap = GOLD if cap is None else cap
     g.box((x, y, .10), (r * 3, r * 3, .20), mix(col, STONE, .3), .03, cell=.4); g.lathe([(r * 1.35, .2), (r * 1.4, .28), (r * 1.05, .38), (r, .5), (r * .9, H - .75), (r * 1.0, H - .7), (r * .95, H - .62), (r * 1.25, H - .40), (r * 1.7, H - .16)], np.array([cap, cap, col, col, col, cap, col, mix(col, SAND, .2), col]), 16, (x, y, 0)); g.box((x, y, H - .08), (r * 3.6, r * 3.6, .16), mix(col, WHITE, .3), .02, cell=.4); solid and g.colbox((x, y, H / 2), (r * 2.2, r * 2.2, H))
-def armillary(g, x, y, z, r=.42):
+def armillary(g, x, y, z, r=.42, stand=None, at=(0, 0, 0)):
     """The whole sky, in brass, about the size of a washing basket."""
     ring = lambda R_, rx, ry, c, w=.012: g.tube([tuple(np.array([x, y, z]) + np.array(rot(rx, ry) @ np.array([R_ * math.cos(t), R_ * math.sin(t), 0]))) for t in np.linspace(0, TAU, 33)], w, c, 5, cap=False)
     def rot(a, b): ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b); return np.array([[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]]) @ np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
     ring(r, 0, 0, BRASS, .018); ring(r * .96, math.pi / 2, 0, BRASS, .014); ring(r * .93, .4, .2, mix(BRASS, WHITE, .25)); ring(r * .90, math.pi / 2, 1.0, BRASS); ring(r * .86, 1.1, -.5, C('#8fb0b4')); g.blob((x, y, z), r * .17, C('#3d6f96'), 2, 0); g.tube([(x - r * .55, y, z - r * .85), (x + r * .55, y, z + r * .85)], .010, BRASS, 5); g.blob((x + r * .62, y - .02, z + r * .3), .035, SAFF, 1, 0); g.blob((x - r * .5, y - .1, z - r * .42), .024, CREAM, 1, 0)
+    if stand is not None: g = stand; x, y, z = at
     g.lathe([(.22, 0), (.23, .03), (.08, .07), (.045, .16), (.06, z - r - .16), (.10, z - r - .06), (.03, z - r + .01)], np.array([BRASS * .7, BRASS, BRASS, BRASS * .8, BRASS, BRASS, BRASS]), 14, (x, y, 0)); g.colbox((x, y, z / 2), (.45, .45, z))
 def tube_scope(g, x, y, z, yaw=0, up=.5, L=1.5):
     d = np.array([math.sin(yaw) * math.cos(up), math.cos(yaw) * math.cos(up), math.sin(up)]); c = np.array([x, y, z]); q = lambda t: c + d * t
@@ -371,13 +372,18 @@ def lights(objs, kind, rooms, samples):
         bpy.context.view_layer.objects.active = ob; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}); n = len(me.vertices); q = np.empty(n * 4, np.float32); me.color_attributes['L'].data.foreach_get('color', q); out.append(np.maximum(0, q.reshape(n, 4)[:, 0])); me.color_attributes.remove(me.color_attributes['L']); me.color_attributes.active_color = me.color_attributes['Col']
     [bpy.data.objects.remove(o) for o in made]; bg.inputs[1].default_value = keep; return out
 
+def part(r, name, x, y, z=0, rz=0, loose=True):
+    """Something that moves by itself. Build it round its own pivot; the light it was baked in is the light where it stands."""
+    g = Geo(f'm_{r.name}_{name}'); r.extra = getattr(r, 'extra', []) + [g]; r.f.mark('m_' + name, x, y, z, rz); g.pivot = (x, y, z); g.loose = loose; return g
+
 def finish(rooms, fast=False, only_look=None):
     """Bake, then one file per room, so that nobody has to download a house they haven't knocked at."""
     t = time.time(); objs, lay = [], []
     for i, r in enumerate(rooms):
         for g in [r.s, r.f] + (r.leaf if r.door else []) + getattr(r, 'extra', []):
             if not g.n: continue
-            o = to_object(g, .0); leaf = g.name[0] == 'x'; o.location = (i * 40 + (r.door[0] + (r.door[1] / 2 if g.name[1] == 'r' else -r.door[1] / 2) if leaf and g.name[1] in 'lr' else r.more['door2'][0] + (r.door[1] / 2 if g.name[1] == 'q' else -r.door[1] / 2) if leaf else 0), -(r.D + 1.) if g in getattr(r, 'extra', []) else 0, 0); objs.append(o); lay.append(r)
+            o = to_object(g, .0); leaf = g.name[0] == 'x'; o.location = (i * 40 + g.pivot[0], g.pivot[1], g.pivot[2]) if hasattr(g, 'pivot') else (i * 40 + (r.door[0] + (r.door[1] / 2 if g.name[1] == 'r' else -r.door[1] / 2) if leaf and g.name[1] in 'lr' else r.more['door2'][0] + (r.door[1] / 2 if g.name[1] == 'q' else -r.door[1] / 2) if leaf else 0), -(r.D + 1.) if g in getattr(r, 'extra', []) else 0, 0); objs.append(o); lay.append(r)
+            if getattr(g, 'loose', 0): o.visible_shadow = o.visible_diffuse = False             # it won't always be here: leave no shade behind
     bpy.context.view_layer.update(); print('  laid out', round(time.time() - t, 1), 's,', sum(len(o.data.vertices) for o in objs), 'points')
     bake_ao(objs, 1.5, 12 if fast else 48, '#6b4a58', .66); print('  shade', round(time.time() - t, 1)); L = lights(objs, 'lamp', rooms, 12 if fast else 72); print('  lamps', round(time.time() - t, 1)); W_ = lights(objs, 'win', rooms, 12 if fast else 72); print('  windows', round(time.time() - t, 1))
     for o, l, w in zip(objs, L, W_):
