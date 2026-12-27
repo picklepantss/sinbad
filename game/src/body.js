@@ -64,6 +64,8 @@ export const ACTS = {
   idle() {},
   hips(T, t) { arms(T, .55, -.05, 1.75); T.aLy = .55; T.aRy = -.55; T.chX = -.05; T.hdZ = sin(t * .5) * .05; },
   folded(T, t) { arms(T, -.45, -.62, 1.65, -.52, .62, 1.75); T.aLy = -.55; T.aRy = .55; T.chX = -.03 + sin(t * 1.7) * .015; },
+  // something in one hand, and the hand goes up
+  sip(T, t) { const q = smooth(-.3, .5, sin(t * 3.4)); T.aRx = lerp(-.70, -.98, q); T.eR = lerp(.95, 2.15, q); T.aRz = .46; T.hdX = lerp(.10, -.06, q); T.spX = .04; },
   wave(T, t) { T.aRz = -1.75; T.aRx = -.1; T.eR = .7 + sin(t * 9) * .35; T.hdZ = -.1; T.chZ = .05; },
   waveBig(T, t) { T.aRz = -1.95 + sin(t * 8) * .3; T.eR = .15; T.aLz = 1.4 + sin(t * 8) * .3; T.eL = .2; T.hy = abs(sin(t * 8)) * .03; },
   point(T) { T.aRx = -1.35; T.aRz = .35; T.eR = .1; T.chY = .12; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; },

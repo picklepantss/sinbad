@@ -26,7 +26,7 @@ export class Indoors {
   }
   // Fetch a house. Whoever is walking up to a door has usually started this before they get there.
   get(name) {
-    return this.rooms[name] ??= (async () => {
+    const L = this.lately = [name, ...(this.lately || []).filter(n => n !== name)]; for (const n of L.splice(this.keep ??= matchMedia('(pointer: coarse)').matches ? 4 : 8)) if (n !== 'palace') this.forget(n); return this.rooms[name] ??= (async () => {
       const got = await grab(`home-${name}.model.json`), I = got.info, src = await new GLTFLoader().parseAsync(await bytes(got.gz), ''), g = new THREE.Group(), leaf2 = {}, parts = {}; let solid, L, R, chair; g.name = name;
       for (const o of [...src.scene.children]) { if (o.name === 'solid') { solid = o; continue; } if (o.name === 'chair') { chair = o; continue; } const bit = /^m_[a-z]+_(\w+)$/.exec(o.name); if (bit) { const p = parts[bit[1]] = new THREE.Group(), s = I.spots['m_' + bit[1]]; p.name = 'm_' + bit[1]; p.position.set(s[0], s[1], s[2]); p.rotation.y = s[3]; p.userData.at = [...s]; o.material = this.mat; o.castShadow = I.casts !== 0; o.receiveShadow = true; o.traverse(q => { if (q.isMesh) { q.material = this.mat; q.castShadow = true; q.receiveShadow = true; } }); p.add(o); g.add(p); continue; } const leaf = /^x([lrpq])_/.exec(o.name); o.material = leaf ? this.wood : this.mat; o.receiveShadow = true; o.castShadow = o.name[0] === 'f' || !!leaf || I.casts === 1; if (leaf) { const p = new THREE.Group(); const k = leaf[1], q = 'rq'.includes(k) ? 1 : -1; p.position.set((k === 'l' || k === 'r' ? I.door[0] : I.door2[0]) + q * I.door[1] / 2, 0, 0); p.add(o); g.add(p); if (k === 'r') R = p; else if (k === 'l') L = p; else leaf2[k] = p; } else g.add(o); }
       const stacks = []; const chairs = chair && this.stack(g, chair, I, stacks), [extra, grid] = furniture(g, I, stacks); g.add(solid, ...extra); const ground = new Ground(g, solid, ...extra); ground.dry = true; ground.rise = .16; ground.room = name; g.remove(solid, ...extra);
@@ -34,6 +34,8 @@ export class Indoors {
       return { name, I, g, ground, L, R, L2: leaf2.p, R2: leaf2.q, chairs, lamps, W: I.W, D: I.D, H: I.H, spots: I.spots, things: [], parts, grid };
     })().catch(e => { delete this.rooms[name]; throw e; });
   }
+  // A phone can't hold twenty-five houses at once: the ones you haven't been in lately are fetched again if you go back
+  forget(name) { const p = this.rooms[name]; if (!p) return; delete this.rooms[name]; p.then(r => { if (this.at === r) { this.rooms[name] = p; return; } r.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }, () => {}); }
   // Four hundred and six chairs: thirty at a table laid for thirty, and the rest wherever a chair will go.
   stack(g, chair, I, A = []) {
     chair.updateMatrixWorld(true); const geo = chair.geometry.clone(), src = geo.attributes.position, flat = new Float32Array(src.count * 3); for (let i = 0; i < src.count; i++) V.fromBufferAttribute(src, i).applyMatrix4(chair.matrixWorld).toArray(flat, i * 3); geo.setAttribute('position', new THREE.BufferAttribute(flat, 3)); { const c = geo.attributes.color, a = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { a[i * 4] = c.getX(i); a[i * 4 + 1] = c.getY(i); a[i * 4 + 2] = c.getZ(i); a[i * 4 + 3] = max(.62, c.getW(i)); } geo.setAttribute('color', new THREE.BufferAttribute(a, 4)); } const [x0, x1, ty] = I.table, z0 = -ty, n = 14, wob = i => (sin(i * 12.9898) * 43758.5453 % 1); const put = (x, y, z, yaw, up = 1) => A.length < 406 && A.push([x, y, z, yaw + wob(A.length) * .10, up]);

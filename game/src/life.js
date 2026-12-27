@@ -79,6 +79,8 @@ export class Life {
     if (to.k === 'in' || to.k === 'balcony') { walk(...this.step(to.d)); S.legs.push({ k: 'in', d: to.d, t: 0, room: to.room, mode: to.mode }); if (to.k === 'balcony') S.legs.push({ k: 'sill', t: 0, to }); }
     else if (to.k === 'round' || to.k === 'wick') S.round = { pts: to.pts, i: 0, wick: to.k === 'wick' }; else { walk(to.ax, to.ay, to.az); S.legs.push({ k: 'sit', t: 0, to }); }
   }
+  // go over there a moment, do that, and then carry on with what you were at
+  errand(q, x, z, yaw, act, secs, first) { const S = q.L; if (!S.round || S.in) return false; const y = this.floor(x, z), p = this.ways.path(q.x, q.y, q.z, x, y, z); if (!p) return false; S.legs = [{ k: 'walk', p, s: 0 }, { k: 'do', t: 0, act, secs, yaw, first }]; return true; }
   // done before the clock says so
   early(q) { const S = q.L, [k, due] = this.next(q); S.k = k; S.due = due; S.lead = null; this.go(q, this.want(q, this.plan(q)[k][1])); }
   // no walking: they were there all along
@@ -102,7 +104,7 @@ export class Life {
     this.windows(dt); this.palace(dt); this.shoes(L); this.carry(L); this.lights.tick(dt); if ((this.pairT -= dt) < 0) { this.pairT = .25; this.pass(L); }
   }
   think(q, S) {
-    if (S.held) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : [q.x, q.y, q.z], p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
+    if (S.held) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : [q.x, q.y, q.z], p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() * (this.easy ? max(1, this.rate / 1.1) : 1) + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
     if (S.place === 'mosque' && this.abs < this.days * 24 + AMEN(this.h) + (S.side - .22) * 1.1) return;
     if (this.abs < due - S.lead + S.jit * .5) return; for (;;) { S.k = k; S.due = due; const [k2, d2] = this.next(q); if (d2 > this.abs) break; k = k2; due = d2; } S.lead = null; S.jit = (random() - .5) * .16; const to = this.want(q, D[k][1]); if (to === S.place) return; if (S.in && this.stayIn && this.stayIn(q, to)) return; if (S.in && S.legs.length === 0 && (to === 'home' || to === 'bed') && S.in === HOME[q.n]) { S.place = to; S.mode = to; this.onMode && this.onMode(q); return; } this.go(q, to);
   }
@@ -111,13 +113,13 @@ export class Life {
   // is anybody going to notice whether this one is drawn?
   unseen(q, cam) { const S = q.L; if (!S) return false; const p = cam.position, dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 > 64 * 64) return true; if (d2 < 1.5 && abs(q.y + q.p.h * .62 - p.y) < q.p.h * .7) return true; if (d2 > 64) { cam.getWorldDirection(V); if (dx * V.x + dz * V.z < -3.5) return true; } if (p.z > -20 && p.y < 11 && q.z < -44) return true; if (p.y < 10.5 && p.z < -46 && p.z > -84 && p.x < 17 && q.z > -36) return true; if (p.x > 18 && p.z < -46 && p.z > -86 && q.x < 16 && q.z > -84) return true; return false; }
   move(q, S, dt) {
-    const p = q.p, leg = S.legs[0]; S.fast = this.rate > 1 ? min(3.2, this.rate) : 1; if (!leg) { if (S.round && !q.talk) this.round(q, S); else if (q.away) { p.speed = 0; S.v = 0; } if (q.away && !S.in && !S.round) this.rest(q, S, dt); return; }
+    const p = q.p, leg = S.legs[0]; S.fast = this.rate > 1 ? min(this.easy ? 1.1 : 3.2, this.rate) : 1; if (!leg) { if (S.round && !q.talk) this.round(q, S); else if (q.away) { p.speed = 0; S.v = 0; } if (q.away && !S.in && !S.round) this.rest(q, S, dt); return; }
     if (this[leg.k](q, S, leg, dt)) { S.legs.shift(); if (!S.legs.length) { S.lead = null; if (!S.round) p.speed = 0; } }
   }
   // standing or sitting about: turn to whoever is talking to you, then back to what you were doing
-  rest(q, S, dt) { const e = this.G.W.eye; if (q.talk && !q.sits) q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 4, dt); else if (S.to && S.to.yaw !== undefined) q.yaw = dampAng(q.yaw, S.to.yaw, 3, dt); if (q.p.snap && (S.snapT = (S.snapT || 0) + dt) > .5) { q.p.snap = 0; S.snapT = 0; } }
+  rest(q, S, dt) { const e = this.G.W.eye; if (q.with && !q.sits && S.to?.yaw !== undefined) { const a = atan2(q.with.x - q.x, q.with.z - q.z) - S.to.yaw; q.yaw = dampAng(q.yaw, S.to.yaw + clamp(atan2(sin(a), cos(a)), -.8, .8), 3, dt); } else if (q.talk && !q.sits) q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 4, dt); else if (S.to && S.to.yaw !== undefined) q.yaw = dampAng(q.yaw, S.to.yaw, 3, dt); if (q.p.snap && (S.snapT = (S.snapT || 0) + dt) > .5) { q.p.snap = 0; S.snapT = 0; } }
   walk(q, S, leg, dt) {
-    const p = q.p, G = this.G, P = G.player, W = G.W, seen = this.seen(q), pace = S.pace * S.fast * (leg.k2 || 1); let v = q.talk && !S.stroll || S.wait > 0 ? 0 : pace, dodge = 0; if (S.wait > 0) S.wait -= dt; along(leg.p, leg.s, O);
+    const p = q.p, G = this.G, P = G.player, W = G.W, seen = this.seen(q), pace = S.pace * S.fast * (leg.k2 || 1) * (S.stroll || 1); let v = q.talk && !S.stroll || S.wait > 0 ? 0 : pace, dodge = 0; if (S.wait > 0) S.wait -= dt; along(leg.p, leg.s, O);
     if (seen && P.ground === W.ground) {                                       // she's in the way: round her, or stop if there's no room to
       const x = P.pos.x - q.x, z = P.pos.z - q.z, f = x * O.dx + z * O.dz, s = x * -O.dz + z * O.dx; if (abs(P.pos.y - q.y) < 1.3 && f > -.3 && f < 1.7 && abs(s) < .85) { dodge = s > 0 ? -.75 + s * .3 : .75 + s * .3; if (f < .75 && f > 0 && abs(s) < .5) v *= .25; }
       if (!dodge) for (const m of this.crowd || []) { if (m === q) continue; const a = m.x - q.x, b = m.z - q.z, g = a * O.dx + b * O.dz, r = a * -O.dz + b * O.dx; if (g > 0 && g < 1.25 && abs(r) < .55 && abs(m.y - q.y) < 1) { dodge = r > 0 ? -.45 : .45; if (g < .7) v *= .6; break; } }
@@ -154,7 +156,7 @@ export class Life {
   hush(q, S, leg, dt) { return (leg.t += dt * S.fast) > leg.secs; }
   // ---------------------------------------------------------------- windows, gates, things in hands
   windows(dt) {
-    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = this.lively ? 1 : n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } { const up = L.bahir && L.bahir.L?.in !== 'palace' ? 0 : 1; set(24, up); set(25, this.freed ? up : 0); } set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
+    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = this.lively ? 1 : n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : this.stirred?.n === n && this.G.street?.t < this.stirred.t ? .8 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } { const up = L.bahir && L.bahir.L?.in !== 'palace' ? 0 : 1; set(24, up); set(25, this.freed ? up : 0); } set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
   }
   // one pair on the step for everybody who's inside
   shoes(L) {

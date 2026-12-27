@@ -24,11 +24,11 @@ export const PLACES = {
   step: [[7.7, -38.75, 0, 'folded'], [4.6, -38.75, .3, 'idle']],
   well: [[4.6, -68.55, P, 'draw'], [2.75, -70.2, H, 'draw'], [6.5, -70.2, -H, 'draw']], trough: [[3.7, -74.25, 0, 'scrub'], [5.3, -74.25, 0, 'scrub']], yard: [[2.2, -73.6, 1.2, 'idle'], [7.6, -72.6, -1.2, 'idle']],
   // the quay
-  edge: [[-8.6, -.3, 0, 'sitEdge', 1.2], [-26, -.3, 0, 'sitEdge', 1.2], [13.4, -.3, 0, 'sitEdge', 1.2], [-7.7, -.3, 0, 'sitEdge', 1.2], [-25.1, -.3, 0, 'sitEdge', 1.2], [14.3, -.3, 0, 'sitEdge', 1.2]], far: [[-17.2, -1.0, .15, 'gaze']],
+  edge: [[-8.6, -.3, 0, 'sitEdge', 1.2], [-7.7, -.3, 0, 'sitEdge', 1.2], [13.4, -.3, 0, 'sitEdge', 1.2], [-26, -.3, 0, 'sitEdge', 1.2], [14.3, -.3, 0, 'sitEdge', 1.2], [-25.1, -.3, 0, 'sitEdge', 1.2]], far: [[-17.2, -1.0, .15, 'gaze']],
   fisher: [[25, -.15, 0, 'doze', 1.2]], fish: [[27.4, -.42, P, 'sell']], nets: [[27.2, -4.75, 0, 'sitMend', 1.21], [28.7, -4.75, -.2, 'sitMend', 1.21]], oven2: [[24.9, -9.7, -.5, 'knead']], wool: [[1.3, -10.75, .3, 'polish']],
   jetty: [[9.4, 9.4, P, 'hips']], porch: [[-54.4, 24.0, 1.25, 'knead']],
   // up the hill
-  gate: [[5.8, -105.5, 0, 'stand']], gate2: [[5.8, -105.5, 0, 'sitEdge', 13.10 + .47]], book: [[1.4, -103.0, 0, 'readEdge', 12.84 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.35, 0, 'lean'], [-6, -89.35, 0, 'lean'], [7.6, -89.35, 0, 'lean'], [8.6, -89.35, 0, 'lean']], pavilion: [[23.45, -100.45, 0, 'sitEdge', 0], [25.2, -99.3, -1.2, 'sitEdge', 0], [21.7, -99.3, 1.2, 'sitEdge', 0]],
+  gate: [[5.8, -105.5, 0, 'stand']], gate2: [[5.8, -105.5, 0, 'sitEdge', 13.10 + .47]], book: [[1.4, -103.0, 0, 'readEdge', 12.84 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.05, 0, 'lean'], [-6, -89.05, 0, 'lean'], [7.6, -89.05, 0, 'lean'], [8.6, -89.05, 0, 'lean']], pavilion: [[23.45, -100.45, 0, 'sitEdge', 0], [25.2, -99.3, -1.2, 'sitEdge', 0], [21.7, -99.3, 1.2, 'sitEdge', 0]],
   // work that Folk and Pocket know how to do; they only need to be got there
   tray: ['@', 'tea'], carpet: ['@', 'carpet', .2], spice: ['@', 'spice'], fruit: ['@', 'fruit'], lamps: ['@', 'lamps'], bread: ['@', 'bread'], scope: ['@', 'scope'], ledger: ['@', 'ledger', .1], clocks: ['@', 'clocks', H], weather: ['@', 'weather', -H], birds: ['@', 'birds', P], sweets: ['@', 'sweets', H], garden: ['@', 'noor', -.6],
   chessW: [[-.62, -66.9, H, 'chess', 6.72]], chessE: [[1.42, -66.9, -H, 'chess', 6.72]],

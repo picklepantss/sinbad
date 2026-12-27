@@ -136,7 +136,7 @@ huda dry: We don’t know. She hasn’t *said.*`])); } },
 T wonder: You know them *all?*
 siraj happy!: I light the street. *They* light the windows. It’s only between us that it’s a *town.*`, `T calm: There’s one just come on.
 siraj sly: That’ll be Layla’s. She’s late tonight. The *wick,* I expect.`])); } },
-  hanan: { label: 'Spin six', at: [.2, 1.6], r: 1.5, stay: 1, when: A => !A.r.six, go: (v, A) => six(v, A) },
+  hanan: { label: 'Spin six', at: [.2, 1.6], r: 1.5, stay: 1, when: A => !A.r.six && A.up.some(q => q.n === 'hanan'), go: (v, A) => six(v, A) },
   sabir: { label: 'Sing to the fish', at: [.1, 1.85], r: .95, async go(v, A) { v.eye = v3(.1, .7, 1.25); v.eyeT = 6; A.r.sung = 6; v.G.sound.sing?.(12, .10); await hold(v, 'sing', 3.0); await v.speak(next(v, 'sa', [`T happy: He’s going *faster!*
 sabir glad!: He’s *dancing!* Thirty years, and he never danced for *me!*
 sabir worry: …It’ll be the *high* bits. I can’t do the high bits.`, `T wonder: What’s the *next* verse?
@@ -183,7 +183,12 @@ async function tap(v, who, before, yes, no) {
 }
 // a shape on the lit screen, made of two hands and a good deal of confidence
 function shadow(G, r, k) {
-  const P = [[[-.30, .02], [-.10, .10], [0, .22], [.10, .10], [.30, .02], [.12, -.02], [.05, -.16], [-.05, -.16], [-.12, -.02]], [[-.34, .0], [-.2, .13], [.08, .14], [.26, .04], [.36, .16], [.36, -.08], [.24, -.05], [.05, -.13], [-.2, -.12]], [[-.12, -.2], [-.12, .16], [.0, .24], [.12, .14], [.12, .06], [.26, .0], [.12, -.03], [.10, -.2]]][k], s = new THREE.Shape(P.map(p => new THREE.Vector2(...p))), m = bit(new THREE.ShapeGeometry(s), '#3a1f2c', G, { lamp: 0, win: 0, shine: 1 }); m.castShadow = false; m.position.set(1.65, 1.70, .172); r.g.add(m); const o = { gone: 0 }; let a = 0, x = 0; until(dt => { x += dt; a = damp(a, o.gone || G.in.at !== r ? 0 : 1, 6, dt); m.scale.set(a * (1 + sin(x * 7) * .10 * (k === 0)), a, 1); m.position.y = 1.70 + sin(x * 2.2) * .04; m.position.x = 1.65 + sin(x * .8) * .10; if (o.gone && a < .02) { r.g.remove(m); m.geometry.dispose(); return true; } return false; }); return o;
+  const P = [[[-.36, .10], [-.24, .20], [-.10, .10], [-.05, .13], [-.08, .27], [-.015, .17], [.015, .17], [.08, .27], [.05, .13], [.10, .10], [.24, .20], [.36, .10], [.22, .05], [.08, -.04], [.02, -.19], [-.02, -.19], [-.08, -.04], [-.22, .05]],
+    [[-.36, -.02], [-.29, .10], [-.12, .16], [.08, .14], [.20, .05], [.27, .08], [.27, .23], [.335, .15], [.42, .21], [.35, .02], [.23, -.08], [.16, -.10], [.16, -.24], [.02, -.24], [.02, -.205], [.10, -.20], [.10, -.12], [-.06, -.13], [-.06, -.24], [-.20, -.24], [-.20, -.205], [-.12, -.20], [-.12, -.13], [-.27, -.11]],
+    [[-.16, -.26], [-.18, -.06], [-.17, .10], [-.08, .22], [.05, .24], [.13, .17], [.13, .08], [.29, .0], [.145, -.035], [.17, -.07], [.13, -.09], [.15, -.12], [.10, -.17], [.02, -.18], [.07, -.26]]][k];
+  const Q = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; Q.push(new THREE.Vector2(p[0] * .82 + q[0] * .18, p[1] * .82 + q[1] * .18), new THREE.Vector2(p[0] * .18 + q[0] * .82, p[1] * .18 + q[1] * .82)); });
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(Q)), new THREE.MeshBasicMaterial({ color: '#2c1620', transparent: true, opacity: 0, side: THREE.DoubleSide })); m.position.set(1.65, 1.70, .178); r.g.add(m); const o = { gone: 0 }; let a = 0, x = 0;
+  until(dt => { x += dt; a = damp(a, o.gone || G.in.at !== r ? 0 : 1, 6, dt); m.material.opacity = .86 * a; if (r.parts.boat) r.parts.boat.scale.x = max(.001, 1 - a * 1.25); m.scale.set(1.12 * (.8 + .2 * a) * (1 + sin(x * 7) * .09 * (k === 0)), 1.12 * (.8 + .2 * a), 1); m.position.y = 1.70 + sin(x * 2.2) * .04; m.position.x = 1.65 + sin(x * .8) * .10; if (o.gone && a < .02) { r.g.remove(m); m.geometry.dispose(); m.material.dispose(); return true; } return false; }); return o;
 }
 // Seventeen metres of polished floor, and in thirty years nobody has thought of it
 async function glideAll(v, A) {

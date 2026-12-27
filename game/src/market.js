@@ -13,7 +13,7 @@ const YELP = {                                                               // 
 export class Market {
   constructor(G) { this.G = G; this.cool = {}; this.t = 0; this.stocked = false; this.rugThing = null; }
   // speak up, but never over anybody
-  async aside(lines, o) { const { G } = this; if (G.scripted || G.chatting || G.mode === 'shot') return; await G.talk(lines, o); }
+  async aside(lines, o) { const { G } = this; if (G.street) return G.street.aside(lines, o); if (G.scripted || G.chatting || G.mode === 'shot') return; await G.talk(lines, o); }
   stock(night) {
     const { G } = this, { W } = G, A = G.appetite, F = G.folk, L = F.list; A.clear(o => o.town); const put = o => A.put({ town: 1, ...o }), say = (l, o) => wait(.5).then(() => this.aside(l, o)), once = {}, first = (k, l) => { if (once[k]) return; once[k] = 1; say(l); };
     if (!night) {
