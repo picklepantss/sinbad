@@ -1426,6 +1426,73 @@ T glad: …Isn’t that *nice?*`,
   asleep: `bahir sleep: …and how are the *stools?*…`,
   bye: `bahir glad: Come again! …I’ve wanted to say *that* one, as well.`,
   tale: ``,
+  // and after that night, when half of the chairs have gone out
+  after: {
+    greet: `bahir glad: It’s *open!* It’s always open. …I just like it when you *knock.*`,
+    greetOf: { latif: `latif calm: His Majesty is *out.*
+latif proud: He’s out every *day.* I’ve had to buy a second *book.*`, jabir: `jabir calm: He’s out.
+jabir happy: I’m only in to *see* it. Thirty years, I’ve had my back to it.` },
+    none: `T calm: Out. …He’s never *in,* these days.`,
+    visit: `> bahir @show show
+bahir happy: Mind the gaps. They’ve nearly all gone *out.*
+T wonder: Where are they?
+bahir proud: *Everywhere!* There’s one on the quay. There’s one at the well. Jabir’s got one. He *sits* on it.
+bahir calm: I counted them last night. A hundred and nineteen.
+T worry: Doesn’t it feel *empty?*
+bahir glad!: It was empty *before.* Now it’s only got *room.*`,
+    visitOf: { latif: `T wonder: What’s *in* the new book?
+latif calm: *“Tuesday. The baker. The baker’s goose. Eleven children. A parrot.”*
+latif think: *“A goat.”* …I’ve asked it to sign.
+> goat chew
+T dry: That’s him signing.` },
+    alone: `> bahir [-1.4,6.4,1.75] show
+bahir happy: Good morning. Is anybody sitting here?
+> wait .8
+bahir think: …No. …No, I don’t *suppose* so.
+bahir glad: They’ve all gone *out!*`,
+    again: [`bahir calm: I’m only in to fetch another *chair.*`, `bahir happy: I’m having lunch with somebody tomorrow. I shan’t tell you who.
+bahir sly: …They don’t know *either.*`, `T wonder: Are you still the Sultan, if you’re never here?
+bahir think: I asked Latif that.
+bahir happy: He says you can do it from *anywhere.* You only have to *mind* about people.`],
+    empty: `T happy: It’s just a big room, now, with a hole in the chairs.`,
+    look: { l_chairs: ['Count the chairs', `T think: …Hundred and seventeen, hundred and eighteen…
+T glad: They’re getting *away!*`], l_table: ['Look at the table', `T wonder: He’s laid it for *thirty* again. …There’s crumbs at *all* of them.`], l_visitors: ['Look at the visitors’ book', `T happy: *“Everybody.”* …And a hoof.`], l_throne: ['Look at the throne', `T calm: Somebody’s put a *pot plant* on it.`] },
+  },
+};
+// whoever has the Sultan to lunch, and what about
+export const SULTAN = {
+  yunus: `yunus proud: Look who *knocked!*
+bahir glad: Did you know they’re small on *purpose?* So that somebody has to keep *filling* them!`,
+  sitti: `bahir proud: I’ve wiped my feet. *Twice.*
+sitti dry: He went out and came in again, so he could do it *twice.*`,
+  chess: `zayd cross: Don’t *help* him.
+bahir calm: I only said the king can’t go very *far.*
+bahir happy: It isn’t *true,* as it turns out.`,
+  safiya: `safiya calm: I’ve put out another cup.
+bahir wonder: Is somebody else *coming?*
+safiya happy: No. It’s *yours.* You can *leave* it here.`,
+  idris: `idris calm: He asked if he could see a *fish.*
+bahir wonder: It *looked* at me.`,
+  layla: `layla cross: Don’t *touch* the—
+bahir wonder: It’s *warm!*
+layla dry: It’s a *lamp.*`,
+  huda: `bahir wonder: She’s got hold of my *finger.*
+tariq dry: She does that. You could be here till *Thursday.*
+bahir glad: Oh, *good.*`,
+  yasin: `yasin happy: We’ve been sitting here since *noon.*
+bahir calm: Neither of us could think of anything that needed *saying.*
+yasin happy: It’s been *lovely.*`,
+  samira: `samira worry: There’s only *soup.*
+bahir happy: She keeps on saying that. *“There’s only soup.”* I’ve had *three* bowls. There’s soup, and there’s *her,* and there’s a *window.*`,
+  // if they have gone back to work, and left him to it
+  door: `bahir glad: Come *in!* It isn’t my house. Come in *anyway!*`,
+  left: `T wonder: Where *is* everybody?
+bahir happy: They had to get back. They said, just pull the door *to* when you go.
+bahir wonder!: …Nobody’s ever left me with a *door.*`,
+  // he only remembered it because somebody asked
+  name: `T wonder: What do we *call* you, when you’re not up *there?*
+bahir think: …Nobody’s asked me that for thirty years.
+bahir wonder!: Bahir. I *think* it’s Bahir.`,
 };
 // for a door that was left on the latch by somebody on tiptoe
 export const LATCH = [`H think: Funny. I found that door on the latch, last time.

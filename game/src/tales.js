@@ -146,7 +146,9 @@ sami calm: …It’s all right. I won’t tell.`],
 jabir happy: The *sparrows.*`],
 ];
 
-// ---- the evening they ran out of cushions
+// ---- the evening they ran out of cushions. NAME is whoever hasn't got here yet
+export const NAMED = [`sitti calm: That one’s *NAME.*`, `mimi happy: That’s *NAME.* I’m *counting.*`, `sami worry: That’s *NAME.*`, `T dry: Is there one that’s *nobody’s?*
+sitti sly: You *asked* them all, habibti.`];
 export const FULL = `T wonder: …There’s nowhere to *sit.*
 mimi dry: You asked *everybody.*
 T worry: I didn’t *count.*
@@ -161,64 +163,100 @@ sitti calm!: There’s a house up there with nothing in it *but.* …I don’t s
 dunya wonder: The one with the *light?*
 > wide
 T proud: *I’ll* ask.`;
+export const GOING = `sami glad: Can *we* come?
+T calm: It’s only up the *hill.*
+> up
+jiddo sleep: …hm? Bring *me* one.
+dunya happy: Go on, go *on.* Somebody has to mind the tree.`;
 export const TRAIL = [`sami wonder: Are we *allowed?*
-T calm: I’m only going to *knock.*`, `mimi worry: What if he says *no?*
-T proud: Then we’ll have had a *walk.*`, `daoud worry: It’s *locked,* that gate. Everybody knows it’s locked.
-T dry: Has anybody *tried* it?`, `halima calm: I’ve lived here forty years. I’ve never been up this *far.*`, `hadi worry: The clouds go *round* it. She *said.*`];
-export const STOP = `sami worry: …You do it.
+T calm: I’m only going to *knock.*`, `masud calm: I say good night to that window. Every night, for thirty years.
+T wonder: What does it say *back?*
+masud calm: …It’s a *window.*`, `mimi worry: What if he says *no?*
+T proud: Then we’ll have had a *walk.*`, `zuzu proud: I’m not scared. *Karim’s* scared.
+karim worry: I’m only holding your sleeve because it’s *cold.*`, `halima calm: Forty years I’ve lived here. I’ve never been up this *far.*`, `ghali proud: I’ve sailed round the *world,* you know. …Is it much *further?*`, `hadi worry: The clouds go *round* it. She *said.*`, `samira cross: Tell my sister to lift her *feet.*
+amina cross: Tell my sister they’re *lifted.*`, `yasin calm: Page four doesn’t mention a *hill.*`, `idris sleepy: …Are we there? …No. *Zz…*`, `porter calm: I’ve carried something up everything. Never up *here.*`, `shukri worry: Does anybody know if he’s had his *supper?*`];
+export const STOP = `mimi worry: Papa says it’s *locked.* Everybody *knows* it’s locked.
+jabir calm: It isn’t *locked.*
+> wait .5
+jabir calm: It’s never *been* locked.
+mimi shock: Why didn’t you *say?*
+jabir calm: Nobody *asked.*
+> wait .5
+sami worry: …You do it.
 mimi worry: *You* knock. You’re *good* at it.`;
+export const RUNNING = `> wait 1.5
+daoud worry: …They’re not *in.*
+> run
+T wonder: …Somebody’s *running.*`;
 // he has been watching. He saw them all get up, and all the lamps start to move
-export const OPENS = `> wait .4
-bahir worry!: …Is it the *tree?* Has it gone *out?*
+export const OPENS = `bahir worry!: …Is it the *tree?* Has it gone *out?*
+> two
 T calm: We’ve run out of *cushions.*
-> wait 1.4
+> wait 1.3
 bahir wonder!: …How *many?*
+> two
 T worry: I didn’t *count.*
-> wait .8
+> crowd
+> wait 1.1
 bahir glad!: …*LATIF!*`;
-export const OPENS0 = `> wait .4
-bahir worry!: …Is it… is it for *me?*
+export const OPENS0 = `bahir worry!: …Is it… is it for *me?*
+> two
 T calm: We’ve run out of cushions. Have you got any *chairs?*
-> wait 1.8
+> wait 1.6
 bahir wonder!: …*Have* I got any…
-bahir calm: How *many?*
+bahir calm!: How *many?*
+> two
 T worry: I didn’t *count.*
-> wait .8
+> crowd
+> wait 1.1
 bahir glad!: …*LATIF!*`;
+export const SADDLE = `T dry: Don’t get *used* to it, Fulful.`;
 export const DOWN = [`latif worry: Three hundred and one… three hundred and *two*… Majesty, they’re *leaving!*
-bahir glad: *Yes!*`, `jabir happy: I’ve stood at that gate for eleven years. I’ve never been *down.*`, `bahir wonder: I’ve seen this street every night. From up there it hasn’t got any *noise.*`, `sami glad: There’s a *lion* on mine!
-karim cross: *I* wanted the lion!`, `bahir happy: That’s the oven! That’s where the cloth comes *out!*
-halima wonder: …It’s *you* that waves?`, `masud calm: So that’s whose light it was. I’ve said good night to it for thirty *years.*
-bahir happy: I know. I said it *back.*`, `sitti calm: Lift with your *legs,* Your Majesty.
+bahir glad: *Yes!*`, `bahir wonder: I’ve seen this street every night. From up there it hasn’t got any *noise.*`, `masud wonder: That light. Was that *you?* I say good night to it.
+bahir happy: I know. I say it *back.*`, `bahir happy: That’s the oven! That’s where the *cloth* comes out!
+halima wonder: …It’s *you* that waves?`, `sami glad: There’s a *lion* on mine!
+karim cross: *I* wanted the lion!`, `jabir happy: Eleven years I’ve stood at that gate. I’ve never been *down.*`, `sitti calm: Lift with your *legs,* Your Majesty.
 bahir glad: Is *that* what they’re for!`, `ghali proud: So there I was. Up a hill. In the dark. With a *sultan!*
-idris sleepy: …Nobody’s going to *believe* you.`, `bahir calm: It’s much bigger with your *feet.*`];
+idris sleepy: …Nobody’s going to *believe* you.`, `bahir calm: It’s much bigger with your *feet.*`, `mimi wonder: Haven’t you got anything to *do,* up there?
+bahir calm: I look at *you,* mostly.`];
+export const LIGHT = `dunya wonder!: …You’ve brought a *light.*
+bahir worry: It’s only the one from the window.
+dunya happy: Hang it up, hang it *up.*
+> hang
+dunya glad: …*There.* Now I can see who I’m talking to.`;
 export const LAST = `bahir happy: One for you. And one for you. And one for…
-> wait .7
-bahir wonder: …Oh. I seem to have given them all *away.*
-T happy!: Sit by *me.*
+> wait .9
+bahir wonder: …Oh. I seem to have given them all *away.*`;
+export const NUDGE = [`dunya calm: Sit, *sit.* There’s two left at the *front.*`, `sitti dry: He’s a *sultan,* habibti. Nobody’s ever told him where to *sit.*`];
+export const BESIDE = `T happy!: Sit by *me.*
+> beside
 bahir glad!: …It’s *better* down here. You can see the *others.*`;
 export const ENDING = `dunya calm: Now. Where had we got to?
 mimi glad: The *gate!* He’s *listening!*
 bahir wonder: …Who is?
 sami calm: The man with the one light. In the big house. And nobody ever *knocked.*
-> wait 1.3
+> wait 1.2
 bahir calm!: …Oh.
 dunya calm: And I never found out who he *was.*
-> wait .9
+> wait .8
 bahir calm!: …I think he was just somebody who’d put out too many *chairs.*
 dunya wonder: And what *happened* to him?
-bahir happy!: Somebody *knocked.*
-> wait 1.2
-dunya glad!: …*That’s* how it goes. I never *knew.*
-latif worry: Majesty, the *visitors’* book. What shall I put?
+> wait .6
+bahir happy: Well. One night, somebody…
+> ask knock
+bahir glad!: …*that.*
+> wait 1
+dunya glad!: …So *that’s* how it goes. I never *knew.*
+latif worry: Majesty, the visitors’ book. What shall I *put?*
 bahir proud: Put *“Out.”*
 sami wonder: And *then* what?
 > low
 dunya calm!: And after that, if you looked up at the hill at night, there wasn’t a light in it *anywhere.*
 > hill
-> wait 2.2
+> wait 2.4
 sami worry: …*Why* not?
-bahir happy: He wasn’t *home.*`;
+bahir happy: He wasn’t *home.*
+> up`;
 
 // ---- and after that she had to think of something else
 export const AFTER = [

@@ -147,6 +147,7 @@ export const ACTS = {
   sniff(T, t) { const q = smooth(-.2, .8, sin(t * 1.1)); T.spX = .44 - .10 * q; T.hdX = -.02 - .18 * q; T.chX = -.08 * q; T.hz = -.05; arms(T, .42, -.10, .75); T.aLy = .5; T.aRy = -.5; },
   // getting the tangles out of something that would rather be left alone
   fuss(T, t) { const q = sin(t * 3.4); T.spX = .38; T.hdX = .10; T.hdZ = .10 * sin(t * .8); T.hz = -.04; T.aRx = -.95 + .16 * q; T.aRz = .20 + .14 * q; T.eR = .70 - .25 * q; T.aLx = -.80; T.aLz = -.25; T.eL = .60; T.kL = T.kR = .18; T.lLx = T.lRx = -.12; },
+  readEdge(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; arms(T, -.82, -.40, 1.22); T.hdX = .26; T.hdY = sin(t * .55) * .16; T.spX = .12; },
   weave(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = T.kR = 1.4; const q = sin(t * 2.2); arms(T, -1.15 - .22 * q, -.05, .85 + .3 * q, -1.15 + .22 * q, .05, .85 - .3 * q); T.hdX = .06; T.hdY = .12 * q; T.spX = .10; },
   tellStand(T, t) { const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.1, .7, sin(t * .47)); T.spX = .10 * b * (1 - w); arms(T, lerp(-.75, -1.65, w) + .20 * a, lerp(-.35, .45, w) + .12 * b, lerp(1.1, .45, w), lerp(-.75, -1.65, w) - .20 * a, lerp(.35, -.45, w) + .12 * b, lerp(1.1, .45, w)); T.hdY = sin(t * .45) * .5; T.hdX = -.05 * w; T.chY = .1 * a; },
   sitPour(T, t) { ACTS.sit.call(this, T, t); const q = smooth(-.4, .5, sin((this.pourT = (this.pourT || 0) + .033) * 2.2 - 1.2)); T.aRx = lerp(-.95, -1.75, q); T.aRz = .16; T.eR = lerp(1.0, .45, q); T.aLx = -.70; T.aLz = -.30; T.eL = .9; T.hdX = .16 + .04 * q; },

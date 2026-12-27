@@ -5,14 +5,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons.js';
 import { Ways, along } from './ways.js';
-import { HOMES, HOME, PLACES, ROUNDS, DAYS, PACE } from './days.js';
+import { HOMES, HOME, PLACES, ROUNDS, DAYS, PACE, FREE, VISITS } from './days.js';
 import { damp, dampAng, clamp, smooth } from './body.js';
 import { lamps } from './paint.js';
 import { bytes } from './world.js';
+import { Lights } from './lights.js';
 const { sin, cos, PI, hypot, atan2, random, max, min, abs, floor, ceil } = Math, V = new THREE.Vector3(), O = {}, O2 = {}, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 export const NEW = { bahir: 'Sultan', latif: 'Latif', jabir: 'Jabir', siraj: 'Siraj', masud: 'Masud', huda: 'Huda', dunya: 'Dunya', yasin: 'Sheikh Yasin', safiya: 'Safiya', jiddo: 'Jiddo', ghali: 'Ghali', hanan: 'Hanan', shukri: 'Shukri', nasrin: 'Nasrin', sabir: 'Sabir', anis: 'Anis', nawal: 'Nawal', bulbul: 'Bulbul' };
 // how far in front of a seat you stand before you sit down on it
-const FRONT = { sitEdge: .62, stool: .55, squat: .6, sitTea: 1.3, tell: .62 };
+const FRONT = { sitEdge: .62, readEdge: .62, stool: .55, squat: .6, sitTea: 1.3, tell: .62 };
 // the lamplighter's walk: he is under each lamp at the moment it comes on (see lampWay in paint.js)
 const WICK = { wickR: [[17.6, 1.6, -73.8], [18.0, 3.4, -64], [18.17, -5, -56], [18.42, -5.4, -44.6], [18.66, -5, -27.4], [18.87, -4.4, -10.6], [19.66, 31, -6.2]], wickL: [[18.87, -5.4, -10.4], [19.42, -31, -5.8]] };
 const AMEN = h => h < 9 ? 5.95 : h < 15 ? 12.66 : 18.74;                                      // nobody walks out before it's over
@@ -31,7 +32,7 @@ export class Life {
       this.cast = 1; for (const n in NEW) { const q = folk.at(n, [0, 1.2, 0], 'idle', 0, { r: 2.4, met: true }); q.name = NEW[n]; } this.props(); W.palace.k = W.palace.wk = 0;
       this.doors = Object.fromEntries(Object.entries(HOMES).map(([n, o]) => [n, o.d === undefined ? null : W.doors.list[o.d]])); this.doors.mosque = { x: 6.2, y: 5.2, z: -39.55, yaw: 0, w: 1.4, fake: 'curtain' }; this.doors.palace = { x: 4.39, y: 13.1, z: -107.5, yaw: 0, w: 1.3, fake: 'wicket' }; this.byDoor = new Map(Object.entries(this.doors).map(([n, d]) => [d, n])); this.byDoor.set(W.doors.list[15], 'sabir');
       for (const n in L) if (n !== 'camel') { const q = L[n]; q.met = true; q.inner = 0; q.desk ??= { x: q.x, z: q.z, y: q.y, yaw: q.yaw, act: q.base }; q.L = { n, legs: [], in: null, k: 0, v: 0, off: .2, side: .22 + .22 * random(), dodge: 0, pace: (PACE[n] || 1.25) * (.95 + .1 * random()), jit: (random() - .5) * .16, seat: null, place: '' }; }
-      L.ghali.p.limp = 1; L.idris.asleep = 0;
+      L.ghali.p.limp = 1; L.idris.asleep = 0; this.lights = new Lights(this);
     }
     this.on = true; folk.night = false; G.pocket.wantAjar = 1; G.pocket.opened = 1; G.pocket.night = 0; this.set(h);
   }
@@ -48,8 +49,10 @@ export class Life {
   cup(p, on) { if (!p.cupG) { if (!on) return; const g = new THREE.Group(); g.add(this.lathe([[.001, 0], [.026, .002], [.030, .018], [.040, .062], [.034, .060], [.030, .050]], '#f2e6cc', 10), this.lathe([[.0335, .030], [.0375, .046]], '#b5422e', 10), this.lathe([[.031, .050], [.001, .051]], '#a8622c', 10)); p.attach('handR', g, 0, -.065 * p.h / 1.5, .035); g.rotation.set(1.65, 0, 0); p.cupG = g; } p.cupG.visible = !!on; }
   dot() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.22, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   // ---------------------------------------------------------------- what somebody means to do
-  plan(q) { return DAYS[q.n]; }
-  want(q, name) { if (name[0] !== '~') return name; const [to, or] = name.slice(1).split('/'); return this.met.has(q.n) && !this.G.homeEve ? to : or || (HOME[q.n] ? 'home' : 'garden'); }
+  plan(q) { return this.freed && FREE[q.n] || DAYS[q.n]; }
+  // the same people, with different days. Whatever they are doing now, it is on the new list as well
+  change() { const L = this.G.folk.list; for (const n in FREE) { const q = L[n], S = q.L, k = this.index(q); S.k = k; S.due = this.days * 24 + this.plan(q)[k][0] - (this.h < this.plan(q)[0][0] ? 24 : 0); S.lead = null; } L.bahir.L.pace = 1.65; }
+  want(q, name) { if (name === 'in:*') return 'in:' + VISITS[this.days % VISITS.length]; if (name[0] !== '~') return name; const [to, or] = name.slice(1).split('/'); return this.met.has(q.n) && !this.G.homeEve ? to : or || (HOME[q.n] ? 'home' : 'garden'); }
   index(q, h = this.h) { const D = this.plan(q); let k = D.length - 1; for (let i = 0; i < D.length; i++) if (D[i][0] <= h) k = i; return h < D[0][0] ? D.length - 1 : k; }
   next(q) { const D = this.plan(q), S = q.L, k = (S.k + 1) % D.length; let d = D[k][0] - D[S.k][0]; if (d <= 0) d += 24; return [k, S.due + d]; }
   // where that is
@@ -96,7 +99,7 @@ export class Life {
   tick(dt) {
     if (!this.on) return; const { G } = this, { W } = G, L = G.folk.list; this.t += dt; const R = this.rate, s = this.secs(); if (!this.stopped) { this.h += dt * R / s; if (this.h >= 24) { this.h -= 24; this.days++; this.newDay && this.newDay(); } } W.setDay(this.h); this.budget = 2;
     for (const n in L) { const q = L[n], S = q.L; if (!S) continue; this.think(q, S); this.move(q, S, dt); }
-    this.windows(dt); this.palace(dt); this.shoes(L); this.carry(L); if ((this.pairT -= dt) < 0) { this.pairT = .25; this.pass(L); }
+    this.windows(dt); this.palace(dt); this.shoes(L); this.carry(L); this.lights.tick(dt); if ((this.pairT -= dt) < 0) { this.pairT = .25; this.pass(L); }
   }
   think(q, S) {
     if (S.held) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : [q.x, q.y, q.z], p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
@@ -106,7 +109,7 @@ export class Life {
   look(q, name) { const S = q.L, seat = S.seat, to = this.dest(q, name); if (S.seat !== seat) { this.taken.delete(S.seat); S.seat = seat; } if (to.d) return this.step(to.d); if (to.k === 'round') { const s = this.roundAt(to, 0); return [s.x, s.y, s.z]; } if (to.k === 'wick') return [to.pts[0][1], this.floor(to.pts[0][1], to.pts[0][2]), to.pts[0][2]]; return [to.ax, to.ay, to.az]; }
   seen(q, r = 46) { if (this.G.in.at) return false; const c = this.G.camera.position; return hypot(c.x - q.x, c.z - q.z) < r; }
   // is anybody going to notice whether this one is drawn?
-  unseen(q, cam) { const S = q.L; if (!S) return false; const p = cam.position, dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 > 64 * 64) return true; if (d2 > 64) { cam.getWorldDirection(V); if (dx * V.x + dz * V.z < -3.5) return true; } if (p.z > -20 && p.y < 11 && q.z < -44) return true; if (p.y < 10.5 && p.z < -46 && p.z > -84 && p.x < 17 && q.z > -36) return true; if (p.x > 18 && p.z < -46 && p.z > -86 && q.x < 16 && q.z > -84) return true; return false; }
+  unseen(q, cam) { const S = q.L; if (!S) return false; const p = cam.position, dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 > 64 * 64) return true; if (d2 < 1.5 && abs(q.y + q.p.h * .62 - p.y) < q.p.h * .7) return true; if (d2 > 64) { cam.getWorldDirection(V); if (dx * V.x + dz * V.z < -3.5) return true; } if (p.z > -20 && p.y < 11 && q.z < -44) return true; if (p.y < 10.5 && p.z < -46 && p.z > -84 && p.x < 17 && q.z > -36) return true; if (p.x > 18 && p.z < -46 && p.z > -86 && q.x < 16 && q.z > -84) return true; return false; }
   move(q, S, dt) {
     const p = q.p, leg = S.legs[0]; S.fast = this.rate > 1 ? min(3.2, this.rate) : 1; if (!leg) { if (S.round && !q.talk) this.round(q, S); else if (q.away) { p.speed = 0; S.v = 0; } if (q.away && !S.in && !S.round) this.rest(q, S, dt); return; }
     if (this[leg.k](q, S, leg, dt)) { S.legs.shift(); if (!S.legs.length) { S.lead = null; if (!S.round) p.speed = 0; } }
@@ -114,14 +117,14 @@ export class Life {
   // standing or sitting about: turn to whoever is talking to you, then back to what you were doing
   rest(q, S, dt) { const e = this.G.W.eye; if (q.talk && !q.sits) q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 4, dt); else if (S.to && S.to.yaw !== undefined) q.yaw = dampAng(q.yaw, S.to.yaw, 3, dt); if (q.p.snap && (S.snapT = (S.snapT || 0) + dt) > .5) { q.p.snap = 0; S.snapT = 0; } }
   walk(q, S, leg, dt) {
-    const p = q.p, G = this.G, P = G.player, W = G.W, seen = this.seen(q), pace = S.pace * S.fast * (leg.k2 || 1); let v = q.talk || S.wait > 0 ? 0 : pace, dodge = 0; if (S.wait > 0) S.wait -= dt; along(leg.p, leg.s, O);
+    const p = q.p, G = this.G, P = G.player, W = G.W, seen = this.seen(q), pace = S.pace * S.fast * (leg.k2 || 1); let v = q.talk && !S.stroll || S.wait > 0 ? 0 : pace, dodge = 0; if (S.wait > 0) S.wait -= dt; along(leg.p, leg.s, O);
     if (seen && P.ground === W.ground) {                                       // she's in the way: round her, or stop if there's no room to
       const x = P.pos.x - q.x, z = P.pos.z - q.z, f = x * O.dx + z * O.dz, s = x * -O.dz + z * O.dx; if (abs(P.pos.y - q.y) < 1.3 && f > -.3 && f < 1.7 && abs(s) < .85) { dodge = s > 0 ? -.75 + s * .3 : .75 + s * .3; if (f < .75 && f > 0 && abs(s) < .5) v *= .25; }
       if (!dodge) for (const m of this.crowd || []) { if (m === q) continue; const a = m.x - q.x, b = m.z - q.z, g = a * O.dx + b * O.dz, r = a * -O.dz + b * O.dx; if (g > 0 && g < 1.25 && abs(r) < .55 && abs(m.y - q.y) < 1) { dodge = r > 0 ? -.45 : .45; if (g < .7) v *= .6; break; } }
     }
     const left = leg.p.L - leg.s; if (left < .7 && S.legs.length > 1) v = min(v, max(.5, left * 2.2)); S.v = damp(S.v, v, 7, dt); leg.s += S.v * dt; along(leg.p, leg.s, O); S.dodge = damp(S.dodge, dodge, 4, dt); S.off = damp(S.off, min(S.side, max(0, O.w - .42)), 2, dt); let off = S.off + S.dodge; off = clamp(off, -max(.1, O.w - .30), max(.1, O.w - .30)); const end = smooth(0, .8, leg.p.L - leg.s) * smooth(0, .8, leg.s); off *= end;
     q.x = O.x - O.dz * off; q.z = O.z + O.dx * off; const y = seen ? W.ground.drop(q.x, max(O.y, q.y) + .55, q.z, 1.8)?.point.y ?? O.y : O.y; q.y = seen ? damp(q.y, y, 16, dt) : O.y; if (abs(q.y - y) > .8) q.y = y;
-    if (q.talk) { const e = W.eye; q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 5, dt); } else { along(leg.p, leg.s + .55, O2); q.yaw = dampAng(q.yaw, atan2(O2.dx, O2.dz), 7, dt); } p.act = q.talk ? 'idle' : S.gait || 'idle'; p.speed = S.v > .12 ? S.v : 0; return leg.s >= leg.p.L - .03;
+    if (q.talk && !S.stroll) { const e = W.eye; q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 5, dt); } else { along(leg.p, leg.s + .55, O2); q.yaw = dampAng(q.yaw, atan2(O2.dx, O2.dz), 7, dt); } p.act = q.talk && !S.stroll ? 'idle' : S.gait || 'idle'; p.speed = S.v > .12 ? S.v : 0; return leg.s >= leg.p.L - .03;
   }
   jump(q, S, leg) { q.x = leg.x; q.y = leg.y; q.z = leg.z; return true; }
   // out of the door and into it. If nobody can see, nobody opens it
@@ -151,16 +154,16 @@ export class Life {
   hush(q, S, leg, dt) { return (leg.t += dt * S.fast) > leg.secs; }
   // ---------------------------------------------------------------- windows, gates, things in hands
   windows(dt) {
-    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } { const up = L.bahir && L.bahir.L?.in !== 'palace' ? 0 : 1; set(24, up); set(25, this.freed ? up : 0); } set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
+    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = this.lively ? 1 : n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } { const up = L.bahir && L.bahir.L?.in !== 'palace' ? 0 : 1; set(24, up); set(25, this.freed ? up : 0); } set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
   }
   // one pair on the step for everybody who's inside
   shoes(L) {
     let n = 0; for (const k in L) { const S = L[k].L; if (S && S.in === 'mosque') n++; } this.shoesN = n; const { W } = this.G; if (!this.shoeG) { const src = W.treats.slipper; if (!src) return; const cols = ['#b5422e', '#c79a5c', '#4a5a6a', '#8a5a3a', '#d8a94a', '#3f6f52', '#7a4a34', '#a8432e', '#5a6a7a', '#c86a50', '#6a4a34', '#d8953a', '#33688a', '#8a4a62', '#4f8f86', '#9a6c48'], P = [], N = [], K = [], U = []; src.updateMatrixWorld(true); const g = src.geometry.index ? src.geometry.toNonIndexed() : src.geometry, a = g.attributes.position, b = g.attributes.normal, M = new THREE.Matrix4(), O = new THREE.Object3D(), box = new THREE.Box3(), m0 = new THREE.Matrix4().compose(new THREE.Vector3(), src.quaternion, src.scale); for (let i = 0; i < a.count; i++) box.expandByPoint(V.fromBufferAttribute(a, i).applyMatrix4(m0)); const size = box.getSize(new THREE.Vector3()), k = .27 / max(size.x, size.z), mid = box.getCenter(new THREE.Vector3()), nm = new THREE.Matrix3(); for (let j = 0; j < 22; j++) { const c = new THREE.Color(cols[j % 16]), col = j % 8, row = floor(j / 8), jig = sin(j * 7.7) * .12; for (const s of [-1, 1]) { O.position.set(-1.15 + col * .40 + s * .065 + (col > 3 ? .02 : -.02) + (abs(-1.15 + col * .4) < .62 ? 0 : 0), 0, .10 + row * .36 + s * jig * .15); O.rotation.set(0, (size.z > size.x ? 0 : PI / 2) + PI + jig + s * .06, 0); O.scale.setScalar(k * (.86 + .3 * abs(sin(j * 3.3)))); O.updateMatrix(); M.copy(O.matrix).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -box.min.y, -mid.z)).multiply(m0); nm.getNormalMatrix(M); for (let i = 0; i < a.count; i++) { V.fromBufferAttribute(a, i).applyMatrix4(M); const y = V.y; P.push(V.x, V.y, V.z); V.fromBufferAttribute(b, i).applyMatrix3(nm).normalize(); N.push(V.x, V.y, V.z); const f = y < .02 ? .62 : 1; K.push(c.r * f, c.g * f, c.b * f, .55); U.push(0, 0); } } } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(K, 4)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); const o = this.shoeG = new THREE.Mesh(q, this.paint); o.castShadow = o.receiveShadow = true; o.userData.n = a.count * 2; o.position.set(6.2, 5.345, -39.32); W.town.add(o); this.shoeN = -1; }
     if (n !== this.shoeN) { this.shoeN = n; this.shoeG.visible = n > 0; this.shoeG.geometry.setDrawRange(0, min(22, n) * this.shoeG.userData.n); }
   }
-  palace(dt) { const D = this.G.W.palace; if (this.wicketT > 0 && (this.wicketT -= dt) <= 0) D.wantWicket = 0; D.wicket = damp(D.wicket, D.wantWicket || 0, 4, dt); D.open = damp(D.open, D.wantOpen || 0, .9, dt); }
+  palace(dt) { const D = this.G.W.palace; if (this.freed && this.h > 5.9 && this.h < 22.7) D.wantWicket = 1; if (this.wicketT > 0 && (this.wicketT -= dt) <= 0) D.wantWicket = 0; D.wicket = damp(D.wicket, D.wantWicket || 0, 4, dt); D.open = damp(D.open, D.wantOpen || 0, .9, dt); }
   carry(L) {
-    const a = n => L[n].L; const s = a('sabir'); L.sabir.jar.visible = s.place === 'water' && L.sabir.p.act !== 'draw' && L.sabir.p.act !== 'pour'; { const w = s.legs[0]; L.sabir.jar.visible ||= !!w && w.k === 'walk' && s.place === 'water'; } L.siraj.pole.visible = a('siraj').place === 'wickR'; this.flame.material.opacity = .9; L.masud.lamp.visible = a('masud').place === 'watch' || a('masud').place === 'knockup'; L.anis.basket.visible = a('anis').place === 'deliver'; L.latif.book.visible = a('latif').place === 'inspect';
+    const a = n => L[n].L; const s = a('sabir'); L.sabir.jar.visible = s.place === 'water' && L.sabir.p.act !== 'draw' && L.sabir.p.act !== 'pour'; { const w = s.legs[0]; L.sabir.jar.visible ||= !!w && w.k === 'walk' && s.place === 'water'; } L.siraj.pole.visible = a('siraj').place === 'wickR'; this.flame.material.opacity = .9; L.masud.lamp.visible = a('masud').place === 'watch' || a('masud').place === 'knockup'; L.anis.basket.visible = a('anis').place === 'deliver'; L.latif.book.visible = a('latif').place === 'inspect' || a('latif').place === 'book' || !!L.latif.reads;
     if (L.masud.lamp.visible && a('masud').legs[0]?.k === 'walk') L.masud.p.over ??= T => { if (!L.masud.lamp.visible) return; T.aRx = -.55; T.aRz = .42; T.eR = .5; }; this.G.folk.trayOn = ['tray', 'pour'].includes(L.yunus.p.act) || a('yunus').place === 'serve' || a('yunus').place === 'tealight' || a('yunus').place === 'tray';
   }
   // people who meet in the street put a hand on their heart
