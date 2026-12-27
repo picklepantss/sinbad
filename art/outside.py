@@ -222,11 +222,46 @@ def gardens(g, wet, P, T):
         g.box((.1, .55, .38), (2.5, .95, .10), PALEW, .02, cell=.6); [g.box((a, b, .16), (.09, .09, .36), WOOD, .01) for a in (-1.05, 1.25) for b in (.15, .95)]; rugflat(g, .1, .55, .415, 2.2, .8, C('#2f6f7a'), MADDER, C('#e7ded0')); g.colbox((.1, .55, .22), (2.5, .95, .44)); pot(g, -1.75, -.2, 0, .22, C('#b9664a')); bolster(g, -.92, .55, .43, .66, .10, MADDER, SAFF, math.pi / 2); g.mark('hut', -.16, .55, .43, math.pi / 2)
     basket(g, 66.2, 38.8, H(66.2, 38.8), .28, .26, C('#8c3a24')); jars(g, 72.6, 45.4, H(72.6, 45.4), 2, 1.); g.mark('garden', 66, 33, H(66, 33))
 
+# ---------------------------------------------------------------- somebody is building a ship. Ask who for and they all start talking about the weather
+YARD = (-51.5, 15.5, -.52)
+def yard(g, P):
+    cx, cy, a = YARD; z0 = H(cx, cy); ca, sa = math.cos(a), math.sin(a); W = lambda x, y: (cx + x * ca - y * sa, cy + x * sa + y * ca); h = lambda x, y: H(*W(x, y)); TW = C('#c79a66'); TW2 = C('#b28352')
+    zb, zs = h(0, -5.2), h(0, 5.2); keel_ = lambda y: .5 * (zb + zs) + .62 + (zs - zb) / 10.4 * y; P['pitch'] = round((zs - zb) / 10.4, 4)
+    with g.at(cx, cy, 0, rz=a):
+        for y in (-3.4, -1.7, 0, 1.7, 3.4):                                       # blocks for the keel to lie on
+            t = keel_(y) + .02; b = h(0, y) - .15; g.box((0, y, (t + b) / 2), (.95, .34, t - b), mix(TW2, OLDW, .5), .03, cell=.6); g.box((.02, y + .04, t - .10), (.62, .40, .16), TW, .03)
+        for s in (-1, 1): g.tube([(s * 1.15, y, h(s * 1.15, y) + .07) for y in np.linspace(-9.6, 5.4, 12)], .13, mix(OLDW, TW2, .3), 7)      # two greased logs, all the way down to the water
+        for y in np.linspace(-9.0, 5.0, 9): g.tube([(-1.7, y, h(-1.7, y) - .01), (1.7, y + .1, h(1.7, y) - .01)], .09, OLDW, 6)
+        # two long legs and a pulley, leaning over her
+        T_ = np.array([2.75, .2, keel_(0) + 5.7])
+        for y in (-1.6, 2.0): b = np.array([4.7, y, h(4.7, y) - .3]); g.tube([b, T_ + (T_ - b) * .07], [.12, .08], OLDW, 7); g.colbox(tuple(b + [0, 0, 1.0]), (.3, .3, 2.2))
+        g.tube([(4.36, -1.29, h(4.4, 0) + 1.15), (4.36, 1.69, h(4.4, 0) + 1.15)], .05, OLDW, 5); g.tube([T_ + [.05, -.16, -.05], T_ + [.05, .16, -.05]], .13, DARKW, 9); g.mark('sheer', T_[0] - .02, T_[1], T_[2] - .15)
+        x, y = 4.55, -2.45; z = h(x, y); g.tube([(x - .10, y, z - .4), (x + .06, y, z + .62)], [.09, .075], OLDW, 7); g.tube([(x - .02, y + .03, z + .36), (x - .02, y + .17, z + .36)], .10, DARKW, 9); g.mark('block', x - .02, y + .10, z + .46); g.colbox((x, y, z + .3), (.26, .26, .7))
+        # timber, squared and stacked
+        for i in range(11):
+            r, c = divmod(i, 4); x = 6.9 + c * .34 + r * .15; g.box((x, 3.0 + R(-.2, .2), h(7.4, 3) + .16 + r * .25), (.30, 5.0 + R(-.5, .4), .22), mix(TW, TW2, R(0, .8)), .025, cell=1.0)
+        g.colbox((7.4, 3.0, h(7.4, 3) + .35), (1.6, 5.2, .9))
+        # a plank on two horses, and what comes off it
+        for y in (-4.6, -6.3):
+            for s in (-1, 1): g.tube([(5.0 + s * .30, y, h(5, y) - .05), (5.0, y, h(5, y) + .84)], .045, OLDW, 5)
+        g.box((5.0, -5.45, h(5, -5.4) + .88), (.34, 3.3, .09), TW, .02, cell=.8); g.colbox((5.0, -5.45, h(5, -5.4) + .45), (.5, 2.4, .95))
+        for i in range(34): x, y = 5.0 + R(-1.1, 1.1), -5.4 + R(-1.5, 1.5); r = R(.03, .06); q = R(0, TAU); g.tube([(x + r * math.cos(t) + .02 * t * math.cos(q), y + .02 * t * math.sin(q), h(x, y) + r + .01 + r * math.sin(t)) for t in np.linspace(0, 6.5, 8)], .008, mix(TW, WHITE, R(0, .5)), 3, cap=False)
+        # the pitch pot
+        x, y = -4.3, -1.6; z = h(x, y); [g.blob((x + .42 * math.cos(q), y + .42 * math.sin(q), z + .10), (.16, .14, .14), C('#a08a80'), 1, .15) for q in np.arange(6) * TAU / 6]; g.lathe([(.05, .22), (.30, .26), (.40, .46), (.38, .66), (.43, .70), (.36, .69), (.34, .60), (.02, .58)], np.array([C('#3a3038')] * 5 + [C('#4a3c40')] + [C('#1e1a20')] * 2), 14, (x, y, z)); g.colbox((x, y, z + .4), (.9, .9, .9)); g.tube([(x - .28, y - .1, z + .5), (x + .22, y + .2, z + 1.35)], .025, PALEW, 5); g.mark('pot', x, y, z + .62); g.mark('potfire', x, y, z + .12)
+        # shade, made out of an old sail; a mat, some logs, and the jar everybody drinks out of
+        x, y = -6.0, 4.0; z = h(x, y); Q = [(-1.9, -1.5, 2.35), (1.8, -1.6, 2.55), (1.9, 1.6, 2.3), (-1.8, 1.5, 2.1)]
+        for px, py, pz in Q: g.tube([(x + px, y + py, h(x + px, y + py) - .2), (x + px * 1.02, y + py * 1.02, z + pz + .12)], .05, OLDW, 6); g.colbox((x + px, y + py, z + 1.0), (.18, .18, 2.2))
+        def roof_(u, v): p = np.array(Q); q = (p[0] * (1 - u) + p[1] * u) * (1 - v) + (p[3] * (1 - u) + p[2] * u) * v; return (x + q[0] * 1.06, y + q[1] * 1.08, z + q[2] - .34 * math.sin(math.pi * u) * math.sin(math.pi * v))
+        g.grid(roof_, 12, 10, lambda u, v: mix(C('#c9694a') if int(u * 5.999) % 2 else C('#ead7b0'), OLDW, .08), both=True, sway=lambda u, v: .22 * math.sin(math.pi * u) * math.sin(math.pi * v), var=0)
+        for lx, ly, rz_ in ((-1.05, .15, 1.45), (.15, 1.15, .1)): g.tube([(x + lx - .8 * math.cos(rz_), y + ly - .8 * math.sin(rz_), z + .24), (x + lx + .8 * math.cos(rz_), y + ly + .8 * math.sin(rz_), z + .24)], .22, mix(OLDW, TW2, .4), 9); g.colbox((x + lx, y + ly, z + .22), (.45 if rz_ > 1 else 1.6, 1.6 if rz_ > 1 else .45, .46))
+        pot(g, x + 1.35, y - 1.0, z, .26, C('#c98a63')); g.colbox((x + 1.35, y - 1.0, z + .4), (.5, .5, .9)); coil(g, 3.2, 3.6, h(3.2, 3.6), .42, 4); q_ = lambda u, v: (x - 1.15 + 2.1 * u + .10 * math.sin(v * 9), y - .55 + 1.75 * v + .10 * math.sin(u * 8 + 1), h(x - 1.15 + 2.1 * u, y - .55 + 1.75 * v) + .035 + .07 * abs(math.sin(u * 7 + v * 4) * math.sin(v * 8 - u * 3)) * math.sin(math.pi * u) * math.sin(math.pi * v)); g.grid(q_, 16, 14, lambda u, v: mix(C('#f0e2c4'), C('#d9c49c'), .5 * abs(math.sin(u * 7 + v * 4))), both=True, var=.01); coil(g, 9.6, -2.0, h(9.6, -2.0), .34, 3); basket(g, -3.6, .9, h(-3.6, .9), .28, .26, C('#d8c5a8'))
+    g.mark('rose', cx, cy, keel_(0), a)
+
 # ---------------------------------------------------------------- the beaches, and the way there
 def beaches(g, P, T):
-    for x, y, r in ((-49.5, 16.4, .25), (-55.0, 15.0, -.5)):
+    for x, y, r in ((-62.4, 14.2, .15), (-68.6, 16.6, -.45)):
         with g.at(x, y, H(x, y), rz=r): drying(g)
-    x, y = -46.6, 18.6; z = H(x, y)                                         # fish on a line, all facing the same way
+    x, y = -39.4, 20.4; z = H(x, y)                                         # fish on a line, all facing the same way
     for s in (-1, 1): g.tube([(x + s * 1.5, y, z - .3), (x + s * 1.46, y, z + 1.55)], .05, OLDW, 6); g.colbox((x + s * 1.5, y, z + .8), (.14, .14, 1.6))
     for q in (0, 1): g.tube([(x - 1.5, y, z + 1.5 - q * .55), (x, y, z + 1.42 - q * .55), (x + 1.5, y, z + 1.5 - q * .55)], .010, PALEW, 4)
     for i in range(16):
@@ -250,7 +285,7 @@ def beaches(g, P, T):
 
 def build():
     seed(27); P = {}; T = []; G_ = [Geo(k) for k in ('well', 'door', 'ship', 'camp', 'garden', 'beach')]; wet = Geo('wet'); w, d, s, c, g, b = G_
-    well(w, P); lonedoor(d, P); wreck(s, P); camp(c, P); gardens(g, wet, P, T); beaches(b, P, T); X = []
+    well(w, P); lonedoor(d, P); wreck(s, P); camp(c, P); gardens(g, wet, P, T); beaches(b, P, T); yard(b, P); X = []
     for i, (k, f) in enumerate(PIECES.items()): seed(100 + i); q = Geo('x_' + k); f(q); X.append(q)
     P['trees'] = {k: [[round(float(v), 2) for v in (x, H(x, y), -y, r, s)] for q, x, y, r, s in T if q == k] for k in PIECES}
     for q in G_:

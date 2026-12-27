@@ -24,10 +24,10 @@ export class Tag {
   // a place to put a foot, on the floor of the square
   cell(x, z, y) { const w = this.life.ways, L = w.at.get(round((x - w.P.x) / w.c) * 1000 + round((z - w.P.z) / w.c)); if (L) for (const m of L) if (abs(w.Y[m] - y) < .3) return m; return -1; }
   // nobody else talks while they're at it, and they don't talk over anybody
-  async say(...L) { const { G } = this; if (G.chatting && G.chatting === this.mine) G.chatting = null; if (G.scripted || G.chatting && !G.street.over) return; this.mine = L = L.filter(Boolean); this.sayT = 3 + L.length * 1.6; await G.street.aside(L, { aside: 1 }); }
+  async say(...L) { const { G } = this; G.bird?.yield(); if (G.chatting && G.chatting === this.mine) G.chatting = null; if (G.scripted || G.chatting && !G.street.over) return; this.mine = L = L.filter(Boolean); this.sayT = 3 + L.length * 1.6; await G.street.aside(L, { aside: 1 }); }
   turn(o, n) { const L = o[n], k = this.nth[n + L[0]] = (this.nth[n + L[0]] ?? floor(random() * L.length)) + 1; return L[k % L.length]; }
   // could she run after somebody, just now?
-  free() { const { G } = this, P = G.player; return P.ground === G.W.ground && !P.frozen && !P.locked && !P.seated && !P.swim && !G.scripted && !G.street.sat && !G.circle.view && !G.circle.big?.on && !G.visits.busy && !G.visits.call && (!G.chatting || G.street.over || this.mine === G.chatting); }
+  free() { const { G } = this, P = G.player; return P.ground === G.W.ground && !P.frozen && !P.locked && !P.seated && !P.swim && !G.scripted && !G.street.sat && !G.circle.view && !G.circle.big?.on && !G.visits.busy && !G.visits.call && (!G.chatting || G.street.over || this.mine === G.chatting || G.bird?.light); }
 
   // ---------------------------------------------------------------- who's playing
   gather() {
@@ -121,7 +121,7 @@ export class Tag {
   // ---------------------------------------------------------------- and somebody's mother calls
   pray(a) { const { q } = a; this.let(a); if (this.it === 'bahir') this.it = one(this.A)?.q.n; this.life.early(q); if (this.sayT < 0 && this.G.folk.near(q) < 14) this.say([q.name, 'I have to go to *prayers.* Nobody *move!*', 'glad']); }
   async supper(d0) {
-    const { G, life } = this, d = life.doors.halima; this.ending = 1; this.slow(0); this.over = life.days; this.call_ = { x: d.x, z: d.z }; this.bold = null; const near = d0 < 24 && !G.scripted && (!G.chatting || G.street.over || this.mine === G.chatting) && !G.street.cur?.walk, z = this.a('zuzu'), hers = this.me === 2 && this.it === T || this.still, home = () => { for (const a of [...this.A]) { this.let(a); life.early(a.q); for (const l of a.q.L.legs) if (l.k === 'walk') l.k2 = 1.65; } };
+    const { G, life } = this, d = life.doors.halima; this.ending = 1; this.slow(0); this.over = life.days; this.call_ = { x: d.x, z: d.z }; this.bold = null; const near = d0 < 24 && !G.scripted && (!G.chatting || G.street.over || this.mine === G.chatting || G.bird?.light) && !G.street.cur?.walk, z = this.a('zuzu'), hers = this.me === 2 && this.it === T || this.still, home = () => { for (const a of [...this.A]) { this.let(a); life.early(a.q); for (const l of a.q.L.legs) if (l.k === 'walk') l.k2 = 1.65; } };
     const W = this.A.map(a => a.q), by = W.find(q => q.n !== this.it && q.n !== 'zuzu' && q.n !== 'bahir') || W[0], it = hers ? 'Tamra' : this.name(this.it); this.last = this.it; this.still = hers ? 1 : 0; this.day = life.days;
     if (near) { if (z) await this.say(['Halima', 'Zuzu! *Supper!*', 'happy'], ['Zuzu', 'Five more *minutes!*', 'worry'], ['Halima', 'It’s *hot!*', 'sly']); else await wait(1); home(); await this.say([by.name, `*${it}’s* still *It!* Till *tomorrow!*`, 'glad'], hers ? ['Tamra', '…Is that a *rule?*', 'wonder'] : null, hers ? [W.find(q => q !== by)?.name || by.name, 'It’s *the* rule!', 'glad'] : it === 'Karim' ? ['Karim', '…It’s *always* me.', 'worry'] : null); } else home();
     this.ending = 0; this.on = false; this.me = 0; this.bare(); G.visits.save();

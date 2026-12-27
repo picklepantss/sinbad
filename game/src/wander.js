@@ -83,7 +83,7 @@ export class Wander {
     if (hypot(P.wp.x - this.P.camp[0], P.wp.z - this.P.camp[2]) > 70) { this.O.fourth.visible = !!G.save.get().town?.camp; this.called = 0; }
   }
   // ---------------------------------------------------------------- saying things out here
-  say(text, mood, after = 0) { const { G } = this; return wait(after).then(() => G.scripted || G.chatting || G.in.at ? null : G.say(T, text, mood)); }
+  say(text, mood, after = 0) { const { G } = this; return wait(after).then(() => G.bird?.yield()).then(() => G.scripted || G.chatting || G.in.at ? null : G.say(T, text, mood)); }
   line(who, text, mood) { return this.G.say(who, text, mood, { aside: 0, vol: who === T ? 1 : .7 }); }
   // a conversation with something that isn't there. Walk off and it stops, and then it calls after you
   async talk(L, p, r, bye) { const { G } = this; for (const [who, text, mood] of L) { if (hypot(G.player.wp.x - p.x, G.player.wp.z - p.z) > r || G.in.at) { if (bye) { await wait(1.0); if (!G.in.at && !G.scripted) await this.line(bye[0], bye[1]); } return false; } if (who === T) G.tamra.face.set(mood || 'calm'); if (await this.line(who, text, mood) === 'cut') return false; await wait(who === T ? .55 : .25); } return true; }
@@ -185,7 +185,7 @@ export class Wander {
   // something to say when you've got somewhere worth sitting down
   top(h) { return h > 17.9 && h < 19 ? 'sun' : h > 19.3 || h < 4.4 ? 'night' : h > 4.8 && h < 7 ? 'dawn' : 'day'; }
   async sat(me) {
-    const { G } = this, live = () => G.street.sat === me, k = this.top(G.life.h); this.n.top ??= {}; if (this.n.top[k]) return; if (k === 'sun') { await until(() => !live() || light.sunP_ < .02); } else await wait(4.5); if (!live() || G.chatting) return; this.n.top[k] = 1; const L = TOP[k]; await this.say(L[0], L[1]); if (L[2] && live()) { await wait(.7); if (live()) await this.say(L[2], L[3]); }
+    const { G } = this, live = () => G.street.sat === me, k = this.top(G.life.h); this.n.top ??= {}; if (this.n.top[k]) return; if (k === 'sun') { await until(() => !live() || light.sunP_ < .02); } else await wait(4.5); G.bird?.yield(); if (!live() || G.chatting) return; this.n.top[k] = 1; const L = TOP[k]; await this.say(L[0], L[1]); if (L[2] && live()) { await wait(.7); if (live()) await this.say(L[2], L[3]); }
   }
 }
 // ---------------------------------------------------------------- what you see through a keyhole, and what sees you

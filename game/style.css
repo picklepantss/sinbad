@@ -16,6 +16,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 h1{margin:0;font:400 clamp(44px,8.6vw,118px)/.92 Rakkas,serif;letter-spacing:.002em;color:#fff6df;text-shadow:0 2px 0 #7b3328,0 5px 0 rgba(36,26,44,.55),0 8px 30px rgba(20,30,60,.35)}
 h1 span{display:block;text-align:left;font-size:.36em;line-height:1.35;color:#ffe2a0;margin-bottom:.1em;text-shadow:0 2px 0 rgba(36,26,44,.6)}
 #sub1{margin:14px 0 auto;max-width:25em;font-size:clamp(16px,1.6vw,21px);text-shadow:0 1px 8px rgba(18,30,58,.75),0 0 2px rgba(18,30,58,.8)}
+#lamps{display:flex;gap:clamp(4px,1vw,12px);margin:0 0 0 -8px}#lamps[hidden]{display:none}
+#title #lamps button{background:none;box-shadow:none;padding:6px 8px 2px;border-radius:12px;color:rgba(255,244,220,.62);transform:none;transition:color .25s,transform .25s}
+#lamps svg{display:block;width:clamp(27px,3.1vw,38px);height:auto;overflow:visible}#lamps .l{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#lamps .g{fill:rgba(14,30,58,.35)}
+#title #lamps .lit{color:#7a3a1c}#lamps .lit .g{fill:#ffd36b}#lamps .lit svg{filter:drop-shadow(0 0 7px rgba(255,196,84,.9)) drop-shadow(0 0 18px rgba(255,170,60,.55))}
+#title #lamps .next{color:#ffe3a3}#lamps .next .g{fill:#ffc85a;animation:glim 2.6s ease-in-out infinite}@keyframes glim{0%,100%{opacity:.10}50%{opacity:.62}}
+#title #lamps button[aria-pressed=true]{transform:translateY(-5px) scale(1.14)}#title #lamps button:focus-visible{outline:2px solid #ffe3a3;outline-offset:2px}
+#tale{margin:6px 0 0;min-height:1.5em;font:400 clamp(19px,2vw,26px)/1.25 Rakkas,serif;text-shadow:0 1px 8px rgba(18,30,58,.8),0 0 2px rgba(18,30,58,.8)}#tale[hidden]{display:none}#tale span{margin-right:.55em;color:#ffe3a3}
+@media (orientation:portrait){#title:has(#lamps:not([hidden])) #sub1{margin-bottom:18px}#lamps:not([hidden])+#tale{margin-bottom:auto}}
 #go{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:20px}
 #title button{font:400 clamp(26px,3vw,38px)/1 Rakkas,serif;color:var(--ink);background:#ffe3a3;border:0;padding:.42em .95em .36em;border-radius:14px 18px 15px 20px/18px 14px 19px 15px;cursor:pointer;box-shadow:0 5px 0 #b5522e,0 10px 26px rgba(18,20,50,.35);transition:transform .15s,box-shadow .15s}
 #title button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #b5522e,0 14px 30px rgba(18,20,50,.35)}

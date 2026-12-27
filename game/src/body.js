@@ -18,6 +18,10 @@ export class Rig {
     this.hipY = this.b.hips ? this.b.hips.local.clone() : null; this.hold = {};
     { const k = this.meshes[0]?.skeleton, i = k && this.b.head ? k.bones.indexOf(this.b.head.o) : -1; if (i >= 0) this.skull = new THREE.Matrix4().multiplyMatrices(this.b.head.o.matrixWorld, k.boneInverses[i]); }                 // from the way the head is stored to where it is
   }
+  // a little rubber in everybody: they stretch on the way up and squash when they land, and the rest of the time you'd never know
+  squash(v) { this.sv = clamp((this.sv || 0) + v, -5.5, 5.5); }
+  still_() { this.sv = this.sq = 0; this.root.children[0].scale.set(1, 1, 1); }
+  rubber(dt) { const up = this.air > 0 ? min(.075, abs(this.vy || 0) * .0105) : 0; if (!this.sv && !this.sq && !up) return; for (let i = 0; i < 2; i++) { this.sv += (-(this.sq || 0) * 300 - this.sv * 15) * dt / 2; this.sq = (this.sq || 0) + this.sv * dt / 2; } this.up_ = damp(this.up_ || 0, up, 14, dt); if (abs(this.sq) + abs(this.sv) * .05 + this.up_ < .001) this.sq = this.sv = this.up_ = 0; const s = clamp(this.sq + this.up_, -.20, .14); this.root.children[0].scale.set(1 - s * .55, 1 + s, 1 - s * .55); }
   // from across the square nobody can count your fingers
   near(v) { if (!this.few.length || v === !this.afar) return; this.afar = !v; for (const o of this.meshes) o.visible = v; for (const o of this.few) o.visible = !v; }
   turn(n, x = 0, y = 0, z = 0, order = 'XYZ') { const b = this.b[n]; if (!b) return; Q.setFromEuler(E.set(x, y, z, order)); b.o.quaternion.copy(b.a).multiply(Q).multiply(b.w); }
@@ -29,10 +33,11 @@ export class Rig {
 // ---------------------------------------------------------------- people
 const KEYS = ['hy', 'hx', 'hz', 'hipX', 'hipY', 'hipZ', 'spX', 'spY', 'spZ', 'chX', 'chY', 'chZ', 'nkX', 'hdX', 'hdY', 'hdZ', 'aLx', 'aLy', 'aLz', 'aRx', 'aRy', 'aRz', 'eL', 'eR', 'wLx', 'wRx', 'wLz', 'wRz', 'lLx', 'lLz', 'lRx', 'lRz', 'kL', 'kR', 'fL', 'fR', 'lLy', 'lRy'];
 const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
+export const work = { t: 0 };                                                  // one for everybody who is lifting the same thing
 export class Person extends Rig {
   constructor(src, face, opt = {}) { super(src, face, opt); this.h = opt.h || 1.6; this.T = zero(); this.P = zero(); this.phase = Math.random() * 6; this.t = Math.random() * 20; this.act = opt.act || 'idle'; this.speed = 0; this.lookAt = null; this.yaw = 0; this.air = 0; this.talking = false; this.sw = [0, 0, 0, 0].map(() => ({ x: 0, z: 0, vx: 0, vz: 0 })); this.legLen = this.b.hips.rest.length(); this.hang = opt.hang ?? .56; this.paunch = opt.paunch || .1; this.gown = opt.gown || 1; }
   tick(dt) {
-    dt = min(dt, .05); this.t += dt; const T = this.T, t = this.t, s = this.speed, h = this.h; for (const k of KEYS) T[k] = 0; this.sup = 0;
+    dt = min(dt, .05); this.t += dt; const T = this.T, t = this.t, s = this.speed, h = this.h; for (const k of KEYS) T[k] = 0; this.sup = this.brisk = 0;
     // standing about: weight on one foot, breath in the chest
     const br = sin(t * 1.7), sway = sin(t * .53) * .5 + sin(t * .31 + 1) * .5; T.aLz = -this.hang; T.aRz = this.hang; T.aLx = .05 + br * .02; T.aRx = .05 - br * .015; T.eL = .28; T.eR = .28; T.chX = br * .018; T.spZ = sway * .03; T.hipZ = -sway * .035; T.hx = sway * .012 * h; T.hdZ = -sway * .03; T.hdY = sin(t * .37) * .10; T.lLz = .04 + sway * .035; T.lRz = -.04 + sway * .035; T.fL = 0;
     if (s > .05) {                                                                               // walking into running, one cycle per two steps
@@ -40,12 +45,13 @@ export class Person extends Rig {
       const sg = lerp(.42, .95, run) * k; T.aLx = sin(p) * sg + .1; T.aRx = -sin(p) * sg + .1; T.eL = lerp(.35, 1.45, run); T.eR = T.eL; T.aLz += .10 * run; T.aRz -= .10 * run; T.spX = lerp(.04, .20, run) * k; T.chY = sin(p) * .16 * k; T.hipY = -sin(p) * .13 * k; T.hipZ = cos(p) * .05 * k; T.spZ = -cos(p) * .05 * k; T.hy = (abs(cos(p)) * lerp(.018, .05, run) - lerp(.012, .03, run)) * h * k * 1.2; T.hdX = -.10 * run - .02; T.hdY = -T.chY * .7; T.hdZ = 0; T.hx = 0; T.lLz = .02; T.lRz = -.02; if (this.limp) { T.kR = .06; T.fR = 0; T.lRz = -.02 - .10 * max(0, sin(p + .6)); T.hipZ += .10 * max(0, sin(p + .6)) * k; T.spZ -= .13 * max(0, -sin(p + .4)) * k; T.hy -= .02 * max(0, -sin(p)) * h; }
     }
     if (this.air > 0) { const u = this.vy > 0 ? 1 : 0; T.lLx = u ? -1.0 : -.45; T.kL = u ? 1.3 : .6; T.lRx = u ? .25 : .1; T.kR = u ? .7 : .35; T.aLz = u ? .5 : .85; T.aRz = -T.aLz; T.aLx = T.aRx = -.35; T.eL = T.eR = .5; T.spX = u ? .12 : -.02; T.hdX = u ? -.1 : .18; }
+    if (this.skid > 0) { T.spX = -.34; T.chX = -.10; T.hdX = .16; T.lLx = -.72; T.lRx = -.30; T.kL = .22; T.kR = .55; T.fL = T.fR = -.35; T.hz = -.05 * h; T.hy = -.045 * h; T.aLz = 1.05; T.aRz = -1.05; T.aLx = T.aRx = .35; T.eL = T.eR = .3; T.hipY = T.chY = 0; }      // heels first
     const f = ACTS[this.act]; if (f && s < .3 && !(this.air > 0)) f.call(this, T, t, dt, this); if (this.over) this.over(T, t, dt);
     if (this.heart > 0) { const q = smooth(0, .35, this.heart) ; this.heart -= dt; this.put(T, 0, 'heart', q); T.hdX += .20 * q; T.spX += .06 * q; }      // good morning
     if (this.hang < .3) { const g = (.42 - this.hang) * .8; T.aLz += g * max(0, cos(T.aLx)); T.aRz -= g * max(0, cos(T.aRx)); }                 // arms go round a big belly, not through it
     if (this.talking && !this.still) { const q = t * 5.2; T.hdX += sin(q) * .055; T.hdZ += sin(q * .61) * .05; T.chX += sin(q * .5) * .02; }
     if (this.lookAt) { this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()); let y = Math.atan2(v.x, v.z), d = Math.hypot(v.x, v.z), x = -Math.atan2(v.y - this.h * .86, d); const back = abs(y) > 2.1; y = back ? 0 : clamp(y, -1.15, 1.15) * (1 - .85 * this.sup); x = back ? 0 : clamp(x, -.55, .5); T.hdY = y * .62 + (T.hdY - 0) * .2; T.hdX = x * .8 + T.hdX * .5; T.chY += y * .22; if (this.face) { this.face.look[0] = clamp(y * .7, -1, 1); this.face.look[1] = clamp(-x * 1.4, -1, 1); } } else if (this.face && !this.eyes) { this.face.look[0] = clamp(sin(t * .37) * .5, -1, 1); this.face.look[1] = 0; }
-    const P = this.P, kk = this.snap ? 40 : this.air > 0 ? 16 : s > .3 ? 22 : 9; for (const k of KEYS) P[k] = damp(P[k], T[k], kk, dt); this.pose(dt); if (this.face) this.face.tick(dt, this.talking);
+    const P = this.P, kk = this.snap ? 40 : this.air > 0 ? 16 : s > .3 ? 22 : this.brisk || 9; for (const k of KEYS) P[k] = damp(P[k], T[k], kk, dt); this.pose(dt); this.rubber(dt); if (this.face) this.face.tick(dt, this.talking);
   }
   // How to bring what is in your right hand to your own mouth. Arms, heads and shoulders come in all sizes, so everybody
   // works it out once, the first time: the four angles that end nearest to your lips, without lifting the elbow for nothing
@@ -143,6 +149,19 @@ export const ACTS = {
   sitLie(T, t) { ACTS.lie.call(this, T, t); },
   reach(T) { arms(T, -1.75, -.25, .15); T.hdX = -.25; T.spX = -.08; T.hy = .02; },
   hug(T) { arms(T, -1.05, -.55, .85); T.hdZ = .12; T.spX = .12; },
+  // down for something, and up again
+  pick(T, t) { T.spX = .78; T.chX = .26; T.hdX = -.10; T.lLx = -.92; T.lRx = -.62; T.kL = 1.15; T.kR = 1.05; T.hy = -.17 * this.h; T.hz = -.05 * this.h; T.aRx = -1.05; T.aRz = .10; T.eR = .12; T.aLx = .25; T.aLz = -.45; T.eL = .5; },
+  // ---- heavy work, which goes better to a tune
+  // reach along the rope, and lean on it
+  haul(T) { const u = work.t % 1, q = smooth(.02, .26, u) * (1 - smooth(.56, .94, u)), h = this.h; this.brisk = 15; arms(T, lerp(-1.22, -.52, q), lerp(-.02, -.20, q), lerp(.14, 1.12, q), lerp(-1.02, -.20, q), lerp(-.02, .20, q), lerp(.30, 1.34, q)); T.spX = lerp(.30, -.32, q); T.chY = lerp(-.12, .06, q); T.hz = lerp(.05, -.15, q) * h; T.hy = -.055 * h; T.lLx = lerp(-.42, -.62, q); T.kL = lerp(.62, .12, q); T.fL = lerp(.0, -.30, q); T.lRx = lerp(.12, -.12, q); T.kR = lerp(.18, .72, q); T.lLz = .10; T.lRz = -.14; T.hdX = lerp(-.24, .10, q); },
+  // one of two, on the same peg. `beat` says which
+  hammer(T) { const u = (work.t * 2 + (this.beat || 0)) % 1, up = smooth(.12, .66, u) * (1 - smooth(.87, .97, u)); this.brisk = 26; arms(T, -.80, .04, .30, lerp(-.74, -2.55, up), lerp(-.06, .34, up), lerp(.18, 1.25, up)); T.spX = lerp(.26, -.06, up); T.chY = lerp(-.12, .30, up); T.hdX = lerp(.10, .02, up); T.lLx = -.24; T.lRx = .16; T.kL = .22; T.kR = .10; T.hy = -.02 * this.h; },
+  paint(T, t) { const q = sin(t * 2.1), r = sin(t * .43); arms(T, -.62, .10, 1.30, lerp(-1.62, -.98, .5 + .5 * q), .06 + .10 * r, lerp(.55, .32, .5 + .5 * q)); T.spX = .08 - .05 * q; T.chY = .10 * r; T.hdX = -.06 + .10 * q; T.hdZ = .06; T.lLx = -.10; T.kL = .10; },
+  plane(T) { const u = work.t % 1, q = smooth(.05, .48, u) * (1 - smooth(.55, .96, u)); this.brisk = 14; arms(T, lerp(-.72, -1.12, q), -.10, lerp(1.10, .34, q), lerp(-.62, -1.05, q), .12, lerp(1.30, .46, q)); T.spX = lerp(.26, .52, q); T.hz = lerp(-.06, .08, q) * this.h; T.lLx = -.46; T.kL = lerp(.30, .62, q); T.lRx = .34; T.kR = .16; T.hy = -.05 * this.h; T.hdX = .12; this.shove = q; },
+  // that's that
+  wipe(T, t) { const q = sin(t * 1.9); T.aRx = -1.62; T.aRz = .52 + .16 * q; T.eR = 2.02; this.put(T, 'hip', 0); T.chX = -.08; T.hdX = -.08; T.hdZ = .06 * q; T.spX = -.05; },
+  // the rope went slack
+  plop(T, t) { const q = abs(sin(t * 6.4)) * smooth(.9, 1.6, t); T.hy = -this.b.hips.rest.y + .092 * this.h; T.hipX = -.16; T.lLx = -1.40; T.lRx = -1.32; T.lLz = .24; T.lRz = -.28; T.kL = .30; T.kR = .46; T.fL = T.fR = -.2; arms(T, .72, -.34, .16); T.spX = -.10 - .06 * q; T.hdX = -.10 - .18 * q; T.chX = .05 * q; },
   hop(T, t) { const q = abs(sin(t * 6)); T.hy = q * .10; arms(T, -.3, .9 + q * .5, .7); T.kL = T.kR = .5 * (1 - q); T.lLx = T.lRx = -.28 * (1 - q); },
   // astride a goat: knees out, a fistful of neckerchief, and a bounce for every stride
   ride(T, t) { const r = this.rs || 0, p = this.rp || 0, u = this.ru || 0; T.lLx = T.lRx = -.80 - .15 * r; T.lLz = .66; T.lRz = -.66; T.kL = T.kR = 1.15 + .25 * r; T.fL = T.fR = -.2; arms(T, -.80 - .15 * r, -.10, .62); T.spX = .06 + .30 * r + .12 * u; T.hdX = -.05 - .22 * r; T.hy = .045 * abs(sin(p)) * r; T.chX = sin(p * 2) * .05 * r; if (u > .5) { T.aLz = .35; T.aRz = -.35; T.aLx = T.aRx = -1.0; T.hdX = -.25; } if (this.rf) { arms(T, -1.0, .75 + sin(t * 3) * .1, .5); T.lLx = T.lRx = -.55; T.hdX = -.2; } },
@@ -254,6 +273,7 @@ export class Beast extends Rig {
     const P = this.P; for (const n in T) P[n] = damp(P[n] ?? T[n], T[n], s > .3 ? 20 : 9, dt); this.shift('body', 0, P.by, 0); this.turn('body', P.bx, 0, P.roll + P.bz); this.turn('neck', P.nx, P.ny, 0); this.turn('head', P.hx, P.hy, P.hz); this.turn('jaw', P.jaw); this.turn('tail', P.tx, 0, P.tz); this.turn('tail2', P.tail2, 0, P.tz * 1.5); this.turn('earL', 0, 0, P.eL + sin(t * 9) * .04 * (s > .5)); this.turn('earR', 0, 0, -P.eR); for (const q of ['FL', 'FR', 'BL', 'BR']) { this.turn('leg' + q, P[q + 'x']); this.turn('low' + q, P[q + 'k']); } if (this.face) this.face.tick(dt);
     // full of air: the barrel of him grows, the ends of him stay as they were
     if (this.goat) { const q = 1 + (this.swell || 0) * .78 * (1 + .025 * sin(t * 6)); if (abs(q - (this.sz || 1)) > .001) { this.sz = q; this.b.body.o.scale.setScalar(q); for (const n of ['neck', 'tail', 'legFL', 'legFR', 'legBL', 'legBR']) this.b[n].o.scale.setScalar(1 / q); } }
+    this.rubber(dt);
   }
 }
 const BACTS = {

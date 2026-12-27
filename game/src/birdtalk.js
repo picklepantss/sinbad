@@ -1,0 +1,56 @@
+// What a bird thinks about it all. S is Simsima, T is Tamra, F is the goat, who only says the one thing.
+export const ARRIVE = ['1.1', 'S worry: Who *moved* the lighthouse?', 'T wonder: …Nobody. It’s where it always was.', 'S cross: Then somebody’s gone and *lit* it. I was going *south.* I’ve been going south for a *year,* and there it was, and I thought — *well.*', 'T wonder: You can *talk.*', 'S proud: I was a *princess.*', 'T shock: Under a *spell?*', 'S cross: *No.* I was a perfectly good *bird.* Then there was a spell. *Then* I was a princess. For a whole *year.*', '.5', 'S sad: …*Shoes.* They make you wear *shoes.*', 'T calm: I’m Tamra. That’s Fulful you’re on.', 'S proud: Simsima.', 'T happy: Like, ‘Open, —’', 'S cross: *Don’t.*', 'F', 'S calm: What did he say?', 'T dry: He says you’re on his *head.*', 'S fib: He says it’s an *honour.*'];
+// [when, line, line, …]
+export const REMARKS = [
+  ['', 'S proud: When I was a princess I had a man just for *doors.*', 'T calm: Here they’re just open.', 'S think: …He’d have *hated* it here.'],
+  ['goat', 'S calm: He says you walk like a camel.', 'F', 'T dry: He didn’t say anything.', 'S fib: It was in his *ears.*'],
+  ['', 'S think: A whole day, and nobody’s locked me in anything. I don’t know how you people *manage.*'],
+  ['', 'S dry: Forty-one shoes. One went out of a window.', 'T wonder: On purpose?', 'S proud: It was a *very* good window.'],
+  ['who:salim', 'S proud: I’ve told Salim he undercharges.', 'T shock: You *didn’t.*', 'S fib: …I told him he *over*charges. He gave me a date.'],
+  ['night', 'S worry: I don’t like the dark.', 'T wonder: You’re a *bird.*', 'S cross: That’s *why.*', '.4', 'S sad: I flew over a whole year of it. There’s such a *lot.*'],
+  ['high', 'S happy: Now, *this* is a floor.'],
+  ['at:terrace !freed', 'S shock: That’s a *palace.*', 'S worry: Is there anybody in it being made to wear *shoes?*'],
+  ['at:terrace freed', 'S wonder: Is that the *Sultan?* He’s in his *slippers.*', 'T happy: He gets to choose.', 'S think: Nobody *told* me you could choose.'],
+  ['at:well', 'S shock: There’s somebody down there with *my voice.*', 'T dry: What’s he say?', 'S cross: Nothing *new.*'],
+  ['at:ship', 'S dry: Somebody’s parked that very badly.'],
+  ['at:door', 'S wonder: A door. With nothing on either side of it.', 'S cross: I have never been so *curious* and so *insulted.*'],
+  ['at:camp', 'S calm: They asked if I’d like to come with them. South.', 'T worry: …What did you say?', 'S fib: I said I was *busy.*'],
+  ['swim', 'S proud: I’d like it noted that *one* of us is dry.'],
+  ['ride', 'S calm: Tell him left.', 'T dry: He can hear you.', 'S cross: He can hear me and he’s gone *right.*'],
+  ['at:light eve', 'S calm: You see it from the *sea* first. You think it’s a star. Then it *stays.*', 'T wonder: What’s it like? From out there.', 'S think: …Like somebody’s left the door open.'],
+  ['at:light night', 'S calm: You see it from the *sea* first. You think it’s a star. Then it *stays.*', 'T wonder: What’s it like? From out there.', 'S think: …Like somebody’s left the door open.'],
+  ['dawn who:halima', 'S bliss: I smelt that bread from the *desert.* I thought I’d died, and it was *nice.*'],
+  ['who:shukri', 'S proud: They’ve asked my opinion of the tea.', 'T wonder: Have they?', 'S fib: They were *about* to.'],
+  ['who:zuzu', 'S cross: The small ones have given me a name.', 'T wonder: What name?', 'S sad: ‘*Chicken.*’'],
+  ['still', 'S worry: Are we lost?', 'T dry: We’re *standing.*', 'S proud: That’s what lost people *say.*'],
+  ['goat', 'S calm: And before this, he did what?', 'T calm: He ate a map.', 'S shock: On *purpose?*', 'F', 'S worry: …How close to me does he *sleep?*'],
+  ['who:yasin', 'S calm: I like that one. He moved his whole turban over so that I could have the shade.'],
+  ['at:camels', 'S dry: That camel and I don’t speak.', 'T dry: Do camels speak?', 'S proud: Not to *me* they don’t.'],
+  ['who:noor', 'S cross: She asked me if I was a *weed.*'],
+  ['at:birds h>9 h<18', 'S shock: Those birds are in *cages!*', 'T calm: Look at the doors.', 'S wonder: …They’re *open.*', 'S think: Then why do they *stay?*', 'T happy: Ask them.'],
+  ['who:sitti', 'S proud: I told her hers is the finest light on the whole coast.', 'T calm: What did she say?', 'S dry: ‘It’s the *only* one.’'],
+  ['at:tree !night', 'S calm: So people come here and somebody tells them things that didn’t happen.', 'T happy: Every evening.', 'S proud: In the palace we had *ministers* for that.'],
+  ['at:pool', 'S proud: A lady doesn’t bathe in the *street.*', '.6', 'S worry: …How deep would you say that is?'],
+  ['at:garden', 'S bliss: Shade. And something *buzzing.* I may never leave.'],
+  ['at:dune', 'S dry: You climb up it. Then you fall down it. Then you do it *again.*', 'T happy: Yes.', 'S wonder: …Is it *my* turn?'],
+  ['at:cups', 'S calm: Four men and one opinion. I’ve been listening. They pass it *round.*'],
+  ['at:yard who:samira', 'S happy: The two on the balconies know *everything.* I only corrected them twice.'],
+  ['night still', 'S calm: One window. Two. That one’s only just gone out.', 'S think: You can count who’s home.'],
+  ['eve', 'S think: This is the bit of the day I used to watch through a *lattice.* It had eleven holes.', 'T sad: That’s not many.', 'S happy: It’s got *no* holes now.'],
+  ['who:badr', 'S proud: He’s asked me to look at the stars for him. From *closer.*'],
+  ['who:masud', 'S dry: That man shouts ‘*all’s well*’ all night. I’ve told him. If it *is,* there’s no need.'],
+  ['who:karim', 'S cross: He said it again. ‘*Open, Sesame.*’', 'T happy: And did you?', 'S cross: It’s a *reflex.*'],
+];
+export const ASKED = [
+  ['', 'S calm: I’m not *doing* anything. I’m being *looked at.* It’s different.'], ['', 'S proud: Ask me something about shoes.', 'T calm: What do you know about shoes?', 'S cross: *Everything.* Next question.'], ['', 'S think: If you stand here long enough somebody comes past. It’s a very *good* system.'],
+  ['night', 'S calm: I’m keeping an eye on things.', 'T wonder: They’re *shut.*', 'S bliss: I’m keeping an eye on the *inside.*'], ['', 'S wonder: Do I look *taller* up here?', 'T dry: Yes.', 'S happy: *Good.* Leave me.'], ['goat', 'S dry: Your goat’s looking at me as if I were a *biscuit.*', 'F', 'S worry: …He didn’t say *no.*'],
+];
+// and what she says when you've just done something
+export const OUCH = {
+  wall: [['S dry: That was a *wall.*'], ['S calm: It was there yesterday, too.'], ['S think: Did you *win?*']],
+  fall: [['S dry: *Graceful.*'], ['S calm: There were stairs.', 'T ow: I *know* there were stairs.'], ['S proud: *I* land on my feet. It’s mostly the *wings.*']],
+  splash: [['S calm: Take your time.'], ['S wonder: Is it *meant* to be that loud?']],
+  oranges: [['S shock: I *saw* that!', 'T worry: *Everybody* saw that.']],
+  sled: [['S shock: That was *not* flying. I know flying.'], ['S happy: Again!', 'S proud: …For *your* sake.']],
+  ate: [['S dry: And that was somebody’s *dinner.*'], ['S worry: Does he ever eat anything with *feathers?*']],
+};

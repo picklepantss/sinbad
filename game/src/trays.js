@@ -10,7 +10,7 @@ import { SLED } from './outside.js';
 const { sin, cos, PI, hypot, atan2, abs, min, max, random, floor } = Math, N = new THREE.Vector3(), M = new THREE.Vector3(), V = new THREE.Vector3(), T = 'Tamra', TAU = PI * 2;
 const off = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a; }, one = L => L[floor(random() * L.length)], TOP = [-101.5, -47.4], LINE = -23;
 // off the end of the quay and along the beach; and then up the low end of the ridge, where the sand is hard
-const ROAD = [[-37, -10.4], [-46, -12], [-62, -20.5], [-76, -28], [-84, -35], [-88.5, -39.6]], RIDGE = [[-92.4, -41.3], [-95, -43.4], [-97.4, -46.2]], ROUND = [[-93, -21], [-88.6, -29], [-88.2, -37], ...RIDGE];
+const ROAD = [[-37, -10.4], [-41.5, -17.5], [-46.5, -24.5], [-56, -28.4], [-66, -27.4], [-76, -28], [-84, -35], [-88.5, -39.6]], RIDGE = [[-92.4, -41.3], [-95, -43.4], [-97.4, -46.2]], ROUND = [[-93, -21], [-88.6, -29], [-88.2, -37], ...RIDGE];
 const BRASS = '#c98f2f', OUT = 13.2, SUN = 17.72, IN = 18.32;
 // how fast each of them runs, how well their tray does, and how they carry it
 const KIT = { zuzu: { run: 3.4, mu: .122, how: 'back', v: 1.06 }, karim: { run: 3.1, mu: .114, how: 'front', v: .98 }, mimi: { run: 3.2, mu: .132, how: 'front', v: 1.2 }, sami: { run: 2.9, mu: .137, how: 'side', v: 1.14 }, bahir: { run: 1.75, mu: .108, how: 'front', v: .5 } }, WHO = Object.keys(KIT);
@@ -41,9 +41,9 @@ export class Trays {
   get here() { const p = this.G.player.wp; return this.A.length > 1 && hypot(p.x - TOP[0], p.z + 34) < 34; }
   get on() { return this.A.length > 0; }
   turn(o, n) { const L = o[n], k = this.nth[n + L[0]] = (this.nth[n + L[0]] ?? floor(random() * L.length)) + 1; return L[k % L.length]; }
-  free() { const { G } = this; return !G.scripted && !G.in.at && G.mode === 'walk' && !G.visits.busy && (!G.chatting || G.street.over || this.mine_ === G.chatting); }
+  free() { const { G } = this; return !G.scripted && !G.in.at && G.mode === 'walk' && !G.visits.busy && (!G.chatting || G.street.over || this.mine_ === G.chatting || G.bird?.light); }
   // [who, what, mood]. Nobody else talks over them, and they don't talk over anybody
-  async say(...L) { const { G } = this; if (G.chatting && G.chatting === this.mine_) G.chatting = null; if (G.scripted || G.in.at || G.chatting && !G.street.over) return; this.mine_ = L = L.filter(Boolean).map(([n, t, m]) => [n === T ? T : G.folk.list[n].name, t, m]); this.sayT = 3 + L.length * 1.7; await G.street.aside(L, { aside: 1 }); }
+  async say(...L) { const { G } = this; G.bird?.yield(); if (G.chatting && G.chatting === this.mine_) G.chatting = null; if (G.scripted || G.in.at || G.chatting && !G.street.over) return; this.mine_ = L = L.filter(Boolean).map(([n, t, m]) => [n === T ? T : G.folk.list[n].name, t, m]); this.sayT = 3 + L.length * 1.7; await G.street.aside(L, { aside: 1 }); }
   d(a) { const e = this.G.W.eye; return hypot(e.x - a.q.x, e.z - a.q.z); }
 
   // ---------------------------------------------------------------- four trays

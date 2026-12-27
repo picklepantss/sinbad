@@ -10,7 +10,7 @@ export const light = {                                   // one light for everyt
   haze: { value: c('#fff') }, hazeSun: { value: c('#fff') }, hazeK: { value: .002 }, night: { value: 0 }, warm: { value: c('#ffb35c') },
   lampPos: { value: new THREE.Vector3(0, -99, 0) }, lampK: { value: 0 }, starCol: { value: c('#ffdf9a') }, starPos: { value: new THREE.Vector3(0, -99, 0) }, starK: { value: 0 },
   beamK: { value: 0 }, beamDir: { value: new THREE.Vector3(0, 0, 1) }, beamPos: { value: new THREE.Vector3(-61, 18.35, 17) },
-  spotK: { value: 1 }, time: { value: 0 }, wind: { value: 1 }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
+  spotK: { value: 1 }, time: { value: 0 }, wind: { value: 1 }, passing: { value: [new THREE.Vector4(0, -99, 0, 0), new THREE.Vector4(0, -99, 0, 0)] }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
 };
 light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize(); light.sunP_ = 1;                       // sunP_: how high the disc itself is
 // afternoon -> sunset -> dusk -> night. `sky` is light from above, `ground` bounced light from below.
@@ -122,7 +122,7 @@ export function painted(opt = {}) {
     vertexShader: `
 #include <common>
 #include <shadowmap_pars_vertex>
-attribute float wid; uniform float time, wind, swayK, winK, home[32]; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+attribute float wid; uniform float time, wind, swayK, winK, home[32]; uniform vec4 passing[2]; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
 #ifdef FLOOR
 varying vec2 vKind;
 #endif
@@ -138,6 +138,8 @@ void main(){
   if (uv.x > .985) s = 0.;                                      // a door is not a curtain
 #endif
   w0.xyz += s * wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
+  // leaves, washing and long grass get out of your way as you go by, and swing back after you
+  if (s > .01) for (int i = 0; i < 2; i++) { vec3 d = w0.xyz - passing[i].xyz; float l = length(d.xz), k = (1. - smoothstep(.15, .95, l)) * (1. - smoothstep(.9, 1.6, abs(d.y - .75))) * passing[i].w; if (k > .001) w0.xz += d.xz / max(l, .08) * k * min(s, .55) * .85; }
   vec4 worldPosition = w0; vec4 mvPosition = viewMatrix * w0; gl_Position = projectionMatrix * mvPosition;
   #include <shadowmap_vertex>
 #ifdef FLOOR
@@ -462,8 +464,8 @@ void main(){
 }` });
 }
 // a fire the way it's drawn: three flat colours and a wind of its own. It always faces you
-export function flame() {
-  const g = new THREE.PlaneGeometry(1.5, 1.7).translate(0, .78, 0), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { time: light.time, brush: light.brush, k: { value: 1 } }, vertexShader: `uniform float k; varying vec2 u; void main(){ u = uv; vec3 c = (modelMatrix * vec4(0., 0., 0., 1.)).xyz, f = cameraPosition - c; f.y = 0.; f = normalize(f); vec3 w = c + vec3(f.z, 0., -f.x) * position.x * (.55 + .45 * k) + f * .12 + vec3(0., position.y * k, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`, fragmentShader: `uniform float time; uniform sampler2D brush; varying vec2 u;
+export function flame(s = 1) {
+  const g = new THREE.PlaneGeometry(1.5 * s, 1.7 * s).translate(0, .78 * s, 0), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { time: light.time, brush: light.brush, k: { value: 1 } }, vertexShader: `uniform float k; varying vec2 u; void main(){ u = uv; vec3 c = (modelMatrix * vec4(0., 0., 0., 1.)).xyz, f = cameraPosition - c; f.y = 0.; f = normalize(f); vec3 w = c + vec3(f.z, 0., -f.x) * position.x * (.55 + .45 * k) + f * .12 + vec3(0., position.y * k, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`, fragmentShader: `uniform float time; uniform sampler2D brush; varying vec2 u;
 void main(){ float x = (u.x * 2. - 1.) * 1.15, y = u.y; float a = sin(y * 5.2 - time * 7.3) * .5 + sin(y * 9.1 - time * 11.7 + 1.) * .28, b = sin(y * 13. - time * 15.1 + x * 3.) * .5 + sin(x * 9. + time * 5.) * .3; x += (a * .30 + b * .10) * smoothstep(.05, .9, y);
   float w = (.60 + .10 * sin(y * 17. - time * 13.)  * y) * pow(max(0., 1. - y * (1.06 + b * .16)), .82) * smoothstep(-.10, .16, y), d = w - abs(x); if (d < .0) discard; float h = d - .10 * y; vec3 col = h > .30 ? vec3(1., .90, .50) : h > .13 ? vec3(1., .55, .10) : vec3(.86, .20, .04); gl_FragColor = vec4(col, 1.);
   #include <colorspace_fragment>

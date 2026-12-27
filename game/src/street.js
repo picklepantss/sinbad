@@ -1,7 +1,7 @@
 // What people say when you meet them in the street. Written like talk.js, one little exchange at a time:
 //   [when, words]     `when` is any of these, and all of them have to be so:
 //     @place  they are there, or on their round there       >place  on their way to it
-//     h<9 h>17  what time it is                             new / met  nobody has asked them to the tree yet / you have
+//     h<9 h>17  what time it is        l>2  how many lamps are home        new / met  nobody has asked them to the tree yet / you have
 //     came  their lamp is hanging in it                     known / crept  you've had tea with them / you've seen what they do when nobody's looking
 //     by:name  somebody is standing next to them            not:name  or isn't
 //     freed / before  since the night of the chairs, or not yet          goat  he's right there      n>3  how many evenings there have been
@@ -30,6 +30,10 @@ T wonder: What did you *say?*
 yunus proud: I said, the *kettle.*`],
 ],
 safiya: [
+['@yardS l<7', `safiya calm: Small stitches, love. The wind only ever gets in at the *big* ones.`],
+['@yardS', `T wonder: What’s it going to *be?*
+safiya sly: A very large *handkerchief.*`],
+['@yardS', `safiya happy: I said *I’d* do the sail. I’ve looked at enough of them.`],
 ['@well', `safiya calm: I only want half a jar. But it looks so *disappointed,* a half.`],
 ['@shop', `safiya dry: Look at the price of *lemons.* …I’ll remember that one. I’ve somebody to tell.`],
 ['@cups', `safiya calm: I’ve only come to rest the *basket.*
@@ -75,6 +79,11 @@ T dry: You were *there.*
 idris calm: I was *near* it.`],
 ],
 nawal: [
+['@yardT', `nawal dry: It keeps the water out, and everybody else *off* me.`],
+['@yardT', `T wonder: Who’s it for?
+nawal calm: I’m not allowed to say.
+T glad: So you *know!*
+nawal worry: …I’m not allowed to say I’m not *allowed.*`],
 ['@fish', `nawal glad: Fresh fish! Caught this *morning!* …Not by *him.*`],
 ['@fish', `nawal proud: I caught all of these. Grandpa caught the *bucket.*`],
 ['@school', `nawal sly: If a boat leaves at noon, and a goat eats the *rope*…
@@ -131,6 +140,19 @@ T wonder: What’s so different about *that?*
 nasrin sly: *“Halima.”*`],
 ],
 ghali: [
+['@yardM l<2', `ghali proud: That’s her *back.* You always start with the back.
+T wonder: Who’s she *for?*
+ghali calm: Nice *breeze,* today.`],
+['@yardM', `ghali calm: Eleven ships I’ve sailed on, and I never got to say where the *door* went.
+T calm: Where does the door go?
+ghali happy: Where I *say.*`],
+['@yardM l>2', `T think: She’s quite *small.*
+ghali dry: So’s who she’s—
+> wait .6
+ghali worry: So’s a *lemon.* Small’s *good.*`],
+['@yardM l>4', `ghali calm: She’s got to have eyes, so she can see where she’s *going.*
+T wonder: What about you?
+ghali happy: I’ll be looking where we’ve *been.*`],
 ['@nets', `ghali calm: I can mend anything that’s got a hole in it.
 T think: A net’s *all* holes.
 ghali proud: That’s why I’m so *good.*`],
@@ -195,6 +217,12 @@ halima shock: Oh! …So they *are.*
 halima worry: Do I look *floury?*`],
 ],
 anis: [
+['@yardH', `anis proud: I’m very good at hitting things *flat.*
+T calm: It’s a *peg.*
+anis happy: …It’s a very *short* loaf.`],
+['@yardP', `anis happy: Look! It comes off in *curls!*
+T wonder: Can you *eat* them?
+anis worry: …*He* can.`],
 ['@oven2', `anis sleepy: Flour, water, salt. Flour, water, salt.
 T wonder: Don’t you ever put in something *else?*
 anis worry: I put a *raisin* in, once. We don’t talk about it.`],
@@ -377,6 +405,11 @@ T happy: Lots of lamps!
 bulbul happy: *Lamp. Lamp. Lamp.* …*Goat.*`],
 ],
 siraj: [
+['@yard', `siraj happy: Every lamp I light stays where it *is.* This one’s going *out.*`],
+['@yard', `T calm: You said you’d tell me who she’s for.
+siraj calm: I said I’d tell you *later.*
+T dry: It *is* later.
+siraj sly: Not *enough.*`],
 ['@wickR h<9', `siraj sleepy: A hundred and two. …Good morning. A hundred and three.
 T wonder: Don’t you mind putting them *out?*
 siraj calm: I say *thank you.*`],
@@ -414,6 +447,11 @@ hanan dry: Sami’s is just the word *“knock,”* eleven times.
 hanan happy!: I gave it full *marks.*`],
 ],
 sabir: [
+['@yard', `sabir happy: It’s only *lifting.* It doesn’t even *slosh.*`],
+['@yard', `T wonder: Who’s it for?
+sabir worry: Who’s *what* for?
+T dry: The *ship.*
+sabir shock: What sh— Oh. *That* ship.`],
 ['@water', `sabir calm: Up full, down empty. Up full, down empty.
 T wonder: Which one’s best?
 sabir happy: The *middle.* There’s a wall there you can sit on.`],
@@ -458,6 +496,11 @@ T happy: All the way to the *nets.*
 masud worry: I only came to say good *morning.*`],
 ],
 porter: [
+['@yard', `porter happy: One, two, *three,* lunch. Works every time.`],
+['@yard', `T wonder: What’s the song about?
+porter calm: A man who’s pulling a *rope.*
+> wait .5
+porter think: …It’s got forty verses. He never lets *go.*`],
 ['@porter', `T wonder: What’s in that one?
 porter calm: Somebody’s new bed.
 T worry: Isn’t it *heavy?*
@@ -693,6 +736,11 @@ T dry: It’s got twenty *lamps* on it.
 noor happy: That’s not the same as being *asked.*`],
 ],
 sitti: [
+['@yardV l<3', `sitti calm: They tell me it’s a *cow-shed.*
+T worry: …Do they?
+sitti dry: You’ve gone the same colour as *Ghali.*`],
+['@yardV', `T worry: It’s a lovely *cow-shed,* isn’t it.
+sitti dry: I’ve never seen one with a *rudder.*`],
 ['@cups by:yunus', `sitti dry: Don’t tell him it’s good. He’ll make *more.*`],
 ['@cups', `sitti calm: This is where I had my first cup of anything.
 T wonder: Was it nice?
@@ -861,6 +909,21 @@ halima happy: …You needn’t *rush* off.`],
 [['halima', 'masud'], 'masud@loaf came', `halima calm: Sit down. …If you like.
 masud worry: I’ll get flour on my—
 halima dry: Masud. It’s a *bakery.*`],
+[['porter', 'sabir'], 'porter@yard sabir@yard', `porter worry: What do we say, if she *asks?*
+sabir proud: *Cow-shed.*
+porter think: …It’s got a *front.*
+sabir calm: It’s for a cow that *travels.*`],
+[['siraj', 'porter'], 'siraj@yard porter@yard', `siraj calm: My end’s *heavier.*
+porter dry: It’s a rope. It hasn’t *got* a heavier end.
+siraj think: It’s got *you* on it.`],
+[['ghali', 'anis'], 'ghali@yardM anis@yardH', `ghali calm: Gently. You’re not *cross* with it.
+anis worry: Sorry.
+ghali happy: Don’t tell *me.* Tell the *peg.*`],
+[['nawal', 'ghali'], 'nawal@yardT ghali@yardM', `nawal wonder: Will she *like* it?
+ghali worry: *Lovely* evening.
+nawal dry: It’s half past *three.*`],
+[['safiya', 'nawal'], 'safiya@yardS nawal@yardT', `safiya calm: You’ve got *tar* on your nose, love.
+nawal proud: That’s so I don’t *leak.*`],
 [['halima', 'anis'], 'anis@oven2', `halima cross: Not so *hard.* It’s dough. It hasn’t *done* anything.
 anis calm: I was thinking.
 halima wonder: What about?
@@ -1230,6 +1293,7 @@ export const BUMP = [
   ['kid', '*Do it again!*', 'It was an *accident!*', 'Do it again on *purpose!*'], ['kid', '*BUMP!*', '*BUMP!*'], ['kid', 'You’re *supposed* to say sorry.', '*Sorry!*', 'And I’m *supposed* to say that’s all right.'],
   ['carry', 'If these come down, *you’re* picking them up.', 'What’s *in* them?', '…Don’t make me *look.*'], ['tea', 'That was nearly in my *lap.*', 'Was it *hot?*', 'It was *full.*'], ['asleep', 'Zzz… *occupied*… zzz…', '*Sorry!*'],
   ['ride', 'I’ve been run over by a *goat.*', 'Sorry!', 'Let *him* say it.'], ['ride', 'Hasn’t that thing got a *bell?*', 'He *ate* it!'],
+  ['goat', 'He’s *leaning* on me.', 'He does that if he *likes* you.', 'And if he *doesn’t?*', 'He leans *harder.*'], ['goat', 'That’s my *sleeve.*', 'Fulful! *Drop* it!', 'No, no. He’s *started* now.'], ['goat', 'After *you,* sir.', 'He’s a *goat.*', 'He’s got a *beard.* I take no chances.'], ['kid goat', 'He *looked* at me!', 'He looks at *everybody.*', 'He looked at me *most.*'],
 ];
 // ---- through a door that was wide open a moment ago
 export const BEHIND = ['H calm: …Who *is* it?\nT dry: You just ran *past* me.', 'H happy: *Who* is it?\nT happy: You *know* who it is!', 'H calm: One *moment!* …*There.*', 'H wonder: Now, who could *that* be?\nT sly: I can hear you *puffing.*'];
