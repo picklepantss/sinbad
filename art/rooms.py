@@ -78,10 +78,10 @@ def frieze(g, x0, x1, z, a, b, s=.20, ops=()):
         if any(abs(x - o['x']) < o['w'] / 2 + s * .5 and o['z'] < z + .1 and o['z'] + o['h'] > z for o in ops): continue
         c, q = (a, .062) if i % 2 else (b, .036); g.add([(x - q, -.004, z), (x, -.004, z - q), (x + q, -.004, z), (x, -.004, z + q)], [(0, 1, 2, 3)], c, var=0, blotch=0)
 
-def street(g, x, kind=0):
+def street(g, x, kind=0, top=2.32):
     """What you see of outdoors when the door opens: too bright to have any detail in it."""
     q = lambda P, c, y: g.add([(x + a, y, b) for a, b in P], [tuple(range(len(P)))], c, glow=.85, var=0, blotch=0)
-    sky_, wall_, far_, floor_ = C('#cfe4ee'), C('#fff2d8'), C('#e6d3bd'), C('#ecd3a8'); q([(-2.4, -.3), (2.4, -.3), (2.4, 2.32), (-2.4, 2.32)], sky_, 2.2); q([(-2.4, -.3), (2.4, -.3), (2.4, .42), (-2.4, .42)], floor_, 2.05)
+    sky_, wall_, far_, floor_ = C('#cfe4ee'), C('#fff2d8'), C('#e6d3bd'), C('#ecd3a8'); q([(-2.4, -.3), (2.4, -.3), (2.4, top), (-2.4, top)], sky_, 2.2); q([(-2.4, -.3), (2.4, -.3), (2.4, .42), (-2.4, .42)], floor_, 2.05)
     if kind == 0: q([(-2.4, .40), (-.62, .40), (-.62, 2.05), (-.95, 2.05), (-.95, 1.8), (-2.4, 1.8)], wall_, 2.1); q([(.10, .40), (2.4, .40), (2.4, 2.3), (.72, 2.3), (.72, 1.55), (.10, 1.55)], far_, 2.12); q(keel(.34, .62, 6, 1.02, .40), C('#8a7a90'), 2.08); q(keel(.20, .34, 6, .40, 1.0), C('#a08a92'), 2.08)
     elif kind == 1: q([(-2.4, .40), (2.4, .40), (2.4, .92), (-2.4, .92)], C('#6fb0c4'), 2.1); q([(-1.0, .86), (.2, .86), (.05, .72), (-.8, .72)], C('#8a5a44'), 2.08); q([(-.42, .90), (-.36, 1.9), (.25, 1.02)], C('#fff6e4'), 2.08)      # the harbour
     else: q([(-2.4, .40), (2.4, .40), (2.4, 1.15), (-2.4, 1.15)], wall_, 2.1); [q([(a - .5, 1.05), (a + .5, 1.05), (a + .34, 1.55), (a, 1.75), (a - .34, 1.55)], C('#8fb88a') * (1 - .06 * i), 2.09 - .01 * i) for i, a in enumerate((-1.1, .75, 1.6))]
@@ -105,7 +105,7 @@ class Room:
                     if o['kind'] == 'niche': fan(g, keel(o['w'], o['h'], 10, o['x'], o['z']), o['d'], o.get('col', wall * .80)); [g.box((o['x'], o['d'] / 2, q), (o['w'] - .02, o['d'], .035), wood, .008, cell=.5) for q in o.get('shelves', ())]
                 g.box((0, -.05, H - .10), (w, .10, .20), mix(wood, DARKW, .3), .02, cell=.5)
         if door:                                                                  # the street, too bright to look at; the threshold; and the two leaves, each hung from its own hinge
-            x, dw, dh, dc = door; street(g, x, s.outlook); g.box((x, .17, .0), (dw, .36, .05), mix(STONE, WHITE, .3), .01, cell=.3); s.leaf = [inleaf(name, dw, dh, sg, dc) for sg in (-1, 1)]
+            x, dw, dh, dc = door; street(g, x, s.outlook, max(2.32, dh + .3)); g.box((x, .17, .0), (dw, .36, .05), mix(STONE, WHITE, .3), .01, cell=.3); s.leaf = [inleaf(name, dw, dh, sg, dc) for sg in (-1, 1)]
         s.floor(*floor)
         for i in range(int(W / .24)): x0 = -W / 2 + i * .24; c = mix(ceil, DARKW, R(.0, .4)); g.add([(x0, -L * k, H) for k in (0, .33, .66, 1)] + [(x0 + .235, -L * k, H) for k in (0, .33, .66, 1)], [(j, j + 1, j + 5, j + 4) for j in range(3)], c, var=.02)
         for i in range(int(round(W / .82))): x = -W / 2 + W * (i + .5) / round(W / .82); g.tube([(x, .0, H - .09), (x, -L * .3, H - .09), (x, -L * .6, H - .09), (x, -L, H - .09)], .085, mix(ceil, PALEW, .18), 7, cap=False)

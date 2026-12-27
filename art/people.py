@@ -78,12 +78,15 @@ def person(name, p):
     shirt = C(p.get('shirt', p['top'])); g.loft([((0, sect(z)[2], z), V3(sect(z)[0] * .95, 0, 0), V3(0, sect(z)[1] * .95, 0), wz(z)) for z in Zs], shirt, 18)
     g.limb(V3(0, -lean * .97, zn - .035 * h), V3(0, -lean * 1.08, zn + hd * .45), [.036 * h, .031 * h, .031 * h], skin, {'neck': 1.}, {'head': 1.}, 10)
     def legw(x, z, lo):                                                                       # skirts follow the legs
-        k = float(smooth(leg, lo if p['fit'] != 'robe' else leg * .42, z)); q = float(smooth(-hw * .7, hw * .7, x)); return mixw(hips, {'thighL': q, 'thighR': 1 - q}, k * .85)
+        k = float(smooth(leg, lo if p['fit'] != 'robe' else leg * .42, z)); q = float(smooth(-hw * .7, hw * .7, x)); w = mixw(hips, {'thighL': q, 'thighR': 1 - q}, k * (.85 if p['fit'] != 'robe' else .94)); kz = J['lL'][1][2]
+        if p['fit'] == 'robe': s_ = float(smooth(kz + .075 * h, kz - .075 * h, z)); w = {'hips': w['hips'] * (1 - s_), **{b_ + k_: v * u for k_, v in (('L', w['thighL']), ('R', w['thighR'])) for b_, u in (('thigh', 1 - s_), ('shin', s_ * (1 + w['hips'] / max(1e-6, 1 - w['hips']))))}}      # and below the knee they hang from it, or sitting down would be a different sort of picture
+        return w
     def drape(lo, flare, col, gap=0., topz=.90, inner=None, pad=1.08, hem=None, seg=30, wav=.03, n=7):
         """Coat, robe or skirt: a double-walled cloth hung on the trunk, open at the front if gap > 0."""
-        zz = [zs(t) for t in np.linspace(topz, .08, 6)] + [leg - (leg - lo) * t for t in np.linspace(.06, 1 if hem is None else 1 - .028 * h / (leg - lo), n)] + ([lo] if hem is not None else []); a0, a1 = -math.pi / 2 + gap, 1.5 * math.pi - gap; full = gap == 0; ns = seg if full else seg + 1; A = a0 + (a1 - a0) * np.arange(ns) / seg
+        zz = [zs(t) for t in np.linspace(topz, .08, 6)] + [leg - (leg - lo) * t for t in np.linspace(.06, 1 if hem is None else 1 - .028 * h / (leg - lo), n)] + ([lo] if hem is not None else []); Z_ = zz; fit = p['fit']; a0, a1 = -math.pi / 2 + gap, 1.5 * math.pi - gap; full = gap == 0; ns = seg if full else seg + 1; A = a0 + (a1 - a0) * np.arange(ns) / seg
         for wall, k, cc in ((1, pad, col), (0, pad - .11, col if inner is None else inner)):
             vs, ws, cs = [], [], []
+            zz = [z for z in Z_ if wall or fit != 'robe' or z < leg * .40]                         # a lining only where you could ever see one: higher up it comes through at the knee
             for i, z in enumerate(zz):
                 w, d, y = sect(max(z, leg - .02 * h)); f = 1 + flare * max(0, (leg * 1.05 - z) / leg) ** .8; ww, dd = w * k * f, max(d * k * f, d * k)
                 for a in A: r = 1 + wav * math.sin(a * 7 + .8) * float(smooth(leg * 1.1, lo, z)); x_ = ww * math.cos(a) * r; vs.append((x_, y + dd * math.sin(a) * r, z)); ws.append(wz(z) if z > leg else legw(x_, z, lo)); cs.append(hem if hem is not None and i >= len(zz) - 2 and wall and z < lo + .03 * h else cc)

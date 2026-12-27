@@ -1333,7 +1333,99 @@ sitti calm: It depends what you do when you’re in there.`, `sitti sly: That go
 };
 TALK.mosque = {
   own: true, hush: true,
+  first: `T wonder: It’s like being inside a *shell.*`,
   look: { l_niche: ['Look', `T calm: It’s the quietest blue I’ve ever seen.`] },
+  again: [`T calm: Is it all right if I just *sit?*
+yasin happy: That’s what it’s *for.*`, `T wonder: Who made all the little arches?
+yasin calm: A great many people. One each. Not one of them signed it.
+T wonder: Why not?
+yasin happy: I expect they thought it was *finished.*`, `yasin calm: You came in very quietly.
+T calm: Fulful’s outside. He’s minding the shoes.
+yasin worry: …Is he.`],
+  shoe: `T shock: *Fulful!* That’s somebody’s *shoe.*
+T dry: Put it *back.* …The other way *up.*`,
+};
+// Four hundred and six chairs, and nobody ever knocked
+TALK.palace = {
+  running: `T wonder: …Somebody’s *running.*`,
+  first: `bahir shock: *Yes?* …No. *Who goes there?* …No. I mean *yes?*
+T wonder: …Hello.
+bahir wonder: You *knocked.*
+T worry: Wasn’t I supposed to?
+bahir glad: Do it *again!*`,
+  second: `bahir proud: *Come in!*
+bahir happy: …Thirty years, I’ve wanted to say that.`,
+  greet: `bahir glad: Come in! I was only standing *near* the door.`,
+  greetOf: { latif: `latif calm: His Majesty is *out.*
+latif proud: I’ll say that again, if I may. His Majesty… is *out.*` },
+  none: `T glad: Nobody’s *in!* …Oh, *good.*`,
+  visit: `> bahir @show show
+bahir happy: Sit *anywhere!* There’s four hundred and six.
+T wonder: Who sits in them all?
+bahir calm: I take turns.
+> sit
+> if seated
+> bahir @host sitEdge
+T wonder: It’s *cold.*
+bahir wonder!: …So *that’s* what it looks like, with somebody in it.
+> end
+bahir happy: Tuesdays, I have that one. It’s got a view of the *others.*
+T wonder: What’s your *name?*
+bahir calm: Sultan.
+T dry: That’s not a *name.* That’s a *job.*
+bahir think: …
+bahir worry!: Nobody’s asked me that for thirty years.
+bahir wonder!: …Bahir. I *think* it’s Bahir.
+T happy: I’m Tamra. And that’s Fulful, and he’s…
+> goat page
+> cam goat
+T shock: …*eating* your *book!*
+bahir calm: Oh, that’s only the visitors.
+T worry: Who was *in* it?
+bahir calm: *“Nobody.”* Every day. Latif’s got very *neat* at it.
+T worry: He’s eaten *nobody.*
+bahir glad!: Then we shall have to write down *somebody!*`,
+  alone: `> bahir [-1.4,6.4,1.75] show
+bahir happy: Good evening. Good evening! You’re looking very *upright.*
+bahir calm: And how are the children? …*Stools* already! They do grow.
+> bahir [1.7,6.4,1.9] show
+bahir sly: Now, you two must know each other. No? You’ve been side by side since the *spring.*
+> wait .9
+bahir sad: …Well. This has been lovely. We must do it again *tomorrow.*`,
+  give: `> goat chew`,
+  caught: `bahir shock: A *burglar!*
+T worry: I’m *not* a—
+bahir glad!: A *real* one! *Latif!* We’ve got a *burglar!*
+bahir happy: What would you like to *take?*
+T worry: *Nothing!*
+bahir sad: Oh, *do.* Nobody’s ever wanted anything. …Would you like a chair?
+T dry: What would I do with a *chair?*
+bahir think!: Sit in it. …I’ve never got much further than that, myself.`,
+  ask: `T happy: Dunya’s telling a story tonight. Under the tree. *Come!*
+bahir wonder: Is *that* what it is?
+T wonder: What *what* is?
+bahir calm: The light, down there. I sit in the window and I watch it. There’s been *more* of it, lately.
+T glad: Then *come!*
+bahir worry: Oh, I couldn’t. They all *bring* something. I’ve seen them. I wouldn’t know what to *bring.*
+T calm: You don’t need to bring anything. There’s cushions, and everything.
+bahir sad!: …Ah. Then they’ve got all they need.
+bahir calm: Only… if they should ever run *out.*
+T proud: I’ll *knock.*`,
+  look: { l_chairs: ['Count the chairs', `T think: Four hundred and three, four hundred and four, four hundred and *five…*
+bahir calm: The goat’s behind the other one.`], l_table: ['Look at the table', `T wonder: It’s laid for *thirty.*
+bahir calm: Latif does it every evening. He likes things to be *ready.*`], l_visitors: ['Look at the visitors’ book', `T think: *“Nobody. Nobody. Nobody.”* …On Fridays he does it with a *flower.*`], l_throne: ['Look at the throne', `T calm: The gold’s all worn off the chair *next* to it.`] },
+  again: [`bahir glad: You came *back!* People don’t. …Well. People don’t come *forwards,* either.`, `bahir happy: I’ve been practising. Listen. *“Come in, come in, mind the goat.”*
+T glad: That was *perfect!*
+bahir proud: I did it to the *mirror.* It came in *straight* away.`, `bahir calm: That little boat’s back. The one with the hole in its sail.
+T wonder: You can see *that?*
+bahir happy: I can see *everybody.* The baker waves a cloth out of the window, mornings. I wave back.
+T calm: …She’s shaking out the *flour.*
+bahir calm: I know. I wave *anyway.*`],
+  empty: `T happy: There’s nobody *here.*
+T glad: …Isn’t that *nice?*`,
+  asleep: `bahir sleep: …and how are the *stools?*…`,
+  bye: `bahir glad: Come again! …I’ve wanted to say *that* one, as well.`,
+  tale: ``,
 };
 // for a door that was left on the latch by somebody on tiptoe
 export const LATCH = [`H think: Funny. I found that door on the latch, last time.

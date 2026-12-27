@@ -64,6 +64,9 @@ const ROOM = {
       b.vy -= 9 * dt; b.y += b.vy * dt; if (b.y < R) { b.y = R; b.vy = abs(b.vy) > .5 ? -b.vy * .5 : 0; } const ok = (x, z) => { const i = floor((x + r.W / 2) / .1), j = floor(z / .1), e = r.grid; if (x < -r.W / 2 + R || x > r.W / 2 - R || z < R || z > r.D + .5) return false; return j >= e.nz || !(e.h[j * e.nx + i] > b.y); }; const nx = b.x + b.vx * dt, nz = b.z + b.vz * dt; if (ok(nx, b.z)) b.x = nx; else { if (abs(b.vx) > .6) G.sound.noise('lowpass', 500, 200, .06, .06); b.vx *= -.6; } if (ok(b.x, nz)) b.z = nz; else { if (abs(b.vz) > .6) G.sound.noise('lowpass', 500, 200, .06, .06); b.vz *= -.6; } const dr = Math.exp(-dt * (b.y <= R + .01 ? 1.0 : .2)); b.vx *= dr; b.vz *= dr; g.position.set(b.x, b.y, b.z); const v = hypot(b.vx, b.vz); if (v > .02) { V.set(b.vz / v, 0, -b.vx / v); Q_.setFromAxisAngle(V, v * dt / R); g.quaternion.premultiply(Q_); } } });
   },
   palace(G, r) {
+    // two of the four hundred and six, pulled out for company; and the book, with today in it
+    const S = r.spots; Object.assign(S, { guest: [2.30, .47, 6.62, .42], host: [3.52, .47, 6.16, -.52], show: [4.55, 0, 6.75, -.9], reader: [-5.0, 0, 2.48, PI], goatEye: [-7.0, 1.3, 2.75], goatAt: [-4.9, .95, 2.15], door: [-4.6, 0, 1.6, -.8], far: [6.9, 0, 7.35, -PI / 2] }); { const O = new THREE.Object3D(), M = r.chairs; [[404, S.guest], [405, S.host]].forEach(([i, s]) => { O.position.set(s[0] - sin(s[3]) * .06, 0, s[2] - cos(s[3]) * .06); O.rotation.set(0, s[3], 0); O.updateMatrix(); M.setMatrixAt(i, O.matrix); }); M.instanceMatrix.needsUpdate = true; }
+    { const m = bit(new THREE.PlaneGeometry(.22, .28, 4, 5), '#f3e8cc', G, { lamp: .5, win: .5 }); m.material = m.material; m.visible = false; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .02 * sin(P.getX(i) * 22) + .015 * sin(P.getY(i) * 17)); m.geometry.computeVertexNormals(); r.page = m; r.g.add(m); }
     const J = r.spots.jet, n = 26, g = ball(.022, 0), D = Array.from({ length: n }, (_, i) => { const m = bit(g.clone(), '#d8f2f8', G, { shine: .35, win: .7 }); m.castShadow = false; r.g.add(m); return { m, a: i * 2.4, k: i / n }; }); r.things.push({ tick(dt) { for (const o of D) { o.k += dt * .85; if (o.k > 1) { o.k -= 1; o.a = random() * TAU; } const q = o.k; o.m.position.set(J[0] + cos(o.a) * q * .26, J[1] + .1 + 2.6 * q - 3.0 * q * q, J[2] + sin(o.a) * q * .26); o.m.scale.set(1, 1 + abs(1 - 2 * q) * 1.4, 1); } } });
   },
   // one from everybody who has come to sit under the tree
@@ -166,6 +169,7 @@ zaki sly: That’s even *better.*`])); } },
   daoud: { label: 'Be measured', at: [1.75, .7], r: 1.0, async go(v) { await hold(v, 'folded', 1.4); await v.speak(next(v, 'da', [`mimi calm: Stand *straight.* Heels in. No *hair.*
 T worry: I can’t take my hair *off.*
 daoud proud!: *“Tamra. In.”* …There. Now you’re on the *wall.* You’ll have to come back, and see how you’re getting on.`, `mimi think: *“Tamra. Same as before. Goat: wider.”*`])); } },
+  palace: { label: 'Slide', at: [-5.6, 7.2], r: 1.7, stay: 1, any: 0, go: (v, A) => glideAll(v, A) },
   sitti: { label: 'Wipe the goat’s feet', when: A => A.up.length > 0, async go(v) { const g = v.G.goat; g.b.act = 'shake'; await hold(v, 'scrub', 1.8); await v.speak(next(v, 'gs', [`sitti dry: He’s got four.
 T worry: I *know* he’s got four.
 sitti dry: You’ve done the same one *twice.*`, `sitti sly: There. That’s the cleanest thing that’s come through that door all day.`])); } },
@@ -178,6 +182,24 @@ async function tap(v, who, before, yes, no) {
 // a shape on the lit screen, made of two hands and a good deal of confidence
 function shadow(G, r, k) {
   const P = [[[-.30, .02], [-.10, .10], [0, .22], [.10, .10], [.30, .02], [.12, -.02], [.05, -.16], [-.05, -.16], [-.12, -.02]], [[-.34, .0], [-.2, .13], [.08, .14], [.26, .04], [.36, .16], [.36, -.08], [.24, -.05], [.05, -.13], [-.2, -.12]], [[-.12, -.2], [-.12, .16], [.0, .24], [.12, .14], [.12, .06], [.26, .0], [.12, -.03], [.10, -.2]]][k], s = new THREE.Shape(P.map(p => new THREE.Vector2(...p))), m = bit(new THREE.ShapeGeometry(s), '#3a1f2c', G, { lamp: 0, win: 0, shine: 1 }); m.castShadow = false; m.position.set(1.65, 1.70, .172); r.g.add(m); const o = { gone: 0 }; let a = 0, x = 0; until(dt => { x += dt; a = damp(a, o.gone || G.in.at !== r ? 0 : 1, 6, dt); m.scale.set(a * (1 + sin(x * 7) * .10 * (k === 0)), a, 1); m.position.y = 1.70 + sin(x * 2.2) * .04; m.position.x = 1.65 + sin(x * .8) * .10; if (o.gone && a < .02) { r.g.remove(m); m.geometry.dispose(); return true; } return false; }); return o;
+}
+// Seventeen metres of polished floor, and in thirty years nobody has thought of it
+async function glideAll(v, A) {
+  const { G } = v, { player: P, tamra: T, sound } = G, B = here(v, 'bahir'), L = here(v, 'latif'), live = () => v.at === A && !A.out, say = s => live() && v.speak(s), n = v.slid = (v.slid ?? -1) + 1, Z = 7.45, X0 = -5.9; v.busy = 1; P.frozen = true;
+  // off you go: a run, and then nothing at all under your feet but shine
+  const run = (who, z, x1, lag = 0) => { const me = who === 'T'; let x = X0, sp = 0, t = -lag, k = 0; return until(dt => { if (!live()) return true; if ((t += dt) < 0) return false; const slid = x > X0 + 2.1; sp = slid ? max(.4, sp - dt * (sp * .32 + .35)) : min(6.6, sp + dt * 9); if (slid && !k) { k = 1; sound.noise('bandpass', 1500, 520, 1.5, .10, .8); } const stop = clamp((x1 - x) / 1.4); x += min(sp, .25 + sp * (slid ? min(1, stop + .15) : 1)) * dt; if (me) { P.pos.x = x; P.pos.z = z; P.yaw = PI / 2; P.vel.set(slid ? 0 : sp * .62, 0, 0); T.act = slid ? 'slide' : 'idle'; } else { const R = who.R; R.x = x; R.z = z; R.yaw = PI / 2; R.pts = null; R.to = { x, y: 0, z, yaw: PI / 2 }; who.p.speed = slid ? 0 : sp * .7; who.p.act = R.act = slid ? 'slide' : 'idle'; } return x >= x1 - .06; }); };
+  const cam = (z, who) => { const e = v3(0, 0, 0), l = v3(0, 0, 0), f = G.camera.aspect < 1 ? .66 : 1; let x = X0; G.cam.follows(() => { x += ((who ? who.R.x : P.pos.x) - x) * .16; return e.set(min(f < 1 ? 6.2 : 7.9, x + 3.0 * f), 1.22, z + 3.1 * f); }, () => l.set(x - .1, .98, z - .45), 9, 40); G.cam.shot.home = 1; };      // from in front, looking back, or you’d never see her arms go out
+  await v.glide(X0, Z, 2.4, PI / 2); if (!live()) return; T.act = 'idle'; await wait(.15); T.face.set('glad'); cam(Z); if (n) { if (B) { v.put(B, { x: X0, y: 0, z: Z - 1.0, yaw: PI / 2 }, 'idle'); } if (n > 1 && L) v.put(L, { x: X0, y: 0, z: Z - 2.0 + .25, yaw: PI / 2 }, 'idle'); await wait(.3); say(next(v, 'sl', ['bahir glad: Last one to the throne’s a *Sultan!*', 'T glad: *Ready?*', 'bahir happy: *Mind* the carpet!'])); if (B) run(B, Z - 1.0, 4.9, .12); if (n > 1 && L) run(L, Z - 1.75, 4.2, .35); }
+  await run('T', Z, 5.6); if (!live()) return; T.act = 'cheer'; await wait(.5); G.cam.back(); T.act = 'idle';
+  if (!n) {
+    await say(`bahir wonder: …Is that *allowed?*
+T glad: It’s your *floor!*
+bahir think: …So it *is.*`); if (!live()) return; if (B) { v.send(B, { x: X0, y: 0, z: Z - 1.0, yaw: PI / 2 }, 'idle'); B.R.run = 3.6; const t0 = A.t; await until(() => !live() || !B.R.pts || A.t - t0 > 7); if (!live()) return; cam(Z - 1.0, B); await wait(.4); B.p.face.set('glad'); B.keep = true; run(B, Z - 1.0, 4.4); await wait(.7); sound.say?.(1.3, .8); await say('bahir glad: *WHEEEEEEEE!*'); await until(() => !live() || B.R.x > 4.2); if (!live()) return; B.keep = false; v.noise('bump'); wait(.12).then(() => v.noise('clink')); wait(.3).then(() => v.noise('bump')); G.cam.back(); if (L) { v.send(L, { x: 5.9, y: 0, z: Z - .5, yaw: -PI / 2 }, 'gasp'); await say(`latif shock!: Your *MAJESTY!*
+> wait .9
+bahir calm: …Latif.
+bahir proud: Take your *shoes* off.`); if (live()) L.p.act = L.R.act = 'idle'; } else await say(`bahir glad!: I’ve had this floor for *THIRTY YEARS!*`); }
+  } else await say(next(v, 'sm', [n > 1 && L ? 'latif wonder!: …I’ve been *polishing* it. All this time. I never once *asked* it.' : 'bahir happy: The trick’s in the *elbows.*', 'bahir proud: I *won!*\nT dry: You had *longer legs.*\nbahir calm: …I’ve had them all along. Nobody ever *said.*']));
+  if (!live()) return; P.frozen = false; v.busy = 0; if (B) v.send(B, { x: P.pos.x > 0 ? P.pos.x - 1.7 : P.pos.x + 1.7, y: 0, z: Z - .6, yaw: 0 }, 'idle'); if (L) v.send(L, v.spot('latif'), 'write');
 }
 // six at once. You walk up to one and it goes; and by the time you've done the sixth, the first is thinking of lying down
 async function six(v, A) {
