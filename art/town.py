@@ -326,7 +326,7 @@ def build():
     with house(u, 15.85, 43.2, 6.8, 7, 7.4, SKYW, z=T) as h: door(u, 1.7, y=h.f, col=MADDER); rawshan(u, -1.2, 3.2, 2.6, y=h.f, col=INDIGO); window(u, 2.1, 3.7, .9, 1.4, h.f, INDIGO, pots=True); window(u, -1.4, 1.1, 1.1, 1.4, h.f, INDIGO); windtower(u, 1.6, 1.5, 7.4, 1.8, 4)
     for x0, x1, y0, y1, h in ((-25.4, -24.6, 40.2, 46, 4.8), (12.0, 12.6, 42.0, 46.4, 5.4)): u.box(((x0 + x1) / 2, (y0 + y1) / 2, T + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
     # ------------------------------------------------------------------ and what makes it a town (hill.py)
-    import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning); hill.school(u, T, pocket.rugflat); hill.avenue(h, T, flags, pocket.archwall); hill.terrace(h, flags, pocket.archwall, pocket.rugflat, steps); hill.gatehouse(h, pocket.archwall)
+    import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning, fl); hill.school(u, T, pocket.rugflat); hill.avenue(h, T, flags, pocket.archwall); hill.terrace(h, flags, pocket.archwall, pocket.rugflat, steps); hill.gatehouse(h, pocket.archwall)
     for k in (q, r, u, l, f, m, h): P.update(k.pts)
     return [q, r, u, m, l, f, h, fl, *hill.gateleaves()], P
 

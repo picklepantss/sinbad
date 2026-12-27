@@ -57,6 +57,8 @@ export class Person extends Rig {
 }
 const M4 = new THREE.Matrix4();
 // ---- stage directions. T is the target pose; everything is smoothed afterwards.
+// what you do with your hands when you aren't doing anything with them: in your lap, folded, on your knees
+const REST = [[-.18, -.02, .85, -.9], [-.28, .02, .95, -1.2], [-.30, -.06, .78, -.45]], rest = (T, i) => { const [x, z, e, y] = REST[i % 3]; arms(T, x, z, e); T.aLy = y; T.aRy = -y; };
 const arms = (T, lx, lz, el, rx = lx, rz = -lz, er = el) => { T.aLx = lx; T.aLz = lz; T.eL = el; T.aRx = rx; T.aRz = rz; T.eR = er; };
 export const ACTS = {
   idle() {},
@@ -75,7 +77,7 @@ export const ACTS = {
   hold(T) { arms(T, -.72, -.62, 1.0); },
   tray(T, t) { T.aRx = -.55; T.aRz = .40; T.eR = 1.35; T.wRx = -.6; T.aLx = .45; T.aLz = -.15; T.eL = 1.5; T.hdZ = sin(t * .9) * .05; },
   carry(T) { arms(T, -.6, 1.70, 1.0); T.chX = -.04; T.hdX = 0; T.hdY = 0; T.hdZ = 0; },
-  sit(T, t) { T.hy = -this.b.hips.rest.y + (this.legLen * .22); T.lLx = -1.35; T.lRx = -1.35; T.lLz = .42; T.lRz = -.42; T.lLy = .62; T.lRy = -.62; T.kL = 2.15; T.kR = 2.15; T.spX = .10; T.hipX = -.12; arms(T, -.55, -.50, .85); T.hz = -.02; T.hdX = -.04 + sin(t * .7) * .03; },
+  sit(T, t) { T.hy = -this.b.hips.rest.y + (this.legLen * .22); T.lLx = -1.35; T.lRx = -1.35; T.lLz = .42; T.lRz = -.42; T.lLy = .62; T.lRy = -.62; T.kL = 2.15; T.kR = 2.15; T.spX = .10; T.hipX = -.12; arms(T, -.55, -.50, .85); if (this.act === 'sit' || this.act === 'listen') rest(T, Math.floor(this.h * 97)); else if (this.act === 'sitTea') { rest(T, 0); T.aRy = 0; } T.hz = -.02; T.hdX = -.04 + sin(t * .7) * .03; },
   sitLamp(T, t) { ACTS.sit.call(this, T, t); arms(T, -.78, -.30, 1.05); T.hdX = .20 + sin(t * .8) * .03; T.chX = .05; },
   sitTea(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.6, 1, sin(t * .6)); T.aRx = lerp(-.55, -.95, q); T.eR = lerp(1.1, 2.1, q); T.aRz = .5; T.hdX = lerp(0, -.14, q); },
   sitEdge(T, t) { T.hy = -this.b.hips.rest.y * .92; T.lLx = -1.45; T.lRx = -1.45; T.kL = 1.35 + sin(t * 1.9) * .16; T.kR = 1.35 - sin(t * 1.9) * .16; T.lLz = .08; T.lRz = -.08; arms(T, .30, -.30, .1); T.spX = .10; },
@@ -128,7 +130,7 @@ export const ACTS = {
   stool(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; T.spX = .12; arms(T, -.62, -.34, 1.0); const q = smooth(.55, 1, sin(t * .5)); T.aRx = lerp(-.62, -.98, q); T.eR = lerp(1.0, 2.1, q); T.aRz = .5; T.hdX = .05 - .16 * q; },
   // a very large man on a very small stool
   squat(T, t) { T.hy = -this.b.hips.rest.y * .90; T.lLx = T.lRx = -1.95; T.lLz = .22; T.lRz = -.22; T.kL = T.kR = 2.15; T.spX = .30; arms(T, -1.05, -.30, 1.0); T.hdX = -.16 + sin(t * .8) * .03; T.hdZ = sin(t * .37) * .08; },
-  listen(T, t) { ACTS.sit.call(this, T, t); const k = sin(t * .11 + this.h * 9), chin = smooth(.25, .6, k), fwd = smooth(-.2, -.6, k); T.aRx = lerp(-.55, -.98, chin); T.aRz = lerp(.50, .62, chin); T.eR = lerp(.85, 2.2, chin); T.spX = .10 + .14 * chin + .08 * fwd; T.hdZ = .10 * chin; T.hdX = -.06 + .03 * sin(t * .9) - .06 * fwd; },
+  listen(T, t) { ACTS.sit.call(this, T, t); const k = sin(t * .11 + this.h * 9), chin = smooth(.25, .6, k), fwd = smooth(-.2, -.6, k); T.aRx = lerp(T.aRx, -.98, chin); T.aRz = lerp(T.aRz, .62, chin); T.eR = lerp(T.eR, 2.2, chin); T.aRy *= 1 - chin; T.spX = .10 + .14 * chin + .08 * fwd; T.hdZ = .10 * chin; T.hdX = -.06 + .03 * sin(t * .9) - .06 * fwd; },
   tell(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.40; T.kR = 1.36; const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.2, .8, sin(t * .37)); T.spX = .08 + .10 * b * (1 - w); arms(T, lerp(-.75, -1.55, w) + .20 * a, lerp(-.25, .30, w) + .12 * b, lerp(1.1, .55, w), lerp(-.75, -1.55, w) - .20 * a, lerp(.25, -.30, w) + .12 * b, lerp(1.1, .55, w)); T.hdY = sin(t * .45) * .45; T.hdX = -.05 * w + .05 * a; },
   eat(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.1, .7, sin(t * 1.3)); T.spX = .20 - .10 * q; T.aRx = lerp(-.80, -.98, q); T.eR = lerp(.45, 2.15, q); T.aRz = lerp(.25, .52, q); T.hdX = .16 - .12 * q; T.hdZ = .02 * sin(t * 6) * (1 - q); },
   sitMend(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.4, .9, sin(t * 1.4)); arms(T, -.72, -.42, 1.10, -.72 - .28 * q, .42 - .30 * q, 1.10 - .35 * q); T.hdX = .26 - .10 * q; T.spX = .16; },

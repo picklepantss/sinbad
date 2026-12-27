@@ -233,7 +233,7 @@ def takht(g, x, y, z, w, d, rz, a, b, c, rugflat):
         for sx in (-1, 1): g.lathe([(.06, .40), (.06, .82), (.085, .90), (.0, 1.0)], WOOD, 7, (sx * (w / 2 - .04), d / 2 - .04, 0))
         rugflat(g, 0, -.03, .43, w - .22, d - .18, a, b, c)
         for i in range(3): q = (i - 1) * (w - .5) * .36; k = [a, c, mix(b, a, .5)][i % 3]; g.box((q, d / 2 - .20, .62), (.52, .20, .34), k, .08, cell=.3, taper=.12)
-def teaplace(g, T, rugflat, awn):
+def teaplace(g, T, rugflat, awn, lamps=None):
     """Under the fig tree. The tea is bad and nobody has ever moved the platforms."""
     seed(9); red, ind, cr, tl = C('#a63a3a'), C('#33508a'), C('#e9d3a0'), C('#2f7a78'); z = T
     takht(g, -17.4, 34.3, z, 2.7, 1.7, math.pi / 2, red, cr, ind, rugflat); takht(g, -17.4, 30.3, z, 2.7, 1.7, math.pi / 2, ind, cr, red, rugflat); g.mark('takht1', -17.0, 34.3, z + .42, math.pi / 2); g.mark('takht2', -17.0, 30.3, z + .42, math.pi / 2)
@@ -248,7 +248,7 @@ def teaplace(g, T, rugflat, awn):
         g.lamp(0, -.5, 2.0, .9); awn(g, 0, .55, 3.0, 3.4, 1.9, .45, TEAL, WHITE, 8, .10); jars(g, 1.75, .15, 0, 3, .9); lantern(g, 0, -.35, 1.98, 1.1, cord=.6)
     g.mark('kettle', -11.2, 38.75, z, 0); g.mark('counter', -11.0, 36.7, z, math.pi); g.mark('steam', -11.8, 37.7, z + 1.62)
     g.lathe([(.34, 0), (.30, .04), (.05, .06), (.04, .34), (.10, .38), (.42, .40), (.44, .43), (.40, .43), (.02, .41)], brass, 14, (-14.7, 35.9, z)); g.colbox((-14.7, 35.9, z + .2), (.7, .7, .44)); [stool(g, -14.7 + .82 * math.cos(a), 35.9 + .82 * math.sin(a), z) for a in (.6, 2.5, 4.4)]
-    for i in range(5): a = 1.1 + i * 1.2; lantern(g, -11.5 + 3.0 * math.cos(a), 32 + 3.0 * math.sin(a), T + 2.9 + .22 * (i % 2), 1.1, cord=.8)
+    for i in range(5): a = 1.1 + i * 1.2; lantern(lamps or g, -11.5 + 3.0 * math.cos(a), 32 + 3.0 * math.sin(a), T + 2.9 + .22 * (i % 2), 1.1, cord=.8)
 def stool(g, x, y, z, h=.36, r=.20, col=None):
     c = PALEW if col is None else col; g.lathe([(r, h - .05), (r * 1.06, h - .02), (r * .98, h), (.01, h)], mix(c, WHITE, .1), 10, (x, y, z)); [g.tube([(x + r * .9 * math.cos(a), y + r * .9 * math.sin(a), z), (x + r * .55 * math.cos(a), y + r * .55 * math.sin(a), z + h - .04)], .022, WOOD, 5) for a in np.arange(3) * TAU / 3 + .3]; g.colbox((x, y, z + h / 2), (r * 1.5, r * 1.5, h))
 def school(g, T, rugflat):

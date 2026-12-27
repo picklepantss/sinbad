@@ -49,7 +49,7 @@ export class Life {
   dot() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.22, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   // ---------------------------------------------------------------- what somebody means to do
   plan(q) { return DAYS[q.n]; }
-  want(q, name) { return name[0] === '~' ? this.met.has(q.n) && !this.G.homeEve ? name.slice(1) : HOME[q.n] ? 'home' : 'garden' : name; }
+  want(q, name) { if (name[0] !== '~') return name; const [to, or] = name.slice(1).split('/'); return this.met.has(q.n) && !this.G.homeEve ? to : or || (HOME[q.n] ? 'home' : 'garden'); }
   index(q, h = this.h) { const D = this.plan(q); let k = D.length - 1; for (let i = 0; i < D.length; i++) if (D[i][0] <= h) k = i; return h < D[0][0] ? D.length - 1 : k; }
   next(q) { const D = this.plan(q), S = q.L, k = (S.k + 1) % D.length; let d = D[k][0] - D[S.k][0]; if (d <= 0) d += 24; return [k, S.due + d]; }
   // where that is
@@ -72,6 +72,7 @@ export class Life {
   go(q, name) {
     const S = q.L; let from = this.leave(q); const to = this.dest(q, name); S.place = name; S.to = to; const walk = (x, y, z) => { const p = this.ways.path(...from, x, y, z); if (p && p.L > .3) S.legs.push({ k: 'walk', p, s: 0 }); else if (!p) S.legs.push({ k: 'jump', x, y, z }); };
     if (name === 'mosque') { const P = PLACES.pool, i = P.findIndex((_, j) => !this.taken.has('pool' + j)); if (i >= 0) { const [x, z, yaw] = P[i], y = this.G.W.ground.y(x, z, 7.6); this.taken.set(S.wash = 'pool' + i, q.n); walk(x, y, z); S.legs.push({ k: 'do', t: 0, act: 'wash', secs: 4.5, yaw, last: () => { this.taken.delete(S.wash); S.wash = null; } }); from = [x, y, z]; } }
+    if (name === 'circle' && this.onHang) { const p = this.onHang(q); if (p) { walk(p.x, p.y, p.z); S.legs.push({ k: 'do', t: 0, act: p.act, secs: p.secs, yaw: p.yaw, first: p.first }); from = [p.x, p.y, p.z]; } }      // first the lamp, then yourself
     if (to.k === 'in' || to.k === 'balcony') { walk(...this.step(to.d)); S.legs.push({ k: 'in', d: to.d, t: 0, room: to.room, mode: to.mode }); if (to.k === 'balcony') S.legs.push({ k: 'sill', t: 0, to }); }
     else if (to.k === 'round' || to.k === 'wick') S.round = { pts: to.pts, i: 0, wick: to.k === 'wick' }; else { walk(to.ax, to.ay, to.az); S.legs.push({ k: 'sit', t: 0, to }); }
   }
@@ -98,7 +99,7 @@ export class Life {
     this.windows(dt); this.palace(dt); this.shoes(L); this.carry(L); if ((this.pairT -= dt) < 0) { this.pairT = .25; this.pass(L); }
   }
   think(q, S) {
-    if (S.held) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : [q.x, q.y, q.z], p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = m / S.pace / this.secs() + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
+    if (S.held) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : [q.x, q.y, q.z], p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
     if (S.place === 'mosque' && this.abs < this.days * 24 + AMEN(this.h) + (S.side - .22) * 1.1) return;
     if (this.abs < due - S.lead + S.jit * .5) return; for (;;) { S.k = k; S.due = due; const [k2, d2] = this.next(q); if (d2 > this.abs) break; k = k2; due = d2; } S.lead = null; S.jit = (random() - .5) * .16; const to = this.want(q, D[k][1]); if (to === S.place) return; if (S.in && this.stayIn && this.stayIn(q, to)) return; if (S.in && S.legs.length === 0 && (to === 'home' || to === 'bed') && S.in === HOME[q.n]) { S.place = to; S.mode = to; this.onMode && this.onMode(q); return; } this.go(q, to);
   }
@@ -150,7 +151,7 @@ export class Life {
   hush(q, S, leg, dt) { return (leg.t += dt * S.fast) > leg.secs; }
   // ---------------------------------------------------------------- windows, gates, things in hands
   windows(dt) {
-    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } set(24, 1); set(25, this.freed ? 1 : 0); set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
+    const L = this.G.folk.list, h = this.h, dusk = h > 12 ? smooth(17.2, 18.9, h) : 1 - smooth(5.4, 7.2, h), g = this.glow, H = lamps.home.value; const up = {}, bed = {}; for (const n in L) { const S = L[n].L; if (!S || !S.in) continue; (S.mode === 'bed' ? bed : up)[S.in] = 1; } const set = (i, v) => { g[i] = damp(g[i], v * dusk, 1.6, dt); H[i] = g[i]; }; for (const n in HOMES) { const d = HOMES[n].d; if (d === undefined) continue; const v = n === 'siraj' ? 0 : this.G.in.at?.name === n ? 1 : up[n] ? 1 : bed[n] ? .10 : 0; set(d, v); if (HOMES[n].d2) set(HOMES[n].d2, v); } { const up = L.bahir && L.bahir.L?.in !== 'palace' ? 0 : 1; set(24, up); set(25, this.freed ? up : 0); } set(26, h > 3.5 && h < 21.5 ? 1 : .3); 
   }
   // one pair on the step for everybody who's inside
   shoes(L) {

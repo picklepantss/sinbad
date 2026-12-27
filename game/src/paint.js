@@ -136,7 +136,12 @@ void main(){
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
   col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
   FIRELIGHT
-  float g = vGlow * smoothstep(.2, .75, night); col = mix(col, glowCol * (.80 + .5 * big + .25 * dry) * (.55 + .55 * vC.r + .3 * vC.g), g);
+  float g = vGlow * smoothstep(.2, .75, night);
+#ifdef TINTED
+  float hot = pow(abs(dot(n, normalize(cameraPosition - vW))), 2.2); col = mix(col, vC.rgb * (.95 + .4 * big) + vec3(1., .80, .46) * .62 * hot, g);      // coloured glass, with a flame somewhere behind it
+#else
+  col = mix(col, glowCol * (.80 + .5 * big + .25 * dry) * (.55 + .55 * vC.r + .3 * vC.g), g);
+#endif
   col = mix(col, vec3(1.), flash); gl_FragColor = vec4(air(col, vW), 1.);
   #include <colorspace_fragment>
 }`.replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
