@@ -111,6 +111,8 @@ export class Folk {
   near(q) { const e = this.W.eye || { x: 0, y: 0, z: 0 }; return hypot(e.x - q.x, e.z - q.z, e.y - q.y - 1); }
   by(name) { return Object.values(this.list).find(q => q.name === name); }
   group(q) { return [q, ...(PALS[q.n] || []).map(n => this.list[n])]; }
+  // has something to say that belongs to this afternoon and no other, and is standing where it makes sense
+  fresh(q) { return !this.night && q.i < (DAY[q.n]?.length || 0) && this.group(q).every(p => p && !p.away && !p.hidden); }
   next(q) { const N = this.night ? NIGHT : DAY, L = this.loud && LOUD[q.n] || (this.ring && RING[q.n] ? q.n === 'porter' ? RING.porter : this.both[q.n] ??= [...RING[q.n], ...N[q.n]] : N[q.n]); if (!L) return null; const c = L[q.i % L.length]; q.i++; return c; }
   tick(dt, t, cam) {
     const L = this.list, W = this.W, eye = W.eye; const out = cam.position.z > -20 && cam.position.y < 11, far = q => q.inner && out || cam.position.distanceToSquared(q.p.root.position) > 58 * 58;      // nobody can see round a wall

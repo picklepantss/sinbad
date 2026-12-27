@@ -1,6 +1,7 @@
 """Port Marjan: quay, market, stair street, upper square, mole and lighthouse."""
 from kit import *
-from skyline import skyline, neighbours
+from skyline import skyline, neighbours, quarter, ground
+import land
 import hill
 S = __import__('tempfile').gettempdir() + '/'
 Q, T = 1.2, 5.2                                              # heights of the quay and of the upper square
@@ -81,10 +82,33 @@ def stall(g, x, y, w, col, col2=WHITE, d=1.3, rz=0, z=Q):
         g.colbox((0, 0, .6), (w, d, 1.2)); awning(g, 0, d/2 + .25, 2.95, w + .5, d + 1.0, .5, col, col2, max(5, int(w * 2.2))); 
         for s in (-1, 1): g.tube([(s * (w + .5) * .485, d/2 + .2, 0), (s * (w + .5) * .485, d/2 + .2, 2.95)], .045, WOOD, 7)
 
+def grounds(g, u, hill):
+    """Every place its own floor, and the desert's opinion of it."""
+    n = lambda x, y, f=.45, s=8: float(noise3([x, y, 0], f, s)); w = lambda a, b, v: float(smooth(a, b, v))
+    # the quay: harbour stones along the water, trodden earth where the market is, and cobbles from the sea to the stairs. Slabs outside the doors
+    blow = lambda x, y: max(w(-27.5, -34, x + 1.6 * n(x, y)), w(30.5, 36, x + 1.6 * n(x, y)), .44 * w(7.5, 10.5, y) * w(.1, .7, n(x, y, .22, 3)))
+    floorplan(g, (-34, 36), (.55, 3.2, 11.9, 13.2), Q, 'earth', [('paving', lambda x, y: y - 11.7 + .3 * n(x, 3), .5), ('cobbles', lambda x, y: 2.25 - abs(x + 4.4) + .25 * n(x, y), .7), ('harbour', lambda x, y: 3.15 - y + .35 * n(x, 9), 1.1)], blow)
+    for x0, x1, y1 in ((-17, -14, 20), (14.5, 16.9, 21)): floorplan(g, (x0, x1), (13.2, y1), Q - .004, 'earth')
+    # the back lane: earth, with a gutter of round stones down the middle
+    for x0, x1 in ((-34.2, -6.45), (-1.82, 36.2)): floorplan(g, (x0, x1), (20.3, 21.9, 23.1, 24.72), 4.0, 'earth', [('cobbles', lambda x, y: .72 - abs(y - 22.5) + .22 * n(x, y, .9), .42)], lambda x, y: max(w(-28.5, -34.2, x + 1.4 * n(x, y)), w(31, 36.2, x + 1.4 * n(x, y))))
+    # the square: big quiet slabs. Earth under the fig tree, stars round the water, marble where the shoes come off, and sand wherever nobody has swept
+    fig = lambda x, y: 3.5 - math.hypot(x + 11.5, y - 32) + .55 * n(x, y, .5); tea = lambda x, y: 2.3 - max(abs(x + 17.3), abs(y - 32.3) - 2.2) + .5 * n(x, y, .5, 4)
+    dust = lambda x, y: max(w(-19.0, -24, x + 1.7 * n(x, y)), w(28.6, 33.5, x + n(x, y)), .40 * w(.15, .75, n(x, y, .16, 5)) * w(-2, -9, x))
+    floorplan(g, (-24, .3, 12.3, 28), (25, 36.7, 40.4, 42.1), T, 'paving', [('earth', fig, 1.5), ('earth', tea, 1.3), ('marble', lambda x, y: min(x - .3, 12.3 - x, y - 36.7, 40.4 - y), 0)], dust, hole=lambda x, y: x > 19.3 and y > 41.4); floorplan(g, (28, 33.5), (25.15, 28.2), T, 'paving', (), dust)
+    with u.at(2, 32, T): u.lathe([(4.62, -.02), (4.62, .014), (4.86, .014), (4.86, -.02)], mix(LIME, STONE, .3), 40)
+    floordisc(g, 2, 32, T + .008, 2.1, 4.63, 'stars', None, 40, .85); [u.box((x, y, T + .006), (a, b, .02), GLAZE, 0, cell=1.2, var=.08) for x, y, a, b in ((6.3, 36.7, 12.2, .16), (.26, 38.4, .16, 3.5), (12.34, 38.4, .16, 3.5))]
+    # the avenue: pebbles between the flights; the terrace: marble, one slab at a time
+    for i in range(hill.N):
+        y, z = hill.Y0 + i * hill.L, hill.Z0 + i * hill.UP; [floorplan(g, (a, b), (y, y + hill.L - hill.FL), z, 'cobbles', [('paving', lambda x, y_, a=a, b=b: .34 - min(x - a, b - x), 0)], step=.9) for a, b in ((hill.AX - 3, hill.AX - .3), (hill.AX + .3, hill.AX + 3))]
+    x0, x1, y0, y1, z = hill.TX0, hill.TX1, hill.Y1, hill.TY, hill.Z1; bl = lambda x, y: w(4.4, 1.4, abs(y - 96.4) + .8 * n(x, y)) * max(w(-11.4, -15, x), w(25.6, 29.2, x)); hole = lambda x, y: 91.5 < y < 100.5 and (abs(x - hill.GX) < 1.5 or -12.6 < x < -1.6 or 7.6 < x < 17.4)
+    floorplan(g, (x0, -12.6, -1.6, 1.5, 4.5, 7.6, 17.4, x1), (y0, 91.5, 100.5, y1), z, 'marble', [('cobbles', lambda x, y: .8 - abs(math.hypot(x - hill.AX, y - 98.6) - 3.4), 0)], bl, hole=hole)
+    # the islet: a ring of old stones round the tower, and earth where the hens would be
+    floordisc(g, -61, -17, 1.408, 3.2, 8.15, 'harbour', lambda x, y: w(5.4, 7.4, math.hypot(x + 61, y + 17) + .8 * n(x, y)) * .78, 34)
+
 def build():
-    seed(11); q = Geo('quay'); r = Geo('row'); u = Geo('upper'); l = Geo('light'); f = Geo('far'); m = Geo('market'); P = {}; du = Geo('scrap')             # du: pieces no longer wanted. They are still made, and thrown away, so that the dice fall the same way for everything after them
+    seed(11); q = Geo('quay'); r = Geo('row'); u = Geo('upper'); l = Geo('light'); f = Geo('far'); m = Geo('market'); pm = Geo('palms'); P = {}; du = Geo('scrap')             # du: pieces no longer wanted. They are still made, and thrown away, so that the dice fall the same way for everything after them
     # ------------------------------------------------------------------ ground
-    q.colbox((1, 13, Q - 2), (70, 26, 4)); flags(q, -34, 36, .55, 13.2, Q); quaywall(q, -34, 36, 0, Q - .02)
+    q.colbox((1, 13, Q - 2), (70, 26, 4)); flags(du, -34, 36, .55, 13.2, Q); quaywall(q, -34, 36, 0, Q - .02)
     x = -34
     while x < 36: w = min(R(1.3, 2.1), 36 - x); q.box((x + w/2, .3, Q + .015), (w - .03, .66, .13), mix(C('#e6dcc8'), STONE, R(0, .5)), .05, cell=9, var=.04); x += w
     for x in (-30, -22, -13, -3, 4.5, 16, 24, 32): bollard(q, x, .45, Q + .06)
@@ -125,8 +149,8 @@ def build():
     for i in range(12):                                                          # a cheek wall closes the slit between the stair and the khan
         y0, y1 = 13.05 + i, 14.05 + i; zt = Q + (T - Q) * min(1, max(0, (y1 - 13.2) / 11.8)) + .42; r.box((-2.12, (y0 + y1) / 2, (Q - .6 + zt) / 2), (.62, 1.0, zt - Q + .6), mix(CHALK, STONE, .25 + .1 * (i % 2)), .03, solid=True)
     for x0, x1, y1 in ((-17, -14, 20), (14.5, 16.9, 21)):                            # paving for the two blind alleys
-        n = 6; r.add([[x0, 12.2, Q - .035], [x1, 12.2, Q - .035], [x1, y1, Q - .035], [x0, y1, Q - .035]], [(0, 1, 2, 3)], mix(STONE, DEEP, .45))
-        for i in range(n): ya, yb = 12.3 + (y1 - 12.3) * i / n, 12.3 + (y1 - 12.3) * (i + 1) / n; r.add([[x0, ya, Q - .02], [x1, ya, Q - .02], [x1, yb - .05, Q - .02], [x0, yb - .05, Q - .02]], [(0, 1, 2, 3)], mix(STONE, C('#d8c9ae'), .3 + .4 * (i % 2)))
+        n = 6; du.add([[x0, 12.2, Q - .035], [x1, 12.2, Q - .035], [x1, y1, Q - .035], [x0, y1, Q - .035]], [(0, 1, 2, 3)], mix(STONE, DEEP, .45))
+        for i in range(n): ya, yb = 12.3 + (y1 - 12.3) * i / n, 12.3 + (y1 - 12.3) * (i + 1) / n; du.add([[x0, ya, Q - .02], [x1, ya, Q - .02], [x1, yb - .05, Q - .02], [x0, yb - .05, Q - .02]], [(0, 1, 2, 3)], mix(STONE, C('#d8c9ae'), .3 + .4 * (i % 2)))
     with house(r, 2.6, 18, 9, 10, 9.4, WHITE, par=1, z=GR) as h:                                                                                    # the khan: three deep arches
         for i in (-2.9, 0, 2.9): r_ = r if i else du; pane(r_, keel(2.1, 3.0, 8, i, .05), h.f - .012, True); r.lamp(i, h.f - .8, 1.5, 1.2); alfiz(r_, 2.1, 3.0, h.f, mix(LIME, SAND, .3), i, .05, .33, .17, tile=GLAZE if i else LAPIS)
         leaves_(r, 0, 1.9, 2.9, h.f, C('#a5443a'), 0)                                  # wide enough for a camel with opinions
@@ -147,19 +171,19 @@ def build():
     with house(r, 29.4, 17, 8, 8, 5.8, PINK, par=1, z=GR) as h:
         door(r, -2.3, 1.2, 2.2, h.f, TEAL); window(r, .2, 1.1, 1, 1.4, h.f, TEAL); window(r, 2.4, 1.1, 1, 1.4, h.f, TEAL); rawshan(r, .9, 2.9, 2.9, y=h.f, col=SEAG); windtower(r, -2.2, 1.5, 5.8, 1.9, 4.8, PINK)
         with h.side(1): rawshan(r, -1, 2.9, 2.0, col=SEAG)
-    r.box((34.7, 14, 1.9), (2.8, 1.0, 3.6), CHALK, .06, solid=True); parapet(r, 1, 1, 0, CHALK) if False else None; r.colbox((36.3, 7, 3), (.6, 14, 6)); r.colbox((-34.4, 11, 3), (.6, 8, 6))
-    for y in (2, 5, 8, 11): q.box((35.6, y, Q + .45), (.55, 2.9, 1.0), CHALK, .06)
+    du.box((34.7, 14, 1.9), (2.8, 1.0, 3.6), CHALK, .06)                                                                     # (there used to be a wall at either end of the quay)
+    for y in (2, 5, 8, 11): du.box((35.6, y, Q + .45), (.55, 2.9, 1.0), CHALK, .06)
     laundry(r, (-7.0, 17, 6.8), (-1.95, 18.4, 6.9), 5); laundry(r, (-7.0, 21, 7.6), (-1.95, 20.4, 8.4), 5, .4); lampline(r, (-7.05, 14.0, 5.6), (-1.95, 14.0, 5.8), 5, .5, (LIT, C('#ff9a6a'), C('#9fe0c8')))
     for i, s in enumerate((-1, 1, -1, 1, -1)): pot(r, -4.4 + s * 1.75, 14.6 + i * 2.0, Q + (1.4 + i * 2.0) / 11.8 * 4 + .02, R(.22, .32), plant=True)
 
     for x, y, n, s in ((-24.85, 12.55, 4, 1.05), (-1.75, 12.45, 3, .95), (24.7, 12.5, 4, 1.), (33.2, 12.4, 5, 1.05), (-32.9, 12.4, 3, .9)): jars(m, x, y, Q, n, s)
     r.colbox((17.4, 10.75, Q + .55), (1.15, 2.7, 1.1))                          # there is a camel here (people.py), and he isn't going to move
     # ------------------------------------------------------------------ upper square
-    u.colbox((2, 33, T - 3), (52, 16, 6)); u.colbox((-16.2, 24.9, T - .15), (19.6, .5, 2.1)); u.colbox((13.0, 24.9, T - .15), (31, .5, 2.1)); flags(u, -24, 28, 25, 40, T, 1.05)
+    u.colbox((2, 33, T - 3), (52, 16, 6)); u.colbox((-16.2, 24.9, T - .15), (19.6, .5, 2.1)); u.colbox((13.0, 24.9, T - .15), (31, .5, 2.1)); flags(du, -24, 28, 25, 40, T, 1.05)
     u.box((-15.6, 25.0, (T) / 2 + .1), (18.4, .5, T), mix(CHALK, SAND, .35), .06); u.box((12.8, 25.0, T / 2 + .1), (30.4, .5, T), mix(CHALK, SAND, .35), .06)
     for x0, n in ((-24, 9), (-1.9, 14)):
         for i in range(n): u.box((x0 + 1 + i * 2.05, 25, T + .42), (1.5, .42, .62), CHALK, .05); u.box((x0 + 1 + i * 2.05, 25, T + .78), (1.7, .5, .12), WHITE, .03)
-    star(u, 2, 32, T, 2.6, .54, .40); u.colbox((2, 32, T + .3), (4.6, 4.6, .6)); u.mark('fountain', 2, 32, T + .84)                       # the pool
+    star(u, 2, 32, T, 2.6, .54, .40); basin(u, 2, 32, T, 2.6, .54, .40); u.mark('wet0', 2, 32, T + .40, 2.6 * .84); u.mark('fountain', 2, 32, T + .84)                       # the pool
     # the fig tree everyone sits under
     tx, ty = -11.5, 32; u.lathe([(1.7, 0), (1.7, .42), (1.55, .46), (1.2, .46)], mix(CHALK, SAND, .3), 14, (tx, ty, T)); u.colbox((tx, ty, T + .2), (3.0, 3.0, .45)); tr = mix(WOOD, STONE, .5)
     u.tube([(tx, ty, T + .2), (tx + .1, ty, T + 1.2), (tx - .15, ty + .1, T + 2.2), (tx + .1, ty, T + 3.2)], [.5, .34, .32, .26], tr, 10); u.colbox((tx, ty, T + 1.5), (.8, .8, 3))
@@ -176,25 +200,24 @@ def build():
         for i in range(-5, 6): du.box((i * 1.02, h.f - .02, 4.55), (.8, .05, .5), C('#4a9aac') if i % 2 else C('#e0b45c'), .01)
     with house(du, 14, 43.2, 8, 7, 7.4, SKYW, z=T) as h: door(du, 2, y=h.f, col=MADDER); rawshan(du, -1.4, 3.2, 2.8, y=h.f, col=INDIGO); window(du, 2.3, 3.7, .9, 1.4, h.f, INDIGO, pots=True); window(du, -1.5, 1.1, 1.1, 1.4, h.f, INDIGO); windtower(du, 2, 1.5, 7.4, 1.8, 4)
     with house(du, 23.4, 42, 8, 8, 5.4, WHITE, z=T, par=2) as h: door(du, 0, y=h.f, col=SEAG); window(du, -2.3, 1.1, 1, 1.4, h.f, SEAG); window(du, 2.3, 1.1, 1, 1.4, h.f, SEAG); rawshan(du, 0, 3.0, 2.4, y=h.f, col=SEAG)
-    u.colbox((-24.6, 33, T + 1), (1, 18, 4)); u.colbox((28.4, 33, T + 1), (1, 16, 4)); u.colbox((-21.6, 40.4, T + 1), (6.6, 1.2, 4))
     # the slots between neighbours are walled up, a step below the lower roof: nowhere to fall down and be stuck
     for g, x0, x1, y0, y1, z0, h in ((r, -25.25, -24.35, 13.7, 20.9, 0, 5.7), (r, 7.05, 7.85, 13.7, 20.9, 0, 6.1), (r, 23.95, 25.45, 13.9, 20.9, 0, 5.3), (r, -7.15, -6.35, 13.5, 20.9, 0, 6.4), (r, -2.45, -1.85, 13.5, 22.9, 0, 6.4), (r, -34.1, -32.75, 13.8, 20.9, 0, 2.7), (r, 33.35, 36.1, 14.0, 20.9, 0, 2.7), (du, -14.55, -13.35, 40.2, 46, T - Q, 6.0), (du, -5.45, -3.55, 40.9, 46, T - Q, 5.4), (du, 8.35, 10.05, 40.9, 46, T - Q, 5.4), (du, 17.95, 19.45, 40.2, 46, T - Q, 4.8), (du, -25.2, -23.4, 40.2, 46, T - Q, 4.8), (du, 27.3, 28.9, 40.2, 46, T - Q, 4.8)):
         g.box(((x0 + x1) / 2, (y0 + y1) / 2, Q + z0 + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
     # the back lane: a shelf of washing and pots between the roofs and the square
     LZ = 4.0
     for x0, x1 in ((-34.2, -6.45), (-1.82, 36.2)):
-        u.box(((x0 + x1) / 2, 22.5, LZ / 2 - .28), (x1 - x0, 4.6, LZ + .5), mix(CHALK, SAND, .3), .03, cell=2.); u.colbox(((x0 + x1) / 2, 22.5, LZ / 2 - .5), (x1 - x0, 4.6, LZ + 1)); flags(u, x0, x1, 20.3, 24.72, LZ, .8, (C('#cbbda6'), C('#c2b39d'), C('#d6c9b4')))
-    for x0, x1, z in ((-34.3, -24.2, LZ), (28.2, 36.2, LZ)): u.box(((x0 + x1) / 2, 24.9, z + .5), (x1 - x0, .4, 1.2), CHALK, .05, solid=True)
-    for i, x in enumerate((-29.5, -22.6, -12.4, 5.4, 9.8, 18.4, 26.4)): laundry(u, (x - .3, 21.3, LZ + 2.5 + .2 * (i % 2)), (x + .5, 24.75, LZ + 2.3), 4, .22)
+        u.box(((x0 + x1) / 2, 22.5, LZ / 2 - .28), (x1 - x0, 4.6, LZ + .5), mix(CHALK, SAND, .3), .03, cell=2.); u.colbox(((x0 + x1) / 2, 22.5, LZ / 2 - .5), (x1 - x0, 4.6, LZ + 1)); flags(du, x0, x1, 20.3, 24.72, LZ, .8, (C('#cbbda6'), C('#c2b39d'), C('#d6c9b4')))
+    for x0, x1, z in ((-34.3, -24.2, LZ), (28.2, 36.2, LZ)): du.box(((x0 + x1) / 2, 24.9, z + .5), (x1 - x0, .4, 1.2), CHALK, .05)
+    for i, x in enumerate((-29.5, -22.6, -12.4, 5.4, 9.8, 18.4, 26.4)): laundry(u if i in (2, 5) else du, (x - .3, 21.3, LZ + 2.5 + .2 * (i % 2)), (x + .5, 24.75, LZ + 2.3), 4, .22)
     for x, y in ((-26, 24.1), (-19.2, 24.2), (-9.2, 23.9), (.2, 24.2), (8, 24.1), (13.2, 21.7), (16.2, 24.2), (22.6, 24.2), (33, 24.0)): pot(u, x, y, LZ, R(.26, .4), plant=True)
     for x, y in ((-14.9, 23.9), (-14.1, 24.0), (23.9, 24.1), (30.6, 22.4)): crate(u, x, y, LZ, .62, mix(PALEW, WOOD, R(0, .5)), R(0, .4), pick([None, C('#e8892f'), C('#7a9a48')]))
     u.mark('slipper', -12.05, 23.2, LZ + 1.05); u.mark('lane', -10, 22.6, LZ)
-    for x, y, n, s in ((-23.2, 38.9, 5, 1.1), (12.5, 39.5, 4, 1.), (27.2, 37.2, 5, 1.1), (-23.3, 26.2, 3, .9)): jars(m, x, y, T, n, s)
+    for x, y, n, s in ((-23.5, 36.75, 5, 1.1), (12.5, 39.5, 4, 1.), (27.7, 32.22, 2, 1.), (-23.3, 26.2, 3, .9)): jars(m, x, y, T, n, s)
     # telescope terrace, pots, benches
     for x, y in ((-22, 26.5), (-1, 26.5), (6, 26.6), (17, 26.5), (26, 27), (1.3, 39.6), (10.6, 39.6), (19, 39)): pot(u, x, y, T, R(.3, .45), plant=True)
     for x in (12, 20): u.box((x, 27.0, T + .24), (2.4, .7, .48), mix(CHALK, SAND, .4), .06, solid=True)
-    lampline(u, (-1.0, 30.1, T + 4.6), (-9.6, 31, T + 4.8), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8'), C('#f0a0b0'))); u.tube([(-1, 30.1, T), (-1, 30.1, T + 4.7)], .06, WOOD, 7); u.tube([(9, 29, T), (9, 29, T + 4.7)], .06, WOOD, 7); lampline(u, (-1.0, 30.1, T + 4.6), (9, 29, T + 4.6), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8')))
-    palm(u, 20.5, 33.5, T, 7.4, (1.0, -.5)); palm(u, 24.6, 35.5, T, 6.2, (.4, -.9)); palm(u, -21.5, 36.6, T, 6.8, (-.7, -.8)); u.mark('scope', 15.9, 28, T, 0)
+    lampline(du, (-1.0, 30.1, T + 4.6), (-9.6, 31, T + 4.8), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8'), C('#f0a0b0'))); du.tube([(-1, 30.1, T), (-1, 30.1, T + 4.7)], .06, WOOD, 7); du.tube([(9, 29, T), (9, 29, T + 4.7)], .06, WOOD, 7); lampline(du, (-1.0, 30.1, T + 4.6), (9, 29, T + 4.6), 8, .8, (LIT, C('#ff9a6a'), C('#9fe0c8')))
+    palm(pm, 20.5, 33.5, T, 7.4, (1.0, -.5)); palm(pm, 24.6, 35.5, T, 6.2, (.4, -.9)); palm(pm, -21.5, 36.6, T, 6.8, (-.7, -.8)); u.mark('scope', 15.9, 28, T, 0)
     ob = C('#c9953a'); u.lathe([(.34, 0), (.30, .10), (.17, .18), (.14, .62), (.22, .72), (.24, .78)], mix(LIME, SAND, .4), 8, (17, 27.7, T)); hc = np.array([17, 27.7, T + 1.36])
     for k, (ax, tl, rr, wd) in enumerate(((0, 0, .60, .034), (1.57, 0, .57, .026), (.5, 1.25, .53, .030), (.5, .85, .50, .018))): u.tube([hc + Matrix.Rotation(ax, 3, 'Z') @ (Matrix.Rotation(tl, 3, 'X') @ Vector((rr * math.cos(q), 0, rr * math.sin(q)))) for q in np.linspace(0, TAU, 33)], wd, ob if k % 2 == 0 else mix(ob, WHITE, .25), 6, cap=False)
     u.blob(tuple(hc), .13, C('#2b5a92'), 2, 0); u.tube([(17, 28.36, T + 1.10), (17, 26.98, T + 1.64)], [.035, .05], mix(ob, WHITE, .2), 7); [u.lathe([(.03, -.03), (.075, 0), (.03, .03)], GOLD, 8, (17, yy, zz)) for yy, zz in ((28.36, T + 1.10), (26.98, T + 1.64))]; u.tube([(17, 27.7, T + .78), (17, 27.7, T + .80)], .1, ob, 8)
@@ -253,7 +276,7 @@ def build():
         for i, (dx, dy, k) in enumerate([(0, 0, 0), (1.12, .1, 0), (.06, .04, 1)][:hi + 1]): crate(g, x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a), z + k * .82, 1.02, mix(PALEW, WOOD, R(.1, .6)), a + R(-.08, .08), fill if i > 0 else None)
         g.colbox((x, y, z + .82), (1.0, 1.0, 1.64)); g.colbox((x + 1.12 * math.cos(a), y + 1.12 * math.sin(a), z + .41), (1.0, 1.0, .82))
     stack(m, -19.35, 8.3, Q, .05, 2); stack(m, 9.55, 9.5, Q, math.pi, 2); stack(u, -31.5, 21.8, LZ, .0, 2); stack(u, 11.6, 21.8, LZ, .0, 2); stack(u, 31.4, 21.8, LZ, .0, 2); stack(u, -9.0, 21.8, LZ, math.pi, 2)
-    palm(m, -6.8, 5.6, Q, 6.6, (.7, -.9)); palm(m, 7.9, 6.4, Q, 7.4, (-.6, -.7)); palm(m, 31.2, 5.2, Q, 6.0, (.9, -.4)); palm(m, -33, 9.6, Q, 7.0, (-.9, -.5))
+    palm(pm, -6.8, 5.6, Q, 6.6, (.7, -.9)); palm(pm, 7.9, 6.4, Q, 7.4, (-.6, -.7)); palm(pm, 31.2, 5.2, Q, 6.0, (.9, -.4)); palm(pm, -33, 9.6, Q, 7.0, (-.9, -.5))      # (apart from everything else, so that a trunk can get out of the way when it is right in front of the lens)
     for x, y in ((-6.8, 5.6), (7.9, 6.4), (31.2, 5.2)): m.lathe([(.95, 0), (.95, .3), (.82, .34), (.6, .24)], mix(CHALK, SAND, .3), 10, (x, y, Q)); tuft(m, x + .4, y, Q + .25, .5, LEAF, 10); tuft(m, x - .4, y - .2, Q + .25, .4, OLIVE, 10, C('#e2607a')); m.colbox((x, y, Q + .15), (1.7, 1.7, .3))
     lampline(m, (-15.0, 12.9, Q + 5.2), (-6.8, 5.8, Q + 5.6), 7, .9); lampline(m, (-6.8, 5.8, Q + 5.6), (7.9, 6.6, Q + 5.9), 10, 1.0, (LIT, C('#ff9a6a'), C('#9fe0c8'))); lampline(m, (7.9, 6.6, Q + 5.9), (17, 13, Q + 5.2), 7, .8)
     m.mark('start', 6.6, -1.0 + 4, Q, 0); m.mark('home', -46, -8.6, Q, 0)
@@ -313,22 +336,24 @@ def build():
     porch(l)
     l.mark('sitti2', -57.2, -13.6, 1.4, 1.0); 
     for x, y in ((-54.6, -14.6), (-55.45, -19.95), (-52.95, -19.45), (-66.4, -12.6)): pot(l, x, y, 1.4, .34, plant=True)
-    palm(l, -52.95, -18.6, 1.35, 5.4, (.9, .5), sc=.92); laundry(l, (-59.6, -23.3, 3.6), (-65.6, -22.4, 3.7), 6); l.tube([(-65.6, -22.4, 1.3), (-65.6, -22.4, 3.8)], .05, WOOD, 6); lantern(l, -55.41, -22.77, 2.72, 1.15); l.tube([(-55.78, -22.65, 3.12), (-55.41, -22.77, 3.16), (-55.41, -22.77, 3.06)], .022, C('#3a3440'), 5)
+    palm(pm, -52.95, -18.6, 1.35, 5.4, (.9, .5), sc=.92); laundry(l, (-59.6, -23.3, 3.6), (-65.6, -22.4, 3.7), 6); l.tube([(-65.6, -22.4, 1.3), (-65.6, -22.4, 3.8)], .05, WOOD, 6); lantern(l, -55.41, -22.77, 2.72, 1.15); l.tube([(-55.78, -22.65, 3.12), (-55.41, -22.77, 3.16), (-55.41, -22.77, 3.06)], .022, C('#3a3440'), 5)
 
-    # ------------------------------------------------------------------ the hill behind, and far houses
-    for s in (-1, 1):                                                                                                # rocky shore either side
+    # ------------------------------------------------------------------ either side, and behind
+    sf = f; f = du
+    for s in (-1, 1):                                                                                                # there used to be a rocky shore here, which was a polite way of saying no
         for i in range(46): t = i / 46; x = (36 if s > 0 else -34) + s * t * 62; y = 14 + 9 * math.sin(t * 5) * t + 10 * t + R(-2, 2); k = R(1.4, 3.4); f.blob((x, y, R(-.5, 1.0)), (k * 1.2, k, k * R(.6, 1.0)), mix(STONE, C('#c0937a'), R(0, .8)), 2, .34, sd=i + 99 * s, top=mix(SAND, C('#c9c08c'), R()))
         g = f; xs = np.linspace(34, 100, 20) * s; f.add([[x, y + (2.5 * math.sin(x * .21) + 1.5 * math.sin(x * .5) if j > 1 else 0) + (6 * (1 - abs(x) / 100) if j == 3 else 0), z * (1 - .35 * smooth(70, 100, abs(x)))] for x in xs for j, (y, z) in enumerate(((14, -1.4), (20, 1.5), (30, 2.6), (39, -1.8)))], [(i * 4 + j, (i + 1) * 4 + j, (i + 1) * 4 + j + 1, i * 4 + j + 1)[::s] for i in range(19) for j in range(3)], SAND)
-    print('  houses behind:', skyline(f), 'and beside:', neighbours(f, T))
+    f = sf; sd = Geo('side'); neighbours(sd, T); print('  houses in the quarters:', quarter(sd)); skyline(f)
     # ------------------------------------------------------------------ either side of the old town's gate (the gate itself is in pocket.py)
     seed(77)
     with house(u, -21.7, 43, 6.6, 7, 6.2, PINK, z=T) as h: door(u, 1.4, y=h.f, col=C('#8a4a7a')); window(u, -1.6, 1.1, 1, 1.4, h.f, TEAL, pots=True); rawshan(u, -.6, 3.1, 2.4, y=h.f, col=SEAG)
     with house(u, 15.85, 43.2, 6.8, 7, 7.4, SKYW, z=T) as h: door(u, 1.7, y=h.f, col=MADDER); rawshan(u, -1.2, 3.2, 2.6, y=h.f, col=INDIGO); window(u, 2.1, 3.7, .9, 1.4, h.f, INDIGO, pots=True); window(u, -1.4, 1.1, 1.1, 1.4, h.f, INDIGO); windtower(u, 1.6, 1.5, 7.4, 1.8, 4)
     for x0, x1, y0, y1, h in ((-25.4, -24.6, 40.2, 46, 4.8), (12.0, 12.6, 42.0, 46.4, 5.4)): u.box(((x0 + x1) / 2, (y0 + y1) / 2, T + h / 2 - .4), (x1 - x0, y1 - y0, h + .8), mix(CHALK, STONE, .35), .02, cell=.95, blotch=.05, solid=True)
     # ------------------------------------------------------------------ and what makes it a town (hill.py)
-    import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning, fl); hill.school(u, T, pocket.rugflat); hill.avenue(h, T, flags, pocket.archwall); hill.terrace(h, flags, pocket.archwall, pocket.rugflat, steps); hill.gatehouse(h, pocket.archwall)
-    for k in (q, r, u, l, f, m, h): P.update(k.pts)
-    return [q, r, u, m, l, f, h, fl, *hill.gateleaves()], P
+    import pocket; h = Geo('hill'); hill.mosque(u, T); hill.teaplace(u, T, pocket.rugflat, awning, fl); hill.school(u, T, pocket.rugflat); old = lambda g, *a, **k: flags(du, *a, **k); hill.avenue(h, T, old, pocket.archwall); hill.terrace(h, old, pocket.archwall, pocket.rugflat, steps, pm); hill.gatehouse(h, pocket.archwall)
+    fo = Geo('floor'); grounds(fo, u, hill)
+    for k in (q, r, u, l, f, m, h, sd, pm): P.update(k.pts)
+    return [q, r, u, m, l, sd, f, h, fl, fo, pm, *hill.gateleaves()], P
 
 if __name__ == '__main__':
     reset(); t = time.time(); gs, P = build(); X = [g for g in gs if g.name.startswith('x_')]; gs = [g for g in gs if g not in X]; print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []) + [[23.6, 10.0, 2.0, 2.2]]; obs = [to_object(g, lamps) for g in gs]

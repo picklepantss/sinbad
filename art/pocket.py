@@ -56,7 +56,7 @@ def merlons(g, x0, x1, z, y, col, h=.62, step=1.05, t=.34):
 def curtain(g, x0, x1, y0, y1, out, col=None, zt=WK, zb=2., gap=None):
     """A length of town wall you can walk along. `out` is the side that looks away from the town."""
     col = mix(CHALK, SAND, .32) if col is None else col; cx, cy, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
-    g.box((cx, cy, (zb + zt) / 2), (w, d, zt - zb), col, .06, cell=1.25, blotch=.07); g.colbox((cx, cy, (zb + zt) / 2), (w, d, zt - zb)); flags(g, x0, x1, y0, y1, zt + .02, .8, (C('#d8c8ab'), C('#cdbb9c'), C('#e0d2b8')))
+    g.box((cx, cy, (zb + zt) / 2), (w, d, zt - zb), col, .06, cell=1.25, blotch=.07); g.colbox((cx, cy, (zb + zt) / 2), (w, d, zt - zb)); floorplan(FL, (x0, x1), (y0, y1), zt + .03, 'brick', tint=(1.06, 1.05, 1.02)); flags(SC, x0, x1, y0, y1, zt + .02, .8, (C('#d8c8ab'), C('#cdbb9c'), C('#e0d2b8')))
     along = out in 'SN'
     with (g.at() if along else g.at(x0 if out == 'W' else x1, 0, 0, rz=Z_)):
         if along: [merlons(g, a, b, zt, y0 + .17 if out == 'S' else y1 - .17, col) for a, b in ([(x0, gap[0]), (gap[1], x1)] if gap else [(x0, x1)])]
@@ -170,16 +170,25 @@ def skeins(g, a, b, z, n=9):
         for s in (-1, 1): q = np.array([d[1], -d[0], 0]) * .05 * s; g.tube([p + [0, 0, .03], p + q + [0, 0, -.12], p + q * 1.5 + [0, 0, -L * .6], p + [0, 0, -L]], [.03, .06, .085, .05], c * (1 if s > 0 else .86), 6, sway=[0, .1, .3, .5])
 def melon(g, x, y, z, r=.2): g.blob((x, y, z + r * .9), (r * 1.15, r, r), mix(C('#5f8f4a'), C('#a9b85a'), R()), 2, .04)
 
+FL, SC = Geo('pfloor'), Geo('scrap')                                       # what is underfoot; and the old paving, which is still rolled for and thrown away, so that nothing else in town moves
+def floors():
+    """Cobbles through the gate, a lane that has been earth since before there were lanes, bricks where people live, and stars where one of them prays for rain."""
+    n = lambda x, y, f=.5, s=5: float(noise3([x, y, 0], f, s)); mid = lambda x, y: .85 - abs(x + 5.4) + .25 * n(x, y, .8)
+    floorplan(FL, (-7.1, -3.7), (42.1, 45.4), G0 + .004, 'cobbles'); floorplan(FL, (-7.4, -3.4), (45.4, 51), G0, 'earth', [('cobbles', mid, .5)]); floorplan(FL, (-7.4, -3.4), (52.4, 55), G1, 'earth', [('cobbles', mid, .5)]); floorplan(FL, (-7.4, -2.4), (55, 59), G1, 'earth', [('cobbles', lambda x, y: 2.1 - math.hypot(x + 5.0, y - 57) + .3 * n(x, y), .7)])
+    for x, y in (((-1.0, 6.1), (55, 59)), ((2.3, 6.1), (59, 63.5))): floorplan(FL, x, y, G2, 'earth', [('brick', lambda x, y: min(1.55 - abs(y - 57) if y < 59 else 9, 1.45 - abs(x - 4.2) if y > 58.4 else 9) + .3 * n(x, y), .6)])
+    earth = [('earth', lambda x, y, a=a, b=b, r=r: r - math.hypot(x - a, y - b) + .5 * n(x, y), .9) for a, b, r in ((9.6, 75.2, 2.5), (-4.4, 75.6, 1.9), (10.6, 64.6, 1.5))]; floorplan(FL, (-5, 11), (63.5, 76.5), G2, 'brick', earth, lambda x, y: .40 * float(smooth(.2, .8, n(x, y, .23, 9))))
+    floorplan(FL, (-10.8, 0.0), (41.8, 45.4), 11.8 + .024, 'paving'); floorplan(FL, (6.45, 15.3), (49.8, 58.6), G2, 'stars', tint=(.97, 1.0, .97))
+
 # ---------------------------------------------------------------- the place
 def build():
     seed(41); w, i, o, X, P = Geo('pwall'), Geo('plane'), Geo('pyard'), [], {}
     wc = mix(CHALK, SAND, .32); gc = C('#e9d2ae')
     # ------------------------------------------------------------------ floors
-    for x0, x1, y0, y1, z in ((-7.4, -3.4, 45.4, 51, G0), (-7.4, -3.4, 52.4, 55, G1), (-7.4, -2.4, 55, 59, G1), (-1.0, 6.1, 55, 59, G2), (2.3, 6.1, 59, 63.5, G2)): flags(i, x0, x1, y0, y1, z, .72); i.colbox(((x0 + x1) / 2, (y0 + y1) / 2, z - 1.5), (x1 - x0, y1 - y0, 3))
-    flags(w, -24.0, 28.0, 40.0, 42.1, T, 1.05); flags(i, -7.1, -3.7, 42.1, 45.4, G0 + .01, .72); i.colbox((-5.4, 43.3, G0 - 1.5), (3.4, 4.4, 3))
+    for x0, x1, y0, y1, z in ((-7.4, -3.4, 45.4, 51, G0), (-7.4, -3.4, 52.4, 55, G1), (-7.4, -2.4, 55, 59, G1), (-1.0, 6.1, 55, 59, G2), (2.3, 6.1, 59, 63.5, G2)): flags(SC, x0, x1, y0, y1, z, .72); i.colbox(((x0 + x1) / 2, (y0 + y1) / 2, z - 1.5), (x1 - x0, y1 - y0, 3))
+    flags(SC, -24.0, 28.0, 40.0, 42.1, T, 1.05); flags(SC, -7.1, -3.7, 42.1, 45.4, G0 + .01, .72); i.colbox((-5.4, 43.3, G0 - 1.5), (3.4, 4.4, 3))
     steps(i, -5.4, 51, 52.4, G0, G1, 4.0)
     with i.at(-2.4, 57, 0, rz=-Z_): steps(i, 0, 0, 1.4, G1, G2, 4.0)
-    flags(o, -5, 11, 63.5, 76.5, G2, .95); o.colbox((3, 70, G2 - 1.5), (16, 13, 3)); i.colbox((-1.7, 57, G1 - 1.6), (2, 4, 3))
+    flags(SC, -5, 11, 63.5, 76.5, G2, .95); o.colbox((3, 70, G2 - 1.5), (16, 13, 3)); i.colbox((-1.7, 57, G1 - 1.6), (2, 4, 3))
 
     spare = Geo('spare')                                                       # there was a gutter here. It looked like a ladder. Its dice are still rolled, so that nothing else in town moves
     for k in range(13): spare.box((-5.4 + R(-.08, .08), 45.8 + k * .4, G0 + .012), (.3, .34, .03), mix(STONE, C('#8f9aa0'), R(0, .6)), .01, cell=9)
@@ -187,7 +196,7 @@ def build():
     # ------------------------------------------------------------------ the gate, and the wall you can walk
     zg = 11.8; gx = -5.4
     archwall(w, -10.8, 0.0, G0 - .4, zg, 3.4, 4.7, 41.8, 45.4, gc, mix(gc, C('#9a7a8a'), .42), gx, .34)
-    flags(w, -10.8, 0.0, 41.8, 45.4, zg + .02, .85, (C('#e2d0ae'), C('#d8c39c'), C('#ead9bb')))
+    flags(SC, -10.8, 0.0, 41.8, 45.4, zg + .02, .85, (C('#e2d0ae'), C('#d8c39c'), C('#ead9bb')))
     with w.at(gx, 41.8, G0):                                                                                          # the face of it: three frames, a band of blue tiles, a row of little windows
         alfiz(w, 4.05, 4.52, 0, LAPIS, 0, 0, .30, .10, tile=LAPIS); frame(w, 3.4, 4.3, 0, mix(LIME, SAND, .15), 0, 0, .34, .16, .34)
         for sx in (-1, 1): [w.add([(sx * (2.17 + dx) , -.115, z_ + dz) for dx, dz in ((-.09, 0), (0, -.13), (.09, 0), (0, .13))][::sx], [(0, 1, 2, 3)], mix(GOLD, WHITE, .3) if k % 2 else GLAZE, var=0) for k, z_ in enumerate(np.arange(.3, 4.6, .36))]
@@ -326,12 +335,12 @@ def build():
     o.mark('kids', 7.8, 67.6, G2); o.mark('hens', 7.4, 73.2, G2); o.mark('yard', 3.2, 69.0, G2); o.mark('yardin', 4.2, 64.2, G2)
 
     # ------------------------------------------------------------------ the garden behind the plain door
-    gx0, gx1, gy0, gy1 = 6.45, 15.3, 49.8, 58.6; flags(o, gx0, gx1, gy0, gy1, G2, .62, (C('#cfd8c8'), C('#d9d2ba'), C('#bfd0c4'), C('#e2dcc8'))); o.colbox((10.9, 54.2, G2 - 1.5), (gx1 - gx0, gy1 - gy0, 3))
+    gx0, gx1, gy0, gy1 = 6.45, 15.3, 49.8, 58.6; flags(SC, gx0, gx1, gy0, gy1, G2, .62, (C('#cfd8c8'), C('#d9d2ba'), C('#bfd0c4'), C('#e2dcc8'))); o.colbox((10.9, 54.2, G2 - 1.5), (gx1 - gx0, gy1 - gy0, 3))
     o.box((10.9, 49.65, G2 + 2.0), (gx1 - gx0, .3, 4.6), LIME, .05, cell=.95, solid=True)
     for x in np.arange(gx0 + .4, gx1 - .2, .55):                                                                     # a band of tiles all the way round
         k = int(round((x - gx0) / .55)); [o.add([(x - .13 * s, y + s * .05, G2 + 1.0), (x, y + s * .05, G2 + .87), (x + .13 * s, y + s * .05, G2 + 1.0), (x, y + s * .05, G2 + 1.13)][::-1], [(0, 1, 2, 3)], mix(GOLD, WHITE, .3), var=0) for y, s in ((49.82, 1), (58.57, -1))]; [o.box((x, y + s * .02, G2 + 1.0), (.53, .04, .5), [LAPIS, GLAZE][k % 2], .02, cell=9) for y, s in ((49.82, 1), (58.57, -1))]
     for y, s_ in ((49.82, 1), (58.57, -1)): [o.box(((gx0 + gx1) / 2, y + s_ * .03, G2 + zz), (gx1 - gx0 - .1, .07, .07), mix(LIME, WHITE, .3), .01, cell=9) for zz in (.71, 1.29)]
-    fx, fy = 11.0, 54.0; star(o, fx, fy, G2, 1.45, .46, .34); o.colbox((fx, fy, G2 + .27), (2.5, 2.5, .54)); o.mark('gfount', fx, fy, G2 + .8)
+    fx, fy = 11.0, 54.0; star(o, fx, fy, G2, 1.45, .46, .34); basin(o, fx, fy, G2, 1.45, .46, .34); o.mark('wet9', fx, fy, G2 + .34, 1.45 * .84); o.mark('gfount', fx, fy, G2 + .8)
     for x, y in ((8.0, 51.3), (14.0, 51.4), (13.9, 57.0)):                                                           # pomegranates
         o.tube([(x, y, G2), (x + .1, y + .05, G2 + .9), (x - .05, y, G2 + 1.8)], [.15, .11, .08], tr, 7); o.colbox((x, y, G2 + .8), (.4, .4, 1.6)); o.colbox((x, y, G2 + 2.45), (1.9, 1.6, 1.05)); [leaves(o, (x + dx, y + dy, G2 + 2.3 + dz), (.85, .85, .6), C('#4d8f58'), 70, .26) for dx, dy, dz in ((0, 0, .3), (.55, .2, 0), (-.5, -.2, .05))]
         for k in range(8): a = R(0, 6); o.blob((x + .95 * math.cos(a), y + .95 * math.sin(a), G2 + 2.1 + R(0, .7)), .10, mix(C('#c8323a'), C('#e88a4a'), R(0, .5)), 1, .05)
@@ -400,7 +409,7 @@ def build():
     # two cracks nobody needs to be stuck in: beside the west tower, and behind the melons
     for x0, x1, y0, y1, z1 in ((-19.2, -17.0, 41.0, 46.2, 10.9), (-16.6, -10.9, 42.4, 43.3, 8.5)): w.solid([[x, y, z] for z in (G0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     for k in (w, i, o): P.update(k.pts)
-    return [w, i, o], X, P
+    floors(); return [w, i, o, FL], X, P
 
 if __name__ == '__main__':
     import lib; lib.TOP = .66; reset(); t = time.time(); gs, X, P = build(); print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []); obs = [to_object(g, lamps) for g in gs]; ex = [to_object(g, .42) for g in X]

@@ -1421,6 +1421,16 @@ T dry: Put it *back.* …The other way *up.*`,
 };
 // Four hundred and six chairs, and nobody ever knocked
 TALK.palace = {
+  // she came in by the window. He came in by the door, as he always does, and got there first
+  sill: `T shock: …How did *you* get in?`,
+  sheets: `bahir wonder!: …You came up my *sheets!*
+T worry: They were just *hanging* there.
+bahir sad: I got as far as the *third* one.
+bahir calm: …It was very *dark.* And then it was *breakfast.*
+bahir wonder: What’s at the *bottom?*
+T think: …*Sand.*
+bahir glad!: …*Sand!*`,
+  sheetsNow: `bahir proud: I use the *door,* these days.`,
   running: `T wonder: …Somebody’s *running.*`,
   first: `bahir shock: *Yes?* …No. *Who goes there?* …No. I mean *yes?*
 T wonder: …Hello.

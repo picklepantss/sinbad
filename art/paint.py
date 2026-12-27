@@ -198,10 +198,70 @@ def tile_sea(N=512):
     d, _ = cKDTree(P).query(np.stack([wy, wx], -1).reshape(-1, 2), k=2); e = (d[:, 1] - d[:, 0]).reshape(N, N)
     return np.stack([R, G + .5 - G.mean(), np.clip(1 - e / 13, 0, 1)], 2)
 
+# ---------------------------------------------------------------- what is underfoot
+FLOORS = ('earth', 'ripples', 'cobbles', 'brick', 'stars', 'marble', 'harbour', 'paving', 'clay')
+def floors(n=512, k=3):
+    """Nine squares that repeat, one under the other. Joints come and go, the way they do when a painter has better things to do than draw every stone."""
+    from PIL import ImageDraw
+    r = np.random.default_rng(2112); S = n * k; yy, xx = np.mgrid[0:n, 0:n] / n
+    def tn(f, o=3):                                                             # noise that meets itself at the edges, 0..1
+        g = r.random((f, f)); a = ndi.zoom(np.tile(g, (3, 3)), n / f, order=o, mode='nearest'); a = a[n:2 * n, n:2 * n]; a = (a - a.min()) / (np.ptp(a) + 1e-9); return a
+    def wash(col, amp=.05, warm=.03):                                           # one colour, put on with a big wet brush
+        a = tn(5) * .5 + tn(11) * .3 + tn(37) * .2 - .5; b = tn(4) - .5; dab = ndi.gaussian_filter(r.random((n, n)), (1.2, 7), mode='wrap'); dab = (dab - dab.mean()) / dab.std() * .012; return np.clip(hexc(col)[None, None] * (1 + a * amp * 2 + dab)[..., None] + b[..., None] * warm * np.array([1, .1, -1.]), 0, 1)
+    def shapes(draw, bg=0):                                                     # draw(d, f): d draws polygons at every wrapped position
+        im = Image.new('L', (S, S), bg); d = ImageDraw.Draw(im)
+        def poly(P, v): P = np.asarray(P, float); [d.polygon([(float((x + a) * S), float((y + b) * S)) for x, y in P], fill=int(v)) for a in (-1, 0, 1) for b in (-1, 0, 1) if P[:, 0].min() + a < 1 and P[:, 0].max() + a > 0 and P[:, 1].min() + b < 1 and P[:, 1].max() + b > 0]
+        draw(poly); return np.asarray(im.resize((n, n), Image.LANCZOS), float) / 255
+    def warp(a, amt, f=9):                                                      # nothing here was laid with a ruler
+        u, v = (tn(f) - .5) * amt * n, (tn(f) - .5) * amt * n; Y, X = np.mgrid[0:n, 0:n]; return ndi.map_coordinates(a, [Y + u, X + v], order=1, mode='grid-wrap')
+    lost = lambda f, a, b: smooth(a, b, tn(f) * .7 + tn(f * 3) * .3)
+    def put(base, col, m): return base + (hexc(col)[None, None] - base) * np.clip(m, 0, 1)[..., None]
+    def stones(cells, inset, cols, joint, keep, base, tint=.6, round_=.0, amt=.010):
+        """cells: outlines. Each stone is its own shade of nearly the same colour, and most of the joints are only guessed at."""
+        ids = r.permutation(len(cells)); mask = shapes(lambda P: [P(np.array(c).mean(0) + (np.array(c) - np.array(c).mean(0)) * (1 - inset / np.ptp(np.array(c), 0)), 255) for c in cells]); tone = shapes(lambda P: [P(c, 20 + 215 * ((ids[i] * .618) % 1)) for i, c in enumerate(cells)])
+        if round_: mask = smooth(.42, .58, ndi.gaussian_filter(mask, round_, mode='wrap'))
+        u = warp(np.dstack([mask, tone])[..., 0], amt), warp(tone, amt); m, t = u; w = base; q = [hexc(c) for c in cols]; tt = np.clip(t, 0, .999) * len(q); i = tt.astype(int); w = w + (np.array(q)[i] - w) * tint * (.7 + .3 * tn(13))[..., None]; return put(w, joint, (1 - m) * keep)
+    out = []
+    e = wash('#d2ab7b', .075, .035); e = put(e, '#dfc094', .55 * lost(6, .52, .74)); e = put(e, '#bd9266', .45 * lost(7, .60, .80)); pts = shapes(lambda P: [P([(x + a * math_c(t), y + a * .7 * math_s(t)) for t in range(7)], 255) for x, y, a in zip(r.random(90), r.random(90), r.uniform(.0016, .0048, 90))]); e = put(e, '#a98058', .55 * np.roll(pts, 2, 0)); e = put(e, '#ead2a8', .85 * pts); out.append(e)
+    ph = (yy * 26 + .55 * np.sin(2 * np.pi * (xx * 2 + tn(4))) + 1.5 * tn(5) + .5 * tn(12)) % 1; rp = smooth(.0, .16, ph) * smooth(.52, .20, ph); rp = rp * lost(6, .30, .62) * (.6 + .4 * tn(23)); out.append(np.repeat(rp[..., None], 3, 2))                                   # only where the lines are: the sand brings its own colour
+    def voro(m, jit, f):                                                        # rounded stones, or the plates of a dried puddle
+        g = [((i + .5 + r.uniform(-jit, jit) + .5 * (j % 2)) / m % 1, (j + .5 + r.uniform(-jit, jit)) / m % 1) for i in range(m) for j in range(m)]; P = np.array(g); d1 = np.full((n, n), 9.); d2 = d1.copy(); w = np.zeros((n, n), int)
+        for i, (px, py) in enumerate(P): dx = np.abs(xx - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(yy - py); dy = np.minimum(dy, 1 - dy); d = np.hypot(dx, dy * f); c = d < d1; d2 = np.where(c, d1, np.minimum(d2, d)); w = np.where(c, i, w); d1 = np.where(c, d, d1)
+        return (d2 - d1) * m, d1 * m, w
+    b, c, w = voro(13, .30, 1.0); q = np.array([hexc(h) for h in ('#d5c19d', '#c8b18c', '#dfcfae', '#cbb596', '#d9c4a2')]); s = q[(w * 7) % 5] * (1 + .10 * smooth(.75, .05, c))[..., None]; g = smooth(.03, .20, warp(b, .006)); s = put(wash('#b99d78', .06), '#ffffff', 0) * (1 - g[..., None]) + s * g[..., None]; s = s + (wash('#d2bd99') - s) * (.34 * lost(5, .45, .7))[..., None]; out.append(s)
+    def her():                                                                  # herringbone: each brick two squares long
+        u = 1 / 16; L = []
+        for i in range(-2, 18):
+            for j in range(-2, 18):
+                t = (i - j) % 4
+                if t == 0: L.append([(i * u, j * u), ((i + 2) * u, j * u), ((i + 2) * u, (j + 1) * u), (i * u, (j + 1) * u)])
+                elif t == 2 + 1: L.append([(i * u, j * u), ((i + 1) * u, j * u), ((i + 1) * u, (j + 2) * u), (i * u, (j + 2) * u)])
+        return [c for c in L if 0 <= np.mean([p[0] for p in c]) < 1 and 0 <= np.mean([p[1] for p in c]) < 1]
+    out.append(stones(her(), .011, ('#cd956c', '#c48a61', '#d8a57d', '#c99069', '#d29c74'), '#e6cda6', .85 * lost(5, .10, .55) + .12, wash('#cc956c', .06), .75, amt=.006))
+    m = 4; u = 1 / m; star8 = lambda cx, cy, R, a0=0: [(cx + (R if i % 2 == 0 else R * .765) * np.cos(a0 + i * np.pi / 8), cy + (R if i % 2 == 0 else R * .765) * np.sin(a0 + i * np.pi / 8)) for i in range(16)]
+    st = shapes(lambda P: [P(star8((i + .5) * u, (j + .5) * u, u * .485), 255) for i in range(m) for j in range(m)]); core = shapes(lambda P: [P(star8((i + .5) * u, (j + .5) * u, u * .20, np.pi / 8), 255) for i in range(m) for j in range(m)]); crx = shapes(lambda P: [P(star8(i * u, j * u, u * .15), 255) for i in range(m) for j in range(m)]); deep = shapes(lambda P: [P(star8((i + .5) * u, (j + .5) * u, u * .485), 255) for i in range(m) for j in range(m) if (i + 2 * j) % 4 == 1])
+    line = ndi.gaussian_gradient_magnitude(warp(st, .004), 1.1, mode='wrap'); line /= line.max(); a = wash('#efe2c4', .04); a = put(a, '#5aa9a2', warp(st, .004) * (.80 + .2 * tn(9))); a = put(a, '#4b7fa4', warp(deep, .004) * .85); a = put(a, '#f1e6cc', warp(core, .004) * .92); a = put(a, '#d79a5a', warp(crx, .004) * .75); a = put(a, '#f6ecd6', line * .75); out.append(a)
+    def grid(m, jit, off=.5): L = [[((i + (off if j % 2 else 0) + a) / m + r.uniform(-jit, jit) * 0, (j + b) / m) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(m) for j in range(m)]; return L
+    a = stones(grid(4, 0, 0), .008, ('#f1e6d1', '#ebdec6', '#f4ebd9', '#eee1cb', '#ece0cc'), '#cdb797', .72 * lost(4, .25, .60) + .10, wash('#efe3cc', .035, .02), .7, amt=.003); v = np.abs(((xx * 3 + yy * 2 + 1.3 * tn(5) + .4 * tn(13)) % 1) - .5); a = put(a, '#d9cbb6', .55 * smooth(.035, .0, v) * lost(6, .5, .7)); out.append(a)
+    def courses(rows, lo, hi):                                                  # long worn blocks, no two alike, laid along the water
+        L = []
+        for j in range(rows):
+            x, W = r.uniform(0, .3), []
+            while sum(W) < 1 - lo: W.append(r.uniform(lo, hi))
+            W = np.array(W) / sum(W); 
+            for w_ in W: L.append([(x, j / rows), (x + w_, j / rows), (x + w_, (j + 1) / rows), (x, (j + 1) / rows)]); x += w_
+        return L
+    out.append(stones(courses(7, .17, .36), .012, ('#d6c5a4', '#cab694', '#dfd0b2', '#d0bc9b', '#c6b08e'), '#a98f70', .70 * lost(5, .20, .58) + .16, wash('#d2bf9d', .06), .75, round_=3.5, amt=.012))
+    out.append(stones(courses(5, .20, .42), .009, ('#eadbbd', '#e4d3b3', '#efe2c8', '#e7d7b9', '#e1cfb0'), '#c6ae8a', .60 * lost(4, .34, .62) + .05, wash('#e8d9bb', .045, .025), .7, round_=3, amt=.010))
+    b, c, w = voro(6, .42, 1.0); b2, _, _ = voro(15, .42, 1.0); a = wash('#ecdcbe', .05); a = put(a, '#f5ead2', .5 * smooth(.6, .0, c)); a = put(a, '#c4a67d', .80 * smooth(.075, .02, warp(b, .012)) * (.35 + .65 * lost(5, .25, .5))); a = put(a, '#cdb18a', .40 * smooth(.07, .02, warp(b2, .010)) * lost(6, .5, .7)); out.append(a)
+    return np.clip(np.concatenate(out, 0), 0, 1)
+math_c = lambda t: np.cos(t * np.pi * 2 / 7); math_s = lambda t: np.sin(t * np.pi * 2 / 7)
+
 if __name__ == '__main__':
     what = sys.argv[1:] or ['brush', 'sea', 'afternoon', 'sunset', 'night']
     if 'brush' in what: save(tile_brush(), 'brush.webp', 86)
     if 'sea' in what: save(tile_sea(), 'sea.webp', 90)
+    if 'floors' in what: Image.fromarray((floors() * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'floors.webp'), quality=84, method=6); print('  floors.webp', os.path.getsize(os.path.join(OUT, 'floors.webp')) // 1024, 'KB')
     if 'afternoon' in what: save(paper(paint(sky_afternoon())), 'sky-afternoon.webp')
     if 'sunset' in what: save(paper(paint(sky_sunset())), 'sky-sunset.webp')
     if 'night' in what: save(paper(sky_night()), 'sky-night.webp')

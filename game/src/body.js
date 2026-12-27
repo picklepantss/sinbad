@@ -95,7 +95,7 @@ const rest = (p, T, i) => { const [x, z, e, y] = p.lap ??= mix(REST[i % 3], LAP[
 // side, your back, your front or your lips, or else from your shoulders; and where the elbow is meanwhile
 const GRIPS = {
   hip: [.0, .57, .015, 'side', .20, .67, -.05], back: [.02, .53, .012, 'back', .20, .62, -.07], heart: [-.015, .715, .012, 'front', .19, .64, .05], chin: [.012, -.055, .004, 'chin', .13, .64, .13], tum: [.045, .61, .01, 'front', .20, .64, .0], under: [-.05, .665, .015, 'front', .18, .66, .04], fold: [-.075, .69, .012, 'front', .17, .66, .05], over: [-.06, .715, .035, 'front', .17, .67, .06],
-  dough: [.055, .60, .21, '', .20, .64, .06], cloth: [.06, .55, .22, '', .20, .62, .10], page: [.075, .655, .20, '', .19, .62, .06], pen: [.035, .70, .20, '', .18, .64, .07], thread: [.045, .65, .17, '', .19, .62, .05], rail: [.08, .64, .19, '', .22, .66, .03], clap: [.006, .73, .20, '', .18, .64, .07], part: [.105, .73, .19, '', .21, .65, .05],
+  dough: [.055, .60, .21, '', .20, .64, .06], cloth: [.06, .55, .22, '', .20, .62, .10], page: [.075, .655, .20, '', .19, .62, .06], pen: [.035, .70, .20, '', .18, .64, .07], thread: [.045, .65, .17, '', .19, .62, .05], rail: [.08, .64, .19, '', .22, .66, .03], shin: [.028, .575, .245, '', .20, .62, .10], helm: [.215, .585, .125, '', .235, .65, -.02], clap: [.006, .73, .20, '', .18, .64, .07], part: [.105, .73, .19, '', .21, .65, .05],
 };
 const arms = (T, lx, lz, el, rx = lx, rz = -lz, er = el) => { T.aLx = lx; T.aLz = lz; T.eL = el; T.aRx = rx; T.aRz = rz; T.eR = er; };
 export const ACTS = {
@@ -132,6 +132,15 @@ export const ACTS = {
   lie(T, t) { T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -1.45; T.lLx = .0; T.lRx = -.35; T.kL = .1; T.kR = .8; arms(T, -2.4, .3, 1.7); T.hdX = .3; T.chX = sin(t) * .03; },
   // in bed, with your legs still in it: a stretch first, and then nothing much
   sitBed(T, t) { const q = smooth(.05, .45, t) * smooth(1.7, 1.1, t); T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -.10; T.lLx = -1.48; T.lRx = -1.44; T.lLz = .07; T.lRz = -.10; T.kL = .10; T.kR = .16; arms(T, -.50, -.12, .62); T.aLy = -.4; T.aRy = .4; T.spX = .16; T.chX = .06; T.hdX = -.04 + sin(t * .7) * .03; T.hdZ = .10 * smooth(1.2, 2.4, t); T.aLx = lerp(T.aLx, -2.75, q); T.aRx = lerp(T.aRx, -2.6, q); T.aLz = lerp(T.aLz, .42, q); T.aRz = lerp(T.aRz, -.30, q); T.eL = lerp(T.eL, .35, q); T.eR = lerp(T.eR, .9, q); T.spX = lerp(T.spX, -.10, q); T.hdX = lerp(T.hdX, -.30, q); },
+  // both hands on a tiller, and your feet well apart
+  helm(T, t) { const s = this.steer || 0; this.put(T, 'hip', 'helm'); T.aRz -= s * .22; T.lLz = .18; T.lRz = -.18; T.kL = .14; T.kR = .14; T.lLx = T.lRx = -.08; T.hy = -.015 + sin(t * 1.5) * .008; T.spX = .04; T.spZ = -s * .16; T.chY = -s * .20 - .12; T.hdX = -.08; T.hdZ = -s * .08; T.hdY = .10 - s * .1; },
+  // on your bottom, going down a dune: heels up, arms out, and lean the way you want to go
+  // hand over hand; steer is how far along the pull she is
+  shimmy(T) { const s = sin(this.steer || 0); arms(T, -2.35 - .55 * s, .06, .55 - .42 * s, -2.35 + .55 * s, -.06, .55 + .42 * s); T.lLx = -.80 - .42 * s; T.kL = 1.30 + .40 * s; T.lRx = -.80 + .42 * s; T.kR = 1.30 - .40 * s; T.lLz = .15; T.lRz = -.15; T.spX = .12; T.spZ = .07 * s; T.chY = .10 * s; T.hdX = -.42; T.fL = T.fR = .25; },
+  sled(T, t) { const s = this.steer || 0, u = this.fl = damp(this.fl || 0, this.up || 0, 10, 1 / 60); T.hy = -this.b.hips.rest.y + .085 * this.h; T.hipX = -.20; T.lLx = -1.42 + .10 * sin(t * 11) - .3 * u; T.lRx = -1.36 + .10 * sin(t * 11 + 2) - .2 * u; T.lLz = .16; T.lRz = -.20; T.kL = .26 + .3 * u; T.kR = .34 + .4 * u; T.fL = T.fR = -.3; arms(T, .30 - 1.1 * u, .95 + .22 * sin(t * 3.1) + s * .35 + 1.0 * u, .32, .30 - 1.1 * u, -.95 + .22 * sin(t * 2.7) + s * .35 - 1.0 * u, .32); T.spX = -.02; T.spZ = -s * .26; T.chX = .06; T.hdX = -.04; T.hdZ = -s * .12; },
+  // on the ground with your arms round your knees, looking at something a long way off
+  sitKnees(T, t) { T.hy = -this.b.hips.rest.y + .085 * this.h; T.hipX = .02; T.lLx = -2.30; T.lRx = -2.36; T.lLz = .07; T.lRz = -.07; T.kL = 1.95; T.kR = 2.02; T.fL = T.fR = .32; this.put(T, 'shin'); T.spX = .20; T.chX = .06 + sin(t * 1.1) * .012; T.hdX = -.22 + sin(t * .23) * .05; T.hdY = sin(t * .13) * .16; },
+  sitLie(T, t) { ACTS.lie.call(this, T, t); },
   reach(T) { arms(T, -1.75, -.25, .15); T.hdX = -.25; T.spX = -.08; T.hy = .02; },
   hug(T) { arms(T, -1.05, -.55, .85); T.hdZ = .12; T.spX = .12; },
   hop(T, t) { const q = abs(sin(t * 6)); T.hy = q * .10; arms(T, -.3, .9 + q * .5, .7); T.kL = T.kR = .5 * (1 - q); T.lLx = T.lRx = -.28 * (1 - q); },

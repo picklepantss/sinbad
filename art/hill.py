@@ -11,14 +11,6 @@ TX0, TX1, TY = -15.0, 29.2, 106.0                                           # th
 GX = 3.0                                                                     # the middle of the palace
 MARB = [C('#ead9ba'), C('#e2cda8'), C('#f0e2c6'), C('#dec7a6'), C('#e6cfb2')]
 
-def lie(x, y):
-    """How high the hill is allowed to be here, so that it stays under the paving. None: as high as it likes."""
-    if TX0 - 3 < x < TX1 + 2.4 and Y1 - 2.8 < y < TY + 7: return Z1 - 1.3
-    if 16 < x < 31.6 and 40 < y <= Y1: return Z0 + (Z1 - Z0) * max(0, (y - Y0 - 3) / (Y1 - Y0)) - 1.4
-def taken(x, y, w=0):
-    """Ground the crowd of houses must leave alone."""
-    return 15 < x < 29.7 + w / 2 and 38 < y < 92 or TX0 - 3.2 < x < TX1 + 1 + w / 2 and 84 < y < TY + 6
-
 def vine(g, P, r=.55, col=LEAF, flower=C('#d8437a'), n=46, size=.24):
     for p in P: leaves(g, p, (r * R(.8, 1.2), r * R(.35, .5), r * R(.7, 1.1)), col, n, size, flower)
 def moon(g, x, y, z, r):
@@ -63,7 +55,7 @@ def avenue(g, T, flags, archwall):
         for s in (-1, 1): g.box((AX + s * (r + .02), (y + m) / 2, z - .02), (.13, m - y, .14), mix(pl, WHITE, .4), .03, cell=1.5); g.box((AX + s * (r + .02), (m + e) / 2, z + UP / 2 - .12), (.13, FL, .10), mix(pl, WHITE, .4), .02, cell=9) if False else [g.box((AX + s * (r + .02), m + FL * (k + .5) / n, z + UP * (k + 1) / n - .1), (.13, FL / n + .03, .26), mix(pl, WHITE, .4), .02, cell=9) for k in range(n)]
         st = lambda u, v: mix(wet, WHITE, .30 * (float(noise3([u * 5, v * 2.2 + i * 3, 1.], 2., 3)) > .25)); g.grid(lambda u, v: [AX + (u - .5) * (2 * r - .06), y + (m - y) * v, z - .045], 3, 9, st, sway=.0, var=0)
         for k in range(n): a, b, h0, h1 = m + FL * k / n, m + FL * (k + 1) / n, z + UP * k / n - .045, z + UP * (k + 1) / n - .045; g.add([(AX - r + .03, a, h0), (AX + r - .03, a, h0), (AX + r - .03, a + .03, h1), (AX - r + .03, a + .03, h1), (AX - r + .03, b, h1), (AX + r - .03, b, h1)], [(0, 1, 2, 3), (3, 2, 5, 4)], np.array([wet, wet, mix(wet, WHITE, .75), mix(wet, WHITE, .75), wet, wet]), var=0)
-        if i in (3, 6): star(g, AX, (y + m) / 2, z, 1.05, .40, .28); g.colbox((AX, (y + m) / 2, z + .2), (1.7, 1.7, .5)); g.mark(f'rill{i}', AX, (y + m) / 2, z + .5)
+        if i in (3, 6): star(g, AX, (y + m) / 2, z, 1.05, .40, .28); basin(g, AX, (y + m) / 2, z, 1.05, .40, .28); g.mark(f'wet{i}', AX, (y + m) / 2, z + .28, 1.05 * .84); g.mark(f'rill{i}', AX, (y + m) / 2, z + .5)
         for s, xk in ((-1, x0 - .25), (1, x1 + .25)):
             kerb(g, xk, y, m + .1, z); kerb(g, xk, m + .1, e, z + UP * .55, .52)
             if s < 0 and y < 47: continue                                                       # there's a house there
@@ -88,14 +80,23 @@ def avenue(g, T, flags, archwall):
         for a, b in ((-4.35, -3.4), (3.9, 4.7)): pass
     g.mark('avenue', AX, 41.0, T, 0)
 
-def terrace(g, flags, archwall, rugflat, steps):
+@own
+def sidegate(g, archwall, x, y, z):
+    """The way out to the sand. There's one on either side. Nobody had noticed that they aren't locked."""
+    w = mix(LIME, WHITE, .35)
+    with g.at(x, y, z, rz=math.pi / 2):
+        archwall(g, -1.85, 1.85, -.1, 4.5, 2.4, 3.5, -.42, .42, w); g.box((0, 0, 4.54), (4.0, 1.04, .16), mix(w, WHITE, .5), .03, cell=2.); [alfiz(g, 2.4, 3.5, s * .42, w, 0, 0, .34, .10, tile=LAPIS) for s in (-1,)]
+        for k in range(5): q = -1.44 + k * .72; g.prism([(q - .24, 4.6), (q + .24, 4.6), (q + .24, 4.86), (q + .12, 4.86), (q, 5.10), (q - .12, 4.86), (q - .24, 4.86)], -.17, .17, w, mix(w, WHITE, .5))
+        lantern(g, 0, 0, 2.86, 1.25, cord=.45); g.solid([[-1.2, -1.0, 0], [1.2, -1.0, 0], [1.2, 1.0, 0], [-1.2, 1.0, 0]], [(0, 1, 2, 3)])
+
+def terrace(g, flags, archwall, rugflat, steps, palms):
     """The best view in Port Marjan, and nobody on it."""
     seed(406); z = Z1; pl = mix(LIME, SAND, .25); sea_ = lambda a, b, c, d: flags(g, a, b, c, d, z, 1.35, MARB)
     g.colbox(((TX0 + TX1) / 2, (Y1 + TY + 3) / 2, z - 2), (TX1 - TX0, TY + 3 - Y1, 4)); PX0, PX1, PY0, PY1 = GX - 1.5, GX + 1.5, 91.4, 100.6; B = [(-12.6, -1.6, 91.6, 100.4), (7.6, 17.4, 91.6, 100.4)]
     for a, b, c, d in ((TX0, TX1, Y1, 91.4), (TX0, TX1, 100.6, TY), (TX0, B[0][0], 91.4, 100.6), (B[0][1], PX0, 91.4, 100.6), (PX1, B[1][0], 91.4, 100.6), (B[1][1], TX1, 91.4, 100.6)): sea_(a, b, c, d)
     # the long pool, pointing at the front door
     for a, b, c, d in ((PX0 - .2, PX1 + .2, PY0 - .2, PY0 + .2), (PX0 - .2, PX1 + .2, PY1 - .2, PY1 + .2), (PX0 - .2, PX0 + .2, PY0 + .2, PY1 - .2), (PX1 - .2, PX1 + .2, PY0 + .2, PY1 - .2)): g.box(((a + b) / 2, (c + d) / 2, z + .14), (b - a, d - c, .56), mix(pl, WHITE, .4), .05, cell=1.4, solid=True)
-    g.grid(lambda u, v: [PX0 + .2 + (PX1 - PX0 - .4) * u, PY0 + .2 + (PY1 - PY0 - .4) * v, z + .26], 5, 14, lambda u, v: mix(C('#4fb0b4'), mix(C('#3f8f9c'), INDIGO, .25), smooth(.0, .5, min(u, 1 - u) + .15)), var=0); g.colbox((GX, (PY0 + PY1) / 2, z - .2), (3, 9.2, .8))
+    g.grid(lambda u, v: [PX0 + .2 + (PX1 - PX0 - .4) * u, PY0 + .2 + (PY1 - PY0 - .4) * v, z + .26], 5, 14, lambda u, v: mix(C('#4fb0b4'), mix(C('#3f8f9c'), INDIGO, .25), smooth(.0, .5, min(u, 1 - u) + .15)), var=0); g.mark('wetL', GX, (PY0 + PY1) / 2, z + .26); [g.colbox((GX, PY0 + 2.0 + k * 2.6, z + .3), (.4, .4, .6)) for k in range(3)]
     for i in range(13): a, b = PX0 + R(.5, 2.5), PY0 + R(.6, 8.6); q = R(.16, .30); g.lathe([(q, .27), (.02, .275)][::-1] if False else [(0.01, .275), (q, .27)][::-1], mix(LEAF, C('#9ac07a'), R(0, .5)), 9, (a, b, z), a0=R(0, 6), a1=None, var=.05); i % 3 == 0 and g.lathe([(.03, .28), (.12, .33), (.09, .42), (.02, .45)], C('#f0b8c8'), 7, (a + .05, b, z), var=.05)
     for k in range(3): g.lathe([(.16, .28), (.10, .36), (.05, .44), (.22, .58), (.24, .62), (.18, .60), (.02, .56)], mix(pl, WHITE, .5), 10, (GX, PY0 + 2.0 + k * 2.6, z)); g.mark(f'jet{k}', GX, PY0 + 2.0 + k * 2.6, z + .62)
     # two square gardens, cut in four the way gardens in stories are
@@ -104,7 +105,7 @@ def terrace(g, flags, archwall, rugflat, steps):
         g.add([(a, c, z + .10), (b, c, z + .10), (b, d, z + .10), (a, d, z + .10)], [(0, 1, 2, 3)], mix(C('#a9885c'), LEAF, .45), var=.03, blotch=.12); g.colbox((mx, my, z), (b - a, d - c, .5))
         for u0, u1, v0, v1 in ((a, b, c - .12, c + .12), (a, b, d - .12, d + .12), (a - .12, a + .12, c, d), (b - .12, b + .12, c, d)): g.box(((u0 + u1) / 2, (v0 + v1) / 2, z + .12), (max(.24, u1 - u0), max(.24, v1 - v0), .42), mix(pl, WHITE, .3), .04, cell=1.5)
         for u0, u1, v0, v1 in ((mx - .62, mx + .62, c, d), (a, b, my - .62, my + .62)): g.add([(u0, v0, z + .17), (u1, v0, z + .17), (u1, v1, z + .17), (u0, v1, z + .17)], [(0, 1, 2, 3)], MARB[2], var=.02)
-        star(g, mx, my, z + .12, .95, .38, .26); g.colbox((mx, my, z + .3), (1.6, 1.6, .5))
+        star(g, mx, my, z + .12, .95, .38, .26); basin(g, mx, my, z + .12, .95, .38, .26); g.mark(f'wet{7 + bi}', mx, my, z + .38, .95 * .84)
         for sx in (-1, 1):
             for sy in (-1, 1):
                 cx, cy = mx + sx * (b - a) * .29, my + sy * (d - c) * .29; orange(g, cx, cy, z + .1, R(2.6, 3.1)); cypress(g, mx + sx * (b - a) * .455, my + sy * (d - c) * .43, z + .1, R(5.4, 6.6))
@@ -114,7 +115,7 @@ def terrace(g, flags, archwall, rugflat, steps):
     for i in range(9):
         q = TX0 + 2.0 + i * 3.7
         with g.at(q, Y1 - .05, 5.6): P = keel(2.3, 5.4, 10); g.add([(p, -.015, h_) for p, h_ in P], [tuple(range(len(P)))], w * .80, var=0); alfiz(g, 2.3, 5.4, 0, w, 0, 0, .26, .13)
-    G0, G1 = 11.5 - .8 - TX0, 11.5 + .8 - TX0; rail(g, TX0 + .2, Y1 + .22, AX - 3.45, Y1 + .22, z, gap=(G0 - .2, G1 - .2)); rail(g, TX0 + .22, TY - .3, TX0 + .22, Y1 + .3, z)
+    G0, G1 = 11.5 - .8 - TX0, 11.5 + .8 - TX0; rail(g, TX0 + .2, Y1 + .22, AX - 3.45, Y1 + .22, z, gap=(G0 - .2, G1 - .2)); sidegate(g, archwall, TX0 + .22, 96.4, z); rail(g, TX0 + .22, TY - .3, TX0 + .22, Y1 + .3, z, gap=(TY - .3 - 98.2, TY - .3 - 94.6))
     steps(g, 11.5, 83.9, Y1 + .12, 10.4, z, 1.35, MARB[1]); g.box((11.5, 86.1, 9.9), (1.5, 4.2, 1.2), w, .05, cell=1.4) ; [g.box((11.5 + s * .74, 86.0 + k * .7, 11.35 + k * .366), (.16, .78, .62), mix(w, WHITE, .2), .03, cell=9, solid=True) for s in (-1, 1) for k in (-2.4, -1.4, -.4, .6, 1.6, 2.6)]          # the way up for people who have come along the top of the wall
     vine(g, [(-9.5, Y1 - .2, 10.4), (1.6, Y1 - .2, 9.6), (4.8, Y1 - .2, 11.0), (16.2, Y1 - .2, 10.2)], 1.0)
     # garden walls either side of the gate, with the drums of the palace coming up behind them
@@ -125,7 +126,8 @@ def terrace(g, flags, archwall, rugflat, steps):
             with g.at(q, TY + .4, z): lit = i % 2 == 0; P = keel(1.35, 2.7, 10, 0, .45); g.add([(p, -.015, h_) for p, h_ in P], [tuple(range(len(P)))], mix(C('#4a6a86'), LAPIS, .3) if lit else c * .82, glow=.75 if lit else 0, var=0); lit and bars(g, [(-.67, .45), (.67, .45), (.67, 2.3), (-.67, 2.3)], -.03, mix(SEAG, WOOD, .5), .22); alfiz(g, 1.35, 2.7, 0, c, 0, .45, .24, .10, tile=GLAZE if lit else LAPIS)
         m = int((b - a) / 1.0)
         for i in range(m): q = a + (b - a) * (i + .5) / m; g.prism([(q - .32, z + 4.5), (q + .32, z + 4.5), (q + .22, z + 4.78), (q, z + 5.02), (q - .22, z + 4.78)], TY + .45, TY + .8, c, mix(c, WHITE, .5))
-    g.box((TX1 + .05, (Y1 + TY) / 2, z + 1.2), (.44, TY - Y1 + .6, 4.6), w, .05, cell=1.6, blotch=.06, solid=True); g.colbox((TX1 + .05, (Y1 + TY) / 2, z + 4), (.44, TY - Y1 + .6, 5)); g.box((TX1 + .05, (Y1 + TY) / 2, z + 3.55), (.6, TY - Y1 + .6, .14), mix(w, WHITE, .4), .03, cell=2.); vine(g, [(TX1 - .2, 92.5, z + 2.4), (TX1 - .2, 97.4, z + 2.8), (TX1 - .2, 102.6, z + 2.3)], .9)
+    for a, b in ((Y1 - .3, 94.6), (98.2, TY + .3)): g.box((TX1 + .05, (a + b) / 2, z + 1.2), (.44, b - a, 4.6), w, .05, cell=1.6, blotch=.06, solid=True); g.colbox((TX1 + .05, (a + b) / 2, z + 4), (.44, b - a, 5)); g.box((TX1 + .05, (a + b) / 2, z + 3.55), (.6, b - a, .14), mix(w, WHITE, .4), .03, cell=2.)
+    g.box((TX1 + .05, 96.4, z - .8), (.44, 3.6, 1.55), w, .03, cell=1.6, solid=True); sidegate(g, archwall, TX1 + .05, 96.4, z); vine(g, [(TX1 - .2, 92.5, z + 2.4), (TX1 - .2, 97.4, z + 2.8), (TX1 - .2, 102.6, z + 2.3)], .9)
     # a round pavilion at the top of the avenue: four pillars, a gilt lid and a seat all the way round
     def bench(a): a0, a1 = a + .10, a + TAU / 8 - .10; P = [(r * math.cos(q), r * math.sin(q)) for q in (a0, (a0 + a1) / 2, a1) for r in (1.72, 2.2)]; g.add([(p, q, .62) for p, q in P] + [(p, q, .2) for p, q in P], [(0, 1, 3, 2), (2, 3, 5, 4), (0, 2, 8, 6), (2, 4, 10, 8), (3, 1, 7, 9), (5, 3, 9, 11)], mix(c, SAND, .2)); g.colbox((1.95 * math.cos((a0 + a1) / 2), 1.95 * math.sin((a0 + a1) / 2), .4), (.7, .7, .5))
     with g.at(AX, 98.6, z):
@@ -141,7 +143,7 @@ def terrace(g, flags, archwall, rugflat, steps):
     g.mark('pavilion', AX, 97.2, z + .2, 0)
     for x, y in ((GX - 3.2, 90.1), (GX + 3.2, 90.1), (GX - 3.2, 101.9), (GX + 3.2, 101.9), (-13.6, 90.0), (-13.6, 102.4), (19.0, 90.0), (19.0, 102.4), (27.6, 91.0), (27.6, 103.4)): standard(g, x, y, z, 2.9, 1.25)
     for x, y in ((-6.4, 104.7), (12.4, 104.7), (17.6, 104.7), (-11.4, 104.7), (22.6, 104.7), (27.2, 104.6)): pot(g, x, y, z, .42, plant=True)
-    for x, y, h in ((26.6, 89.9, 6.6), (27.9, 99.4, 7.4), (-13.8, 95.2, 7.0)): palm(g, x, y, z, h, (R(-.6, .6), R(-.6, .2)))
+    for x, y, h in ((26.6, 89.9, 6.6), (27.9, 99.4, 7.4), (-13.9, 100.3, 7.0)): palm(palms, x, y, z, h, (R(-.6, .6), R(-.6, .2)))
     g.mark('terrace', 6.8, 90.0, z, 0); g.mark('front', GX, TY - 2.8, z, math.pi)
     c = mix(LIME, WHITE, .3)
     with g.at(AX, 98.6, z): bench(TAU / 8 + TAU / 16)      # and one across the back, where you can see over the fountain to the city and the sea. Last, so that the dice fall the same way for everything else

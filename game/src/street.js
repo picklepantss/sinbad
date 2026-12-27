@@ -19,6 +19,9 @@ yunus worry: I’ve got *customers.*`],
 ['@serve', `yunus happy: You sit down, and it comes to you. That’s the whole of the business.
 T think: What if I stand up?
 yunus dry: Then it comes to somebody *else.*`],
+['@serve dune', `yunus dry: We’re carrying them by *hand* today. Don’t *ask.*
+T wonder: Where are all the *trays?*
+yunus sly: I’d have a look at the *dune,* if I were looking.`],
 ['@serve by:badr', `yunus sly: He tells me it’s a beautiful night. *Every* afternoon.`],
 ['>mosque', `yunus calm: I’ve left the pot on the wall. If anybody’s thirsty, they know what it’s *for.*`],
 ['came', `yunus happy: I sat down again last night. That’s twice. It’s turning into a *habit.*`],
@@ -91,6 +94,9 @@ T wonder: Which half?
 nawal dry: Bits of *both.*`],
 ],
 nuri: [
+['@carpet dune h>14', `nuri worry: Four trays went past my window at lunch.
+T wonder: With *legs?*
+nuri worry: *Eight.*`],
 ['@carpet', `nuri calm: This one’s three hundred years old. That one’s from Tuesday.
 T wonder: Which is better?
 nuri worry: *Shhh.* They’re next to each *other.*`],
@@ -250,6 +256,12 @@ salim happy: He uses a lot of *garlic.*`],
 ['came', `salim happy: He took five puddings up to that tree, and he brought home *none.* He’s been singing to the *onions.*`],
 ],
 shukri: [
+['@kettle dune', `shukri worry: I had *four* trays this morning.
+T sly: …What do they look *like?*
+shukri think: *Round.*`],
+['@kettle shone', `shukri wonder: I never polish them. And *look* at them.
+T calm: …Perhaps it’s the *sand.*
+shukri think: What *sand?*`],
 ['@kettle', `shukri worry: Taste that. What does it *need?*
 > T sip 2
 T think: …*Salt?*

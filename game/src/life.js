@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons.js';
 import { Ways, along } from './ways.js';
-import { HOMES, HOME, PLACES, ROUNDS, DAYS, PACE, FREE, VISITS } from './days.js';
+import { HOMES, HOME, PLACES, ROUNDS, DAYS, PACE, FREE, DUNE, DUNEFREE, VISITS } from './days.js';
 import { damp, dampAng, clamp, smooth } from './body.js';
 import { lamps } from './paint.js';
 import { bytes } from './world.js';
@@ -24,20 +24,23 @@ export class Life {
   constructor(G) { this.G = G; this.on = false; this.h = 5.6; this.days = 1; this.rate = 1; this.t = 0; this.met = new Set(); this.taken = new Map(); this.budget = 0; this.pairT = 0; this.glow = new Float32Array(32); }
   get abs() { return this.days * 24 + this.h; }
   // seconds to the hour. The night is shorter: most people spend it asleep
-  secs(h = this.h) { return h >= 22 || h < 4.4 ? 26 : 50; }
+  secs(h = this.h) { return h >= 22 || h < 4.4 ? 26 : h > 17.2 && h < 19.6 ? 76 : 50; }           // nobody hurries a sunset
   fetch() {
     return this.got ??= (async () => { const J = async n => { const r = await fetch('./assets/' + n); if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }, [m, w] = await Promise.all([J('neighbours.model.json'), J('ways.json')]); this.G.make.more(await new GLTFLoader().parseAsync(await bytes(m.gz), '')); this.ways = new Ways(w, await bytes(w.gz)); })().catch(e => { this.got = null; throw e; });
   }
-  async start(h = 5.6) {
+  // still: the clock waits. night: a night out of the story, with its own sky, and everybody it needs already where it wants them
+  async start(h = 5.6, day = this.days, o = {}) {
     await this.fetch(); const { G } = this, { W, folk } = G, L = folk.list;
     if (!this.cast) {
       this.cast = 1; for (const n in NEW) { const q = folk.at(n, [0, 1.2, 0], 'idle', 0, { r: 2.4, met: true }); q.name = NEW[n]; } this.props(); W.palace.k = W.palace.wk = 0;
       this.doors = Object.fromEntries(Object.entries(HOMES).map(([n, o]) => [n, o.d === undefined ? null : W.doors.list[o.d]])); this.doors.mosque = { x: 6.2, y: 5.2, z: -39.55, yaw: 0, w: 1.4, fake: 'curtain' }; this.doors.palace = { x: 4.39, y: 13.1, z: -107.5, yaw: 0, w: 1.3, fake: 'wicket' }; this.byDoor = new Map(Object.entries(this.doors).map(([n, d]) => [d, n])); this.byDoor.set(W.doors.list[15], 'sabir');
-      for (const n in L) if (n !== 'camel') { const q = L[n]; q.met = true; q.inner = 0; q.desk ??= { x: q.x, z: q.z, y: q.y, yaw: q.yaw, act: q.base }; q.L = { n, legs: [], in: null, k: 0, v: 0, off: .2, side: .22 + .22 * random(), dodge: 0, pace: (PACE[n] || 1.25) * (.95 + .1 * random()), jit: (random() - .5) * .16, seat: null, place: '' }; }
+      for (const n in L) if (n !== 'camel') { const q = L[n]; q.met = q.met || !o.shy; q.yard ??= q.inner; q.inner = 0; q.desk ??= { x: q.x, z: q.z, y: q.y, yaw: q.yaw, act: q.base }; q.L = { n, legs: [], in: null, k: 0, v: 0, off: .2, side: .22 + .22 * random(), dodge: 0, pace: (PACE[n] || 1.25) * (.95 + .1 * random()), jit: (random() - .5) * .16, seat: null, place: '' }; }
       L.ghali.p.limp = 1; L.idris.asleep = 0; this.lights = new Lights(this); this.line = new Line(this);
     }
-    this.on = true; folk.night = false; G.pocket.wantAjar = 1; G.pocket.opened = 1; G.pocket.night = 0; this.set(h);
+    this.on = true; this.stopped = !!(o.still || o.night); this.sky = !o.night; for (const n in L) if (L[n].L?.held === 'story') L[n].L.held = 0; if (!o.night) { folk.night = false; if (!o.shy) G.pocket.wantAjar = G.pocket.opened = 1; G.pocket.night = 0; } this.set(h, day); if (o.night) for (const n in L) if (L[n].L && !NEW[n]) this.lend(n);
   }
+  // somebody has a part in the story tonight. It puts them where it wants them
+  lend(n) { const q = this.G.folk.list[n], S = q.L; this.free(q); Object.assign(S, { held: 'story', in: null, balcony: null, low: null, legs: [], round: null, stop: null, place: '', to: null, lead: null }); Object.assign(q, { hidden: false, away: false, asleep: 0, sits: false, x: q.desk.x, y: q.desk.y, z: q.desk.z, yaw: q.desk.yaw }); q.p.act = q.base = q.desk.act; q.p.speed = 0; }
   // things people carry about with them
   props() {
     const { W, folk } = this.G, L = folk.list, mat = this.paint = W.wood, col = h => new THREE.Color(h), solid = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 4), k = col(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b, .05], i * 4); g.setAttribute('color', new THREE.BufferAttribute(a, 4)); g.attributes.uv.array.fill(0); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }, lathe = (P, c, n = 14) => solid(new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n), c); this.solid = solid; this.lathe = lathe;
@@ -51,7 +54,7 @@ export class Life {
   cup(p, on) { if (!p.cupG) { if (!on) return; const g = new THREE.Group(); g.add(this.lathe([[.001, 0], [.026, .002], [.030, .018], [.040, .062], [.034, .060], [.030, .050]], '#f2e6cc', 10), this.lathe([[.0335, .030], [.0375, .046]], '#b5422e', 10), this.lathe([[.031, .050], [.001, .051]], '#a8622c', 10)); p.attach('handR', g, 0, -.065 * p.h / 1.5, .035); g.rotation.set(1.65, 0, 0); p.cupG = g; } p.cupG.visible = !!on; }
   dot() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.22, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   // ---------------------------------------------------------------- what somebody means to do
-  plan(q) { return this.freed && FREE[q.n] || DAYS[q.n]; }
+  plan(q) { const d = this.dune && this.days % 2 === 1; return this.freed && (d && DUNEFREE[q.n] || FREE[q.n]) || d && DUNE[q.n] || DAYS[q.n]; }
   // the same people, with different days. Whatever they are doing now, it is on the new list as well
   change() { const L = this.G.folk.list; for (const n in FREE) { const q = L[n], S = q.L, k = this.index(q); S.k = k; S.due = this.days * 24 + this.plan(q)[k][0] - (this.h < this.plan(q)[0][0] ? 24 : 0); S.lead = null; } L.bahir.L.pace = 1.65; }
   want(q, name) { if (name === 'in:*') return 'in:' + VISITS[this.days % VISITS.length]; if (name[0] !== '~') return name; const [to, or] = name.slice(1).split('/'); return this.met.has(q.n) && !this.G.homeEve ? to : or || (HOME[q.n] ? 'home' : 'garden'); }
@@ -109,14 +112,16 @@ export class Life {
     const S = q.L; S.low = FRONT[to.act] ? [to.ax, to.ay, to.az] : null; q.p.act = q.base = to.act === 'eatUp' ? 'hold' : to.act; q.sits = !!S.low || to.act.startsWith('sit') || to.act === 'listen'; q.yaw = to.yaw; q.p.edge = /Edge|doze/.test(to.act) ? this.edge(to) : 0; if (to.desk) q.away = false; if (S.place === 'queue') this.line.join(q); else this.line.eat(q); if (S.place === 'fisher') q.asleep = 1; this.G.folk.i_ = 0; q.i = q.i || 0; if (S.place === 'chase') this.G.folk.kids.a = 0; this.onSettle && this.onSettle(q, S.place);
   }
   // set the clock, and everybody with it
-  set(h, day = this.days) { this.h = h; this.days = day; this.taken.clear(); this.line.clear(); const L = this.G.folk.list; for (const n in L) { const q = L[n]; if (!q.L) continue; const k = this.index(q); q.L.k = k; q.L.due = this.days * 24 + this.plan(q)[k][0] - (h < this.plan(q)[0][0] ? 24 : 0); q.L.seat = null; q.L.lead = null; q.talk = 0; q.keep = false; this.put(q, this.want(q, this.plan(q)[k][1])); } this.G.W.setDay(h); this.windows(9); }
+  set(h, day = this.days) { this.h = h; this.days = day; this.taken.clear(); this.line.clear(); const L = this.G.folk.list; for (const n in L) { const q = L[n]; if (!q.L) continue; const k = this.index(q); q.L.k = k; q.L.due = this.days * 24 + this.plan(q)[k][0] - (h < this.plan(q)[0][0] ? 24 : 0); q.L.seat = null; q.L.lead = null; q.talk = 0; q.keep = false; this.put(q, this.want(q, this.plan(q)[k][1])); } if (this.sky !== false) this.G.W.setDay(h, day); this.windows(9); }
   // ---------------------------------------------------------------- one moment of everybody
   tick(dt) {
-    if (!this.on) return; const { G } = this, { W } = G, L = G.folk.list; this.t += dt; const R = this.rate, s = this.secs(); if (!this.stopped) { this.h += dt * R / s; if (this.h >= 24) { this.h -= 24; this.days++; this.newDay && this.newDay(); } } W.setDay(this.h); this.budget = 2;
-    for (const n in L) { const q = L[n], S = q.L; if (!S || S.held === 'tag') continue; this.think(q, S); this.move(q, S, dt); }
+    if (!this.on) return; const { G } = this, { W } = G, L = G.folk.list; this.t += dt; const R = this.rate, s = this.secs(); if (!this.stopped) { this.h += dt * R / s; if (this.h >= 24) { this.h -= 24; this.days++; this.turn(); } } if (this.sky !== false) W.setDay(this.h, this.days); this.budget = 2;
+    for (const n in L) { const q = L[n], S = q.L; if (!S || S.held === 'tag' || S.held === 'tray') continue; this.think(q, S); this.move(q, S, dt); }
     this.line.tick(dt);
     this.windows(dt); this.palace(dt); this.shoes(L); this.carry(L); this.lights.tick(dt); if ((this.pairT -= dt) < 0) { this.pairT = .25; this.pass(L); }
   }
+  // midnight. Some of them have a different sort of day tomorrow, but they're asleep in both
+  turn() { const L = this.G.folk.list; for (const n of [...Object.keys(DUNE), 'bahir']) { const q = L[n], S = q?.L, D = q && this.plan(q); if (!S) continue; S.k = D.length - 1; S.due = (this.days - 1) * 24 + D.at(-1)[0]; S.lead = null; } }
   think(q, S) {
     if (S.held || S.called) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : this.bound(q), p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() * (this.easy ? max(1, this.rate / 1.1) : 1) + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
     if (S.place === 'queue' && this.line.holds(q)) return;
@@ -127,7 +132,7 @@ export class Life {
   look(q, name) { const S = q.L, seat = S.seat, to = this.dest(q, name); if (S.seat !== seat) { this.taken.delete(S.seat); S.seat = seat; } if (to.d) return this.step(to.d); if (to.k === 'round') { const s = this.roundAt(to, 0); return [s.x, s.y, s.z]; } if (to.k === 'wick') return [to.pts[0][1], this.floor(to.pts[0][1], to.pts[0][2]), to.pts[0][2]]; return [to.ax, to.ay, to.az]; }
   seen(q, r = 46) { if (this.G.in.at) return false; const c = this.G.camera.position; return hypot(c.x - q.x, c.z - q.z) < r; }
   // is anybody going to notice whether this one is drawn?
-  unseen(q, cam) { const S = q.L; if (!S) return false; const p = cam.position, dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz; if (d2 > 64 * 64) return true; if (d2 < 1.5 && abs(q.y + q.p.h * .62 - p.y) < q.p.h * .7) return true; if (d2 > 64) { cam.getWorldDirection(V); if (dx * V.x + dz * V.z < -3.5) return true; } if (p.z > -20 && p.y < 11 && q.z < -44) return true; if (p.y < 10.5 && p.z < -46 && p.z > -84 && p.x < 17 && q.z > -36) return true; if (p.x > 18 && p.z < -46 && p.z > -86 && q.x < 16 && q.z > -84) return true; return false; }
+  unseen(q, cam) { const S = q.L; if (!S) return false; const p = cam.position, dx = q.x - p.x, dz = q.z - p.z, d2 = dx * dx + dz * dz, far = S.far || 64; if (d2 > far * far) return true; if (d2 < 1.5 && abs(q.y + q.p.h * .62 - p.y) < q.p.h * .7) return true; if (d2 > 64) { cam.getWorldDirection(V); if (dx * V.x + dz * V.z < -3.5) return true; } if (S.far) return false; if (p.z > -20 && p.y < 11 && q.z < -44) return true; if (p.y < 10.5 && p.z < -46 && p.z > -84 && p.x < 17 && q.z > -36) return true; if (p.x > 18 && p.z < -46 && p.z > -86 && q.x < 16 && q.z > -84) return true; return false; }
   move(q, S, dt) {
     const p = q.p, leg = S.legs[0]; S.fast = this.rate > 1 ? min(this.easy ? 1.1 : 3.2, this.rate) : 1; if (!leg) { if (S.round && !q.talk) this.round(q, S); else if (q.away) { p.speed = 0; S.v = 0; } if (q.away && !S.in && !S.round) this.rest(q, S, dt); return; }
     if (this[leg.k](q, S, leg, dt)) { S.legs.shift(); if (!S.legs.length) { S.lead = null; S.arr = this.abs; if (!S.round) p.speed = 0; } }

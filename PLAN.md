@@ -84,7 +84,7 @@ The light is lit, you go to bed, and in the morning everybody has things to do. 
 them has a body of their own (from Bulbul, who is under a metre, to Siraj, who can light lamps without a ladder), a walk, a
 trade, friends, and a day. They get up, bake, go to school, fetch water, go to the mosque, eat, quarrel, nap, drink tea and go
 home, and each of them is somewhere at any moment, whether anybody is looking or not. A day and its night take about
-seventeen minutes, and the small hours go by twice as fast as the rest.
+eighteen minutes, and the small hours go by twice as fast as the rest.
 
 - **Knock**, and you are asked in: tea, a story, and one thing in the room you can have a go at. If they are out, the neighbours
   shout for them and they come running home, straight past you, and open the door as if they'd been in all along. The only times
@@ -125,6 +125,41 @@ old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree
   somebody's face is never taken from inside a wall: if there is no room to stand there, there is no close look.
 - **No conversation twice in a row**, and what people say depends on whether they know you, whether you have asked them to the
   tree, whether you have crept in, and what time it is.
+
+## Round the town: a country without a fence
+There are no invisible walls. **If you can see it, you can go there**: off either end of the quay, up the bank behind the old
+town, over the back wall of the palace, into the sea. If you walk or swim for ever, the world folds and you find that the
+palace is in front of you again. Nobody is turned round, nothing goes dark, no voice says "I should go back".
+
+- **West**, right next to the last houses: the well under its tree, and then the great dunes. From the top of the highest one
+  you can see the whole town at once, and there is nothing to do there but sit.
+- **East**: palm gardens, a stream, a pool, a hut with a good deal of shade in it.
+- **Behind**: a dry white plain with a door standing in the middle of it. Only a door. (Knock.)
+- **Far out**: a ship, on its side, with a goat at the bow; and somebody's tent, with the fire lit and the tea on.
+- **Dunes are for sliding down.** Nothing says so. Every other afternoon four children are doing it, on four tea trays, where
+  you can see them from the end of the quay. The brass winks in the sun.
+
+### What is underfoot
+Nine floors, painted by our own program, and none of them everywhere: sand and trodden earth on the quay, round cobbles in the
+stair street, plain big slabs in the square with star tiles only round its fountain, brick in the lanes of the old town, marble
+for the Sultan, clay on the roofs. The grander the floor, the smaller the piece of it. Sand blows over all of them at the edges.
+
+### The evenings are not all the same
+One goes orange-red from top to bottom, with everything in front of it dark. The next is rose. The third is almost brown-black at
+the top and amber along the sea, with a single long black cloud. And after each of them the sky turns teal, and the first stars
+are big enough to have points. The sun goes down slowly on purpose. Nothing jumps.
+
+### Room to breathe (شرح)
+One thing to look at in any direction, and quiet round it. Lines only where an edge matters. A street should end in sky, sea
+or sand, never in another street. What you see from the square (a dune, a dome, a mast) should be somewhere you can walk to.
+
+### Rules the desert taught us
+- **An empty place needs somebody already having a good time in it.** Then it's an invitation and not a gap.
+- **Let the light point.** A wink of brass on a far ridge does more than any arrow.
+- **A machine should look for the traps**, because a person only finds the one they fall into (`tests/open.cjs`).
+- **Show the faces, then cut.** When Karim is counting to three you want to see him count. When you go, there is no time to look
+  at anybody's face.
+- **The same sums for everybody.** The children slide by the same rules as you do, so a race is a race, and sometimes you lose.
 
 ## Does it belong in the tale?
 Port Marjan is not a real place in a real year, and nobody is checking dates. The test is a feeling:

@@ -25,6 +25,35 @@ def own(f):
         finally: lib.rng = keep
     return w
 
+# ---------------------------------------------------------------- what is underfoot. The patterns are painted in paint.py; here they are only laid
+KINDS = {k: i for i, k in enumerate(('earth', 'ripples', 'cobbles', 'brick', 'stars', 'marble', 'harbour', 'paving', 'clay'))}
+def lay(g, V, F, kind, wear=0., tint=(1, 1, 1)):
+    """A piece of floor. `wear`, for every corner: 0 as it was laid, one half and trodden earth has covered it, 1 and the desert has."""
+    g.add(V, F, np.asarray(tint, float) * .955, sway=KINDS[kind] / 16, glow=np.clip(np.broadcast_to(np.asarray(wear, float), len(V)), 0, 1), var=0, blotch=.05)
+def floorplan(g, xs, ys, z, base, zones=(), sand=None, step=1.05, hole=None, tint=(1, 1, 1)):
+    """A flat place with more than one kind of ground in it. zones: (kind, how far inside it a point is, how softly it stops); the last one that applies wins, and where two meet there is earth."""
+    def cuts(P): return np.array(sorted({round(float(q), 4) for a, b in zip(P[:-1], P[1:]) for q in np.linspace(a, b, max(1, round((b - a) / step)) + 1)}))
+    X, Y = cuts(xs), cuts(ys); sand = sand or (lambda x, y: 0.); at = {}
+    def corner(k, x, y):
+        w = 0. if k < 0 or not zones[k][2] else .5 * (1 - float(smooth(0, zones[k][2], zones[k][1](x, y))))
+        for q, (kind, d, soft) in enumerate(zones):
+            if q > k and soft: w = max(w, .5 * (1 - float(smooth(0, soft, -d(x, y)))))
+        return max(w, sand(x, y))
+    for i in range(len(X) - 1):
+        for j in range(len(Y) - 1):
+            cx, cy = (X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2
+            if hole and hole(cx, cy): continue
+            k = max([q for q, (_, d, _) in enumerate(zones) if d(cx, cy) > 0], default=-1); V, W, F, ix = at.setdefault(k, ([], [], [], {})); f = []
+            for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                if (a, b) not in ix: ix[a, b] = len(V); V.append((X[a], Y[b], z)); W.append(corner(k, X[a], Y[b]))
+                f.append(ix[a, b])
+            F.append(tuple(f))
+    for k, (V, W, F, _) in at.items(): lay(g, V, F, base if k < 0 else zones[k][0], W, tint)
+def floordisc(g, x, y, z, r0, r1, kind, wear=None, seg=30, step=.9, tint=(1, 1, 1), f=lambda a: 1.):
+    """The same, round."""
+    m = max(1, round((r1 - r0) / step)); P = [(x + (r0 + (r1 * f(a) - r0) * j / m) * math.cos(a), y + (r0 + (r1 * f(a) - r0) * j / m) * math.sin(a), z) for j in range(m + 1) for a in np.arange(seg) * TAU / seg]
+    lay(g, P, [(j * seg + i, (j + 1) * seg + i, (j + 1) * seg + (i + 1) % seg, j * seg + (i + 1) % seg) for j in range(m) for i in range(seg)], kind, 0. if wear is None else [wear(a, b) for a, b, _ in P], tint)
+
 def keel(w, h, n=8, x=0, z=0, p=.34):
     """The arch everything here is cut to: broad shoulders, and then a point."""
     return arch(w, h - w / 2 * p * .55, n, p, x, z)
@@ -366,6 +395,13 @@ def star(g, x, y, z, r, hh=.5, water=.36, bowl=True):
     g.add(np.r_[ring(.87, water), [[x, y, z + water]]], [(i, (i + 1) % 16, 16) for i in range(16)], C('#4fb0b4'), var=0)
     for i in range(16): P, Q = ring(1.006, .06), ring(1.006, hh - .16); a, b, c, d = P[i], P[(i + 1) % 16], Q[(i + 1) % 16], Q[i]; m = (a + b + c + d) / 4; g.add([(a + d) / 2 * .3 + m * .7, (a + b) / 2 * .8 + m * .2, (b + c) / 2 * .3 + m * .7, (c + d) / 2 * .8 + m * .2], [(0, 1, 2, 3)], mix(GOLD, WHITE, .4), var=0, blotch=0)
     if bowl: s = r / 2.5; g.lathe([(.50 * s, 0), (.34 * s, .12), (.16 * s, water + .06), (.20 * s, water + .12), (.74 * s, water + .30), (.80 * s, water + .36), (.70 * s, water + .33), (.05, water + .30)], pl, 16, (x, y, z)); [g.blob((x + .66 * s * math.cos(a), y + .66 * s * math.sin(a), z + water + .27), (.15 * s, .15 * s, .10), pl, 1, .02) for a in np.arange(8) * TAU / 8]
+
+def basin(g, x, y, z, r, hh=.5, water=.36, deep=.30):
+    """The same pool for getting into: a rim to climb over, a floor under the water, and the lotus in the middle."""
+    A = np.arange(16) * TAU / 16 + TAU / 32; f = max(.02, water - deep); hh = max(hh, .46); ring = lambda k, zz: np.array([[x + r * k * (1.0 if i % 2 else .80) * math.cos(a), y + r * k * (1.0 if i % 2 else .80) * math.sin(a), z + zz] for i, a in enumerate(A)])
+    L = [(1.03, -.05), (1.03, hh), (.87, hh), (.87, f)]
+    for (a, za), (b, zb) in zip(L[:-1], L[1:]): g.solid(np.r_[ring(a, za), ring(b, zb)], [(i, (i + 1) % 16, 16 + (i + 1) % 16, 16 + i) for i in range(16)])
+    g.solid(np.r_[ring(.87, f), [[x, y, z + f]]], [(i, (i + 1) % 16, 16) for i in range(16)]); s = r / 2.5; g.colbox((x, y, z + (water + .30) / 2), (s * .95, s * .95, water + .30))
 
 def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
     for sx, sy, ww, dd in ((0, -1, w, t), (0, 1, w, t), (-1, 0, t, d - 2 * t), (1, 0, t, d - 2 * t)): g.box((sx * (w - t) / 2, sy * (d - t) / 2, z + h / 2 - .05), (ww, dd, h + .1), col, .04 if near else 0, cell=1.1 if near else 9)

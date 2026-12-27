@@ -5,11 +5,11 @@ import { wait, until } from './stage.js';
 import { damp, dampAng, smooth } from './body.js';
 const { sin, cos, PI, hypot, atan2, max, min } = Math, T = 'Tamra';
 export async function chase(G) {
-  const { W, player: P, goat: g, folk, say, talk, sound, appetite: A, stage, cam: C, tamra } = G, L = folk.list, near = (x, z) => hypot(P.pos.x - x, P.pos.z - z), dist = () => near(g.pos.x, g.pos.z), here = () => g.b.root.getWorldPosition(new THREE.Vector3()), hush = async () => { G.lineId++; stage.clear(); await wait(.05); };
+  const { W, player: P, goat: g, folk, say, talk, sound, appetite: A, stage, cam: C, tamra } = G, L = folk.list, near = (x, z) => G.in.at ? 99 : hypot(P.pos.x - x, P.pos.z - z), dist = () => near(g.pos.x, g.pos.z), here = () => g.b.root.getWorldPosition(new THREE.Vector3()), hush = async () => { G.lineId++; stage.clear(); await wait(.05); };
   G.tame = false; G.quiet = true; A.show = true; let idle = 0, nags = 0, on = true;
   const grab = (label, r) => new Promise(ok => { const o = G.thing({ label, near: here, r: r + .5, y: 4, go: () => { tamra.act = 'reach'; wait(.45).then(() => { if (tamra.act === 'reach') tamra.act = 'idle'; }); fin(); } }); let over = false; const fin = () => { if (over) return; over = true; G.unthing(o); ok(); }; until(() => { if (!over && dist() < r && Math.abs(P.pos.y - g.pos.y) < 2.6 && !P.locked) fin(); return over; }); });
   // if she wanders off he waits for her, and lets her know where he is
-  until(dt => { if (!on) return true; idle += dt; if (idle > 11 && dist() > 12) { idle = 0; sound.bleat(.16); if (++nags % 3 === 0 && !G.scripted) say(T, ['Where’s he got to?', 'I can hear him *chewing.*'][(nags / 3) % 2 | 0], 'think'); } return false; });
+  until(dt => { if (!on) return true; if (G.in.at) { idle = 0; return false; } idle += dt; if (idle > 11 && dist() > 12) { idle = 0; sound.bleat(.16); if (++nags % 3 === 0 && !G.scripted) say(T, ['Where’s he got to?', 'I can hear him *chewing.*'][(nags / 3) % 2 | 0], 'think'); } return false; });
   let scold = 9; until(dt => { if (!on) return true; scold += dt; if (scold > 14 && near(9.5, 9.5) < 4 && !G.scripted) { scold = 0; talk([[...['Sitti', 'I said bring the *goat.*', 'dry']], [T, 'He’s… on his way.', 'worry']]); } return false; });
   // ---- breakfast: oranges
   const o1 = A.put({ n: 'orange', at: [-22.4, 2.25, -8.0], crumb: '#f2a03c' }); g.place(W.ground, -22.4, -6.95, PI); g.stay('perch', PI); g.b.face.set('bliss'); let m = 0; until(dt => { if (g.act !== 'perch') return true; m -= dt; if (m < 0) { m = 1.1; g.b.chew = .7; dist() < 14 && sound.chew(); } return false; });
