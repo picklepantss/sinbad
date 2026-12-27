@@ -147,7 +147,9 @@ def camp(g, P):
             E = [f(.5 + s * .5, v) for v in np.linspace(.18, 1, 8)]; G_ = [[p[0] + s * .10, p[1], .02] for p in E]
             for i in range(7): q = [E[i], E[i + 1], G_[i + 1], G_[i]]; c = [hair, mix(pale, hair, .15), MADDER][[0, 1, 2, 1, 0, 1, 0][i]]; g.add(q, [(0, 1, 2, 3)], c, sway=[.02, .02, .0, .0]); g.add(q, [(3, 2, 1, 0)], c * .85, sway=[.02, .02, 0, 0])
             g.colbox((s * W * .51, .55, .7), (.16, 2.7, 1.5))
-        g.colbox((0, D * .43, .5), (W, .25, 1.2))
+        g.solid([[s * W / 2, *q] for s in (-1, 1) for q in ((.92, -.3), (.92, 1.24), (1.9, -.3), (1.9, .06))], BOXF)                                   # as far back as she can stand up straight, and the slope behind
+        hem = np.linspace(-D / 2, D / 2, 9); [g.eyebox((0, (a + b) / 2, (prof(a / D + .5) + prof(b / D + .5)) / 2 - .10), (W, b - a, abs(prof(a / D + .5) - prof(b / D + .5)) + .12)) for a, b in zip(hem, hem[1:])]      # you can't see through a tent
+        for s in (-1, 1): g.eyebox((s * W * .51, -.25, 1.72), (.14, 1.8, .7))
         for i, u in enumerate((0, 1 / 3, 2 / 3, 1)):
             px = (u - .5) * W; g.tube([(px, -D / 2 + D * .40, 0), (px, -D / 2 + D * .40, 2.36)], .045, WOOD, 6); g.tube([(px, -D / 2 + .02, 0), (px, -D / 2, 1.78)], .038, WOOD, 6); g.tube([(px, -D / 2, 1.74), (px * 1.08, -D / 2 - 1.7, .02)], .012, PALEW, 4); g.tube([(px * 1.08, -D / 2 - 1.68, .14), (px * 1.08, -D / 2 - 1.72, -.05)], .025, WOOD, 5)
         rugflat(g, -1.45, .20, -.015, 2.6, 1.7, C('#cf6248'), C('#f3e2b8'), C('#2f7488')); rugflat(g, 1.35, .28, -.010, 2.4, 1.6, C('#4c9a98'), C('#f3e2b8'), C('#c4583f'), .06)
@@ -231,7 +233,7 @@ def beaches(g, P, T):
         u = (i % 8 - 3.5) * .36; q = i // 8; c = mix(C('#9fb0b8'), C('#d8c5a8'), R(0, .6)); t = z + 1.44 - q * .55; g.add([(x + u, y - .02, t), (x + u + .05, y - .02, t - .12), (x + u + .02, y - .02, t - .27), (x + u + .06, y - .02, t - .36), (x + u - .06, y - .02, t - .36), (x + u - .02, y - .02, t - .27), (x + u - .05, y - .02, t - .12)], [tuple(range(7)), tuple(range(7))[::-1]], c, sway=[0, .1, .2, .25, .25, .2, .1], var=.03)
     basket(g, x + .9, y - .8, z, .30, .26, C('#9fb0b8')); coil(g, x - .9, y - .9, z, .34, 4)
     for q in ((-42.6, 26.0, 'palmA', .95), (-57.8, 19.4, 'palmB', 1.05), (-61.4, 22.6, 'palmA', 1.1), (-59.6, 21.0, 'palmC', 1.), (-72.5, 20.6, 'palmB', .9), (-48.6, 56.5, 'palmA', 1.), (-60.6, 58, 'palmB', 1.05), (-62.6, 71, 'palmA', .96), (-59.0, 92.4, 'palmB', 1.1), (-61.4, 94.8, 'palmA', 1.05),
-              (47.5, 15.6, 'palmB', 1.0), (58.6, 17.6, 'palmA', 1.08), (48.4, 19.8, 'palmC', 1.), (40.6, 90, 'palmB', 1.), (44, 95.5, 'palmA', 1.1), (118, 17, 'palmA', 1.), (121, 20.5, 'palmB', 1.05), (-22.5, 121, 'palmA', 1.1), (-25.8, 126, 'palmB', 1.05), (31, 118.5, 'palmA', 1.05), (33.6, 126.5, 'palmB', .95), (30.5, 137.5, 'palmA', 1.), (-24, 137, 'palmC', 1.1), (-17, 150, 'palmA', 1.08), (14, 156, 'palmB', 1.)):
+              (47.5, 15.6, 'palmB', 1.0), (58.6, 17.6, 'palmA', 1.08), (48.4, 19.8, 'palmC', 1.), (39.4, 94.9, 'palmB', 1.), (44, 95.5, 'palmA', 1.1), (118, 17, 'palmA', 1.), (121, 20.5, 'palmB', 1.05), (-22.5, 121, 'palmA', 1.1), (-25.8, 126, 'palmB', 1.05), (31, 118.5, 'palmA', 1.05), (33.6, 126.5, 'palmB', .95), (30.5, 137.5, 'palmA', 1.), (-24, 137, 'palmC', 1.1), (-17, 150, 'palmA', 1.08), (14, 156, 'palmB', 1.)):
         px, py, k, s = q
         if paths(px, py) < .9: print('   a palm in the way at', px, py)
         T.append((k, px, py, R(0, TAU), s)); g.colbox((px, py, H(px, py) + 1), (.5, .5, 2.2))
@@ -244,7 +246,7 @@ def beaches(g, P, T):
         px, py = R(-150, 130), R(12, 190); q = float(noise3([px, py, 0], .05, 40))
         if q < .22 or n >= 90 or land.rbox and math.hypot(px - land.PAN[0], py + land.PAN[1]) < 44 or paths(px, py) < 1.2 or -57 < px < 38 and 0 < py < 150 or 40 < px < 109 and 20 < py < 77: continue
         if H(px, py) > 9 or H(px, py) < 1.2: continue
-        n += 1; T.append(('scrub', px, py, R(0, TAU), R(.8, 1.5)))
+        n += 1; b = ('scrub', px, py, R(0, TAU), R(.8, 1.5)); 38 < px < 64 and 77 < py < 93.5 or T.append(b)                     # (not in anybody's front room)
 
 def build():
     seed(27); P = {}; T = []; G_ = [Geo(k) for k in ('well', 'door', 'ship', 'camp', 'garden', 'beach')]; wet = Geo('wet'); w, d, s, c, g, b = G_
@@ -263,4 +265,4 @@ if __name__ == '__main__':
         for e in ex: e.location = (0, 0, 0)
     cg = Geo('outside')
     for g in gs: cg.cF += [tuple(k + cg.cn for k in f) for f in g.cF]; cg.cV += g.cV; cg.cn += sum(len(v) for v in g.cV)
-    col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps]; export('outside', obs + [ow, col] + ex, P); print('  done', round(time.time() - t, 1), 's')
+    col = collider(cg); col.hide_render = True; eye = veil(gs, 'outside_eye'); P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps]; export('outside', obs + [ow, col, eye] + ex, P); print('  done', round(time.time() - t, 1), 's')

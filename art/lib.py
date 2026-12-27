@@ -61,15 +61,19 @@ class Geo:
         col = col * (1 + noise3(w, .55, 3)[:, None] * blotch + R(-var, var))
         flip = np.linalg.det(np.array(s.M[-1])[:3, :3]) < 0
         # (a sway of exactly 1 means: this is part of a door)
-        s.V.append(w); s.F += [tuple(int(i) + s.n for i in (q[::-1] if flip else q)) for q in f]; s.Col.append(np.clip(col, 0, 1))
-        s.Sw.append(np.ones(n) if leaf else np.minimum(np.broadcast_to(np.asarray(sway, float), n), .97).copy()); s.Gl.append(np.broadcast_to(np.asarray(glow, float), n).copy()); s.n += n
+        sides = [[], []]; seen = set()                                                                  # (cloth you can see from both sides: the back gets corners of its own)
+        for q in f: k = frozenset(int(i) for i in q); sides[k in seen].append(q); seen.add(k)
+        for f_ in sides:
+            if not f_ and s.n: continue
+            s.V.append(w); s.F += [tuple(int(i) + s.n for i in (q[::-1] if flip else q)) for q in f_]; s.Col.append(np.clip(col, 0, 1))
+            s.Sw.append(np.ones(n) if leaf else np.minimum(np.broadcast_to(np.asarray(sway, float), n), .97).copy()); s.Gl.append(np.broadcast_to(np.asarray(glow, float), n).copy()); s.n += n
         if solid: s.solid(v, f)
     def solid(s, v, f):
         v = s.xf(v); s.cV.append(v); s.cF += [tuple(int(i) + s.cn for i in q) for q in f]; s.cn += len(v)
     # ---- shapes
     def box(s, c, size, col, bevel=.04, cell=1.1, taper=0., edge=.16, solid=False, **k):
         """Chamfered block, centre c. Its chamfers are painted lighter: the dry highlight along an edge."""
-        cx, cy, cz = c; hx, hy, hz = (q / 2 for q in size); b = min(bevel, hx * .45, hy * .45, hz * .45); col = np.asarray(col, float)
+        cx, cy, cz = c; hx, hy, hz = (q / 2 for q in size); b = min(bevel, hx * .45, hy * .45, hz * .45); fn = col if callable(col) else None; col = np.asarray((.5, .5, .5) if fn else col, float)         # (a colour may be a rule: corners in, colours out)
         def lines(h): n = max(1, int(math.ceil((2 * h - 2 * b) / cell))); return np.linspace(-h + b, h - b, n + 1)
         ax = [lines(hx), lines(hy), lines(hz)]; H = [hx, hy, hz]
         def tp(p):
@@ -83,7 +87,7 @@ class Geo:
             return p, f
         for n in range(3):
             a, bb = (n + 1) % 3, (n + 2) % 3
-            for sg in (1, -1): p, f = grid(ax[a], ax[bb], a, bb, n, sg); s.add(tp(p), f, col, **k)
+            for sg in (1, -1): p, f = grid(ax[a], ax[bb], a, bb, n, sg); s.add(tp(p), f, fn(tp(p)) if fn else col, **k)
         if b > 0:
             hi = np.clip(mix(col, [1, 1, .97], edge), 0, 1)
             for n in range(3):                                                     # the twelve edges, lying along axis n
@@ -93,12 +97,12 @@ class Geo:
                         p = np.zeros((2 * len(L), 3)); p[:, n] = np.repeat(L, 2)
                         p[0::2, a] = sa * H[a]; p[0::2, bb] = sb * (H[bb] - b); p[1::2, a] = sa * (H[a] - b); p[1::2, bb] = sb * H[bb]
                         f = [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(L) - 1)]; f = outward(p, f)
-                        s.add(tp(p), f, hi, **k)
+                        s.add(tp(p), f, np.clip(mix(fn(tp(p)), np.array([1, 1, .97]), edge), 0, 1) if fn else hi, **k)
             for sx in (1, -1):
                 for sy in (1, -1):
                     for sz in (1, -1):
                         p = [[sx * hx, sy * (hy - b), sz * (hz - b)], [sx * (hx - b), sy * hy, sz * (hz - b)], [sx * (hx - b), sy * (hy - b), sz * hz]]
-                        s.add(tp(np.array(p)), outward(np.array(p), [(0, 1, 2)]), hi, **k)
+                        s.add(tp(np.array(p)), outward(np.array(p), [(0, 1, 2)]), np.clip(mix(fn(tp(np.array(p))), np.array([1, 1, .97]), edge), 0, 1) if fn else hi, **k)
         if solid: s.colbox(c, size)
     def colbox(s, c, size):
         cx, cy, cz = c; hx, hy, hz = (q / 2 for q in size)
@@ -191,19 +195,44 @@ def to_object(g, lamps=None):
         n = nt.nodes.new('ShaderNodeVertexColor'); n.name = 'Vcol'; n.layer_name = 'Col'; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = 1; nt.links.new(n.outputs[0], b.inputs[0])
     me.materials.append(mat); return ob
 
-def bake_ao(objs, dist=2.6, samples=48, tint='#5a5f9c', strength=.85, extra=()):
+def shade_at(ob):
+    """How much light reaches each corner of a mesh, 0 to 1."""
+    me = ob.data; a = me.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = a
+    for o in bpy.context.scene.objects: o.select_set(o == ob)
+    bpy.context.view_layer.objects.active = ob; bpy.ops.object.bake(type='AO')
+    n = len(me.vertices); ao = np.empty(n * 4, np.float32); me.color_attributes['AO'].data.foreach_get('color', ao); me.color_attributes.remove(me.color_attributes['AO']); return np.clip(ao.reshape(n, 4)[:, 0], 0, 1)
+
+def dig(ob, ao, under=None, reach=.45, low=.12, touch=.58):
+    """A corner that ended up inside something else sees no light at all, and drags the whole wall down with it. So ask again,
+    from a little way in, and keep a little of the dark, because two things are touching there. What is under the ground takes after
+    what is above it."""
+    me = ob.data; n, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); P = np.empty(n * 3); me.vertices.foreach_get('co', P); P = P.reshape(n, 3); L = np.empty(nl, np.int64); me.loops.foreach_get('vertex_index', L); T = np.empty(nf, np.int64); me.polygons.foreach_get('loop_total', T); N = np.empty(nf * 3); me.polygons.foreach_get('normal', N); N = N.reshape(nf, 3)
+    f = np.repeat(np.arange(nf), T); S = np.r_[0, np.cumsum(T)[:-1]]; buried = ao < low; hit = np.zeros(nf, bool); np.logical_or.at(hit, f, buried[L]); k = hit[f]
+    c = np.add.reduceat(P[L], S) / T[:, None]; d = c[f] - P[L]; Q = (P[L] + d * np.minimum(.45, reach / np.maximum(np.linalg.norm(d, axis=1), 1e-6))[:, None] + N[f] * .03)[k]; t = T[hit]; s = np.r_[0, np.cumsum(t)[:-1]]
+    if len(t):
+        got = np.zeros(n)
+        for side in (1, -1):                                                                             # (and from behind, in case somebody hung it up the wrong way round)
+            m2 = bpy.data.meshes.new('dig'); m2.from_pydata((Q if side > 0 else Q - N[f][k] * .06).tolist(), [], [tuple(range(a, a + b))[::side] for a, b in zip(s, t)]); o2 = bpy.data.objects.new('dig', m2); bpy.context.collection.objects.link(o2); m2.materials.append(ob.data.materials[0]); bpy.context.view_layer.update()
+            q = shade_at(o2); bpy.data.objects.remove(o2); np.maximum.at(got, L[k], q)
+        ao = np.where(buried, np.maximum(ao, np.minimum(got, touch)), ao)
+    far = buried & (ao < low); far = far | under(P) if under else far
+    for _ in range(4):
+        w = (~far)[L].astype(float); a = np.add.reduceat(ao[L] * w, S); b = np.add.reduceat(w, S); ok = (b > 0)[f] & far[L]
+        if not ok.any(): break
+        u = np.zeros(n); v = np.zeros(n); np.add.at(u, L[ok], (a / np.maximum(b, 1))[f][ok]); np.add.at(v, L[ok], 1.); g = v > 0; ao = np.where(g, u / np.maximum(v, 1), ao); far &= ~g
+    return ao
+
+def bake_ao(objs, dist=2.6, samples=48, tint='#5a5f9c', strength=.85, extra=(), soft=False, under={}):
     """Bake shade into the colours: where light cannot reach, the paint goes violet-blue."""
     t = time.time(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_denoising = False
     if sc.world is None: sc.world = bpy.data.worlds.new('w')
     sc.world.light_settings.distance = dist; sc.render.bake.target = 'VERTEX_COLORS'; tint = C(tint)
     for ob in objs:
-        me = ob.data; a = me.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = a
-        for o in bpy.context.scene.objects: o.select_set(o == ob)
-        bpy.context.view_layer.objects.active = ob; bpy.ops.object.bake(type='AO')
-        n = len(me.vertices); ao = np.empty(n * 4, np.float32); me.color_attributes['AO'].data.foreach_get('color', ao); ao = np.clip(ao.reshape(n, 4)[:, 0], 0, 1)
+        me = ob.data; n = len(me.vertices); ao = shade_at(ob)
+        if soft: ao = dig(ob, ao, under.get(ob.name), touch=1. if ob.name in under else .58)              # (big plain walls out in the sand stay plain)
         c = np.empty(n * 4, np.float32); me.color_attributes['Col'].data.foreach_get('color_srgb', c); c = c.reshape(n, 4)
         k = (1 - smooth(.05, .92, ao)) * strength; c[:, :3] = c[:, :3] * (1 - k[:, None]) + c[:, :3] * tint * 1.02 * k[:, None]
-        me.color_attributes['Col'].data.foreach_set('color_srgb', c.ravel()); me.color_attributes.remove(me.color_attributes['AO']); me.color_attributes.active_color = me.color_attributes['Col']
+        me.color_attributes['Col'].data.foreach_set('color_srgb', c.ravel()); me.color_attributes.active_color = me.color_attributes['Col']
     print(f'  shade baked in {time.time() - t:.1f}s')
 
 def veil(gs, name):

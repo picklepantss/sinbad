@@ -69,14 +69,14 @@ def tower(g, x, y, r, zb, zt, col, teeth=9, skirt=.35):
         a = i / teeth * TAU
         with g.at(x + (r - .04) * math.cos(a), y + (r - .04) * math.sin(a), zt, rz=a + Z_): g.prism([(-.3, .42), (.3, .42), (.3, .78), (.17, .98), (0, 1.08), (-.17, .98), (-.3, .78)], -.17, .17, col, mix(col, WHITE, .45))
 
-def archwall(g, x0, x1, z0, z1, w, h, y0, y1, col, inner=None, cx=0., pointed=.3, solid=True):
-    """A thick wall with an arched way through it."""
+def archwall(g, x0, x1, z0, z1, w, h, y0, y1, col, inner=None, cx=0., pointed=.3, solid=True, out=False):
+    """A thick wall with an arched way through it. (out: whether the light gets at the inside of the arch. In a gate it shouldn't)"""
     A = arch(w, h, 16, pointed, cx, z0)[1:]; A = A[1:]; inner = col if inner is None else inner; A = [(cx + w / 2, z0)] + A + [(cx - w / 2, z0)]
     for y, sg in ((y0, 1), (y1, -1)):
         for a, b in ((x0, cx - w / 2), (cx + w / 2, x1)):
             n, m = max(1, round((b - a) / .9)), max(1, round((z1 - z0) / .9)); v = [[a + (b - a) * i / n, y, z0 + (z1 - z0) * j / m] for i in range(n + 1) for j in range(m + 1)]; f = [(i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1)[::sg] for i in range(n) for j in range(m)]; g.add(v, f, col, blotch=.06)
         for (a, za), (b, zb) in zip(A[1:-1], A[2:-1]): v = [[b, y, zb], [a, y, za], [a, y, z1], [b, y, z1]]; g.add(v, [(0, 1, 2, 3)[::sg]], col, var=0, blotch=.06)
-    for (a, za), (b, zb) in zip(A[:-1], A[1:]): g.add([[a, y0, za], [b, y0, zb], [b, y1, zb], [a, y1, za]], [(3, 2, 1, 0)], inner, var=.02)
+    for (a, za), (b, zb) in zip(A[:-1], A[1:]): g.add([[a, y0, za], [b, y0, zb], [b, y1, zb], [a, y1, za]], [(0, 1, 2, 3) if out else (3, 2, 1, 0)], inner, var=.02)
     if solid:
         for a, b in ((x0, cx - w / 2), (cx + w / 2, x1)): g.colbox(((a + b) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (b - a, y1 - y0, z1 - z0))
         g.colbox((cx, (y0 + y1) / 2, (z0 + h + z1) / 2), (w, y1 - y0, z1 - z0 - h))
@@ -413,7 +413,7 @@ def build():
 
 if __name__ == '__main__':
     import lib; lib.TOP = .66; reset(); t = time.time(); gs, X, P = build(); print('  built', round(time.time() - t, 1), 's', {g.name: g.n for g in gs}); lamps = sum((g.lamps for g in gs), []); obs = [to_object(g, lamps) for g in gs]; ex = [to_object(g, .42) for g in X]
-    if '-nobake' not in sys.argv: [setattr(e, 'hide_render', True) for e in ex]; bake_ao(obs); [setattr(e, 'hide_render', False) for e in ex]
+    if '-nobake' not in sys.argv: [setattr(e, 'hide_render', True) for e in ex]; bake_ao(obs, soft=True); [setattr(e, 'hide_render', False) for e in ex]
     cg = Geo('pocket')
     for g in gs: cg.cF += [tuple(k + cg.cn for k in f) for f in g.cF]; cg.cV += g.cV; cg.cn += sum(len(v) for v in g.cV)
     col = collider(cg); col.hide_render = True; P['_lamps'] = [[round(float(q), 2) for q in (l[0], l[2], -l[1], l[3])] for l in lamps if l[3] != .8 and l[3] < 2]; P['_awn'] = sum((g.awn for g in gs), []); P['_doors'] = sum((g.doors for g in gs), []); export('pocket', obs + [col, veil(gs, 'pocket_eye')] + ex, P); print('  done', round(time.time() - t, 1), 's')

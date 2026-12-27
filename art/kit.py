@@ -404,6 +404,7 @@ def basin(g, x, y, z, r, hh=.5, water=.36, deep=.30):
     g.solid(np.r_[ring(.87, f), [[x, y, z + f]]], [(i, (i + 1) % 16, 16) for i in range(16)]); s = r / 2.5; g.colbox((x, y, z + (water + .30) / 2), (s * .95, s * .95, water + .30))
 
 def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
+    if isinstance(style, tuple): parapet(Geo('scrap'), w, d, z, col, style[1], t, h, step, near); return crest(g, w, d, z, col, style[0])                         # (somebody has to throw the dice the old edge threw)
     for sx, sy, ww, dd in ((0, -1, w, t), (0, 1, w, t), (-1, 0, t, d - 2 * t), (1, 0, t, d - 2 * t)): g.box((sx * (w - t) / 2, sy * (d - t) / 2, z + h / 2 - .05), (ww, dd, h + .1), col, .04 if near else 0, cell=1.1 if near else 9)
     g.box((0, -d / 2 - .03, z + .02), (w + .14, .2, .12), mix(col, SAND, .3), .03)
     n = max(3, int(w / step)); s = w / n
@@ -414,14 +415,56 @@ def parapet(g, w, d, z, col, style=0, t=.24, h=.55, step=.75, near=True):
         else: P = [(x - s * .30, zz), (x + s * .30, zz), (x + s * .30, zz + .12), (x + s * .18, zz + .12), (x + s * .18, zz + .24), (x + s * .07, zz + .24), (x + s * .07, zz + .36), (x - s * .07, zz + .36), (x - s * .07, zz + .24), (x - s * .18, zz + .24), (x - s * .18, zz + .12), (x - s * .30, zz + .12)]
         g.prism(P, -d / 2, -d / 2 + t, col, mix(col, WHITE, .4))
 
+def lip(g, w, d, h, c, L=.36, horns=False, gap=None, t=.2, solid=True, seat=(.1, .012)):
+    """The edge of a roof. On the older houses the corners stand up, like ears. gap: (side, from, to), where some stairs come up. seat: how far down over the wall it reaches, and how far out."""
+    k = .42 if horns else 0; hi = mix(c, WHITE, .30)
+    for i, W in enumerate((w, d, w, d)):
+        with g.at(math.sin(i * math.pi / 2) * w / 2, -math.cos(i * math.pi / 2) * d / 2, h, rz=i * math.pi / 2):
+            for a, b in ([(-W / 2, W / 2)] if not gap or gap[0] != i else [(-W / 2, gap[1]), (gap[2], W / 2)]):
+                if b - a < .1: continue
+                E = lambda x, s: [(x, L + k), (x - s * .20, L + k + .03), (x - s * .42, L + k * .34), (x - s * .86, L)] if k and abs(abs(x) - W / 2) < .01 else [(x, L)]
+                g.prism([(a, -seat[0]), (b, -seat[0])] + E(b, 1) + E(a, -1)[::-1], -seat[1], t, c, hi, var=0); solid and g.colbox(((a + b) / 2, t / 2, L / 2 - .1), (b - a, t, L + .2))
+
+def spout(g, x, z, c, run=1.5):
+    """A gutter, and what thirty winters of it have done to the paint."""
+    g.box((x, -.24, z), (.15, .56, .11), mix(WOOD, STONE, .45), 0, cell=9); d = mix(c * .83, C('#8f8a96'), .16); q = R(-.05, .05); w = R(.12, .19)
+    g.add([(x - w, -.013, z - .05), (x + w, -.013, z - .05), (x + w * .8 + q, -.013, z - run * .5), (x + w * .3 + q, -.013, z - run), (x - w * .5 + q, -.013, z - run * .8)], [(0, 4, 3, 2, 1)], np.array([d, d, mix(d, c, .5), c, mix(c, d, .1)]), var=0)
+
+@own
+def crest(g, w, d, z, col, kind):
+    """The other ways of finishing off a roof. For a long time every house in the row had the same zigzag, as if one builder had won a bet."""
+    hi = mix(col, WHITE, .35); f = -d / 2
+    if kind == 3: lip(g, w, d, z, col, .44, True, t=.24, solid=False); return                                                    # ears
+    if kind == 6: lip(g, w, d, z, col, .50, False, t=.26, solid=False); [g.box((0 if a else b * (w - .26) / 2, a * (d - .26) / 2, z + .54), (w + .10 if a else .36, .36 if a else d + .10, .10), hi, .02, cell=9) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1))]; return          # nothing at all, with a ledge on it
+    if kind == 5:                                                                                                         # a crown over the door, with a hole in it for each pigeon
+        lip(g, w, d, z, col, .40, True, t=.24, solid=False); a = min(1.7, w * .26); K = [(-a - .55, -.05), (a + .55, -.05), (a + .55, .42), (a + .22, .50), (a, .72), (a, .98), (a * .72, 1.10), (a * .40, 1.40), (0, 1.62), (-a * .40, 1.40), (-a * .72, 1.10), (-a, .98), (-a, .72), (-a - .22, .50), (-a - .55, .42)]
+        g.prism([(p, z + q) for p, q in K], f - .05, f + .30, col, hi, var=0)
+        for x in (-a * .56, 0, a * .56): Q_ = keel(.34, .56, 5, x, z + .42 + (.12 if x == 0 else 0)); [g.add([(p, y, q) for p, q in Q_], [tuple(range(len(Q_)))[::s]], mix(C('#3b5669'), C('#6b7f86'), .4), var=0, blotch=0) for y, s in ((f - .062, 1), (f + .312, -1))]
+        g.lathe([(.05, 0), (.13, .10), (.04, .22), (.08, .32), (.01, .62)], GOLD, 8, (0, f + .12, z + 1.58)); return
+    # kind 4: a wall with more sky in it than wall
+    H, t = .74, .16; g.box((0, 0, z + .04), (w, d, .10), col, 0, cell=9)
+    for sx, sy, L in ((0, -1, w), (0, 1, w), (-1, 0, d), (1, 0, d)):
+        with g.at(sx * (w - t) / 2, sy * (d - t) / 2, z, rz={(0, -1): 0, (1, 0): math.pi / 2, (0, 1): math.pi, (-1, 0): -math.pi / 2}[(sx, sy)]):
+            g.box((0, 0, .11), (L, t + .04, .22), col, .02, cell=9); g.box((0, 0, H + .05), (L + .06, t + .10, .12), hi, .03, cell=9); n = max(3, round((L - .4) / .50)); b = (L - .4) / n
+            for i in range(n + 1):
+                x = -L / 2 + .2 + b * i; q = .2 if i in (0, n) else .07; g.box((x, 0, H * .5 + .06), (q * 2, t, H - .1), col, 0, cell=9)
+                if i < n: m = x + b / 2; g.prism([(x + .06, H + .01), (x + .06, H - .24), (x + .11, H - .16), (m, H - .03), (x + b - .11, H - .16), (x + b - .06, H - .24), (x + b - .06, H + .01)][::-1], -t / 2, t / 2, col, var=0)
+    for sx in (-1, 1): g.box((sx * (w / 2 - .17), f + .17, z + .55), (.36, .36, 1.1), col, .03, cell=9); g.lathe([(.10, 0), (.17, .14), (.12, .30), (.02, .42)], hi, 8, (sx * (w / 2 - .17), f + .17, z + 1.09))
+
 def coralstone(g, x, z, y=0, n=8):
     """Where the plaster has fallen."""
     worn(g, x, z + n * .034, y, .42 + n * .045, LIME * .97); g = Geo('scrap')                                         # it used to be loose bricks. They are still laid, out of sight, so that nothing after them moves
     for i in range(n): r = i // 3; g.box((x + (i % 3 - 1) * .36 + (r % 2) * .17 + R(-.02, .02), y - .012, z + r * .2), (R(.28, .34), .06, .16), mix(CORAL, SAND, R(0, .8)), .025, cell=9, var=.06)
 
 @own
+@own
+def bare(g, x, z, y, s, col):
+    """What the plaster was hiding: the same wall, a little browner, and in no particular shape."""
+    n = 15; a = R(0, TAU); k = [R(.80, 1.10) for _ in range(n)]; g.add([(x + math.cos(a + TAU * i / n) * s * 1.42 * k[i], y, z + math.sin(a + TAU * i / n) * s * .98 * k[i]) for i in range(n)], [tuple(range(n))], mix(col, C('#b98f62'), .17), var=0, blotch=.04)
+
 def worn(g, x, z, y, s, col, gap=.012):
     """A place where the plaster has come away and nobody has minded: a few courses of stone, drawn round, and a crack going off."""
+    bare(g, x, z, y - gap * .5, s, col)
     ink = mix(C('#a58a6a'), WOOD, .35)
     def line(a, b, t=.011):
         a, b = np.array(a), np.array(b); d = b - a; q = np.array([d[1], -d[0]]) / (np.linalg.norm(d) + 1e-6) * t; m = (a + b) / 2 + R(-.012, .012); g.add([(a[0] - q[0] * .5, y - gap, a[1] - q[1] * .5), (a[0] + q[0] * .5, y - gap, a[1] + q[1] * .5), (m[0] + q[0], y - gap, m[1] + q[1]), (b[0] + q[0] * .3, y - gap, b[1] + q[1] * .3), (b[0] - q[0] * .3, y - gap, b[1] - q[1] * .3), (m[0] - q[0], y - gap, m[1] - q[1])], [(0, 1, 2, 5), (5, 2, 3, 4)], ink, var=0, blotch=0)
@@ -442,11 +485,13 @@ def house(g, x, y, w, d, h, col=WHITE, rz=0, z=0, par=0, solid=True, fine=False)
 class _House:
     def __init__(s, g, x, y, z, w, d, h, col, rz, par, solid, fine=False):
         col = wall(col); s.g, s.w, s.d, s.h, s.col, s.fine = g, w, d, h, col, fine; s.cm = g.at(x, y, z, rz=rz); s.cm.__enter__()
-        g.box((0, 0, h / 2 - .3), (w, d, h + .6), col, .09, cell=.95, blotch=.045); g.box((0, 0, .14), (w + .12, d + .12, .5), mix(col, STONE, .55), .05)
+        dust = mix(SAND, C('#cfa574'), .5); soil = lambda p: (lambda t: col[None] * (1 - t) + dust[None] * t)(.46 * (1 - smooth(.35, 1.55, p[:, 2] + .3 * np.sin(p[:, 0] * 1.7 + p[:, 1] * 2.3 + x)))[:, None])            # the street, trying to climb the wall
+        g.box((0, 0, h / 2 - .3), (w, d, h + .6), soil, .09, cell=.95, blotch=.045); g.box((0, 0, .14), (w + .12, d + .12, .5), mix(mix(col, STONE, .55), dust, .25), .05)
         if solid:                                                              # the roof is a place, with a low wall round it
             g.colbox((0, 0, h / 2 - 1), (w, d, h + 2)); [g.colbox((a * (w - .3) / 2, b * (d - .3) / 2, h + .27), (w if b else .3, d if a else .3, .54)) for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0))]
         parapet(g, w, d, h, col, par); s.f = -d / 2
         for q in (-.52, -.12): g.box((0, -d / 2 - .02, h + q), (w + .04, .07, .06), mix(col, WHITE, .3), .01, cell=9)                  # a carved band under the roof
+        if isinstance(par, tuple): par = par[1]
         n = int(w / .42); t = GLAZE if par == 0 else LAPIS if par == 2 else col * .80
         for i in range(n): a, b, r = -w / 2 + w * (i + .5) / n, h - .32, .125; (g if s.fine else Geo('scrap')).add([(a - r, -d / 2 - .014, b), (a, -d / 2 - .014, b - r), (a + r, -d / 2 - .014, b), (a, -d / 2 - .014, b + r)], [(0, 1, 2, 3)], t if i % 2 or par == 1 else mix(GOLD, col, .3), var=.02, blotch=0)
     def __enter__(s): return s

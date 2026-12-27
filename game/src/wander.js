@@ -30,6 +30,12 @@ const KNOCK = [
 ];
 const BEHIND = [[[DOOR, '…Wrong *side.*']], [[DOOR, '…*Other* side.'], [T, 'It’s the *same door!*', 'cross'], [DOOR, '…Is it.']], [[DOOR, '…I can do this all *day.*']]];
 const KNOCKLATE = [[DOOR, '…Do you know what *time* it is?'], [T, 'No.', 'worry'], [DOOR, '…No, nor do *I.* …Is it *late?*'], [T, '…Quite.', 'sleepy'], [DOOR, '…Then *goodnight.*']];
+// somebody else's roof, and whoever is underneath it, who can count feet
+const BELOW = 'Downstairs', ROOF = [
+  [[BELOW, '…Is that *you,* Mahmoud?'], [T, '…No?', 'worry'], [BELOW, '…*Oh,* good. Then there’s *tea.*']],
+  [[BELOW, '…That’s *six* feet.'], [T, 'Only two of them are *mine.*', 'happy'], [BELOW, '…Does he take *sugar?*'], [T, 'He takes the *cup.*', 'dry']],
+  [[T, 'Who’s *Mahmoud?*', 'think'], [BELOW, '…My *husband.* He’s been on his way up since *Tuesday.*']],
+], RAIN = [[BELOW, '…Is that *rain?*'], [T, 'It’s *Tamra.*', 'calm'], [BELOW, '…Ah, well. *Nearly.*']];
 const DOWN = [['…*Again.*', 'glad'], ['There’s sand in my *everything.*', 'happy'], ['He did that whole thing *backwards.*', 'wonder'], ['One more. …*Two* more.', 'happy'], ['I *won.*', 'proud'], ['My feet are full of *dune.*', 'dry'], ['…Up is a lot *longer.*', 'dry']];
 const SHIP = [[2.6, '…*Oh.*', 'wonder'], [6.4, '*Fulful.* Are you *seeing* this?', 'shock'], [10.5, '*Mind the hill!*', 'glad']];
 const TOP = { day: ['That’s the whole *town.* …I could put it in my *pocket.*', 'happy'], sun: ['…*Tssssss.*', 'calm', 'That’s the sun going *in.*', 'happy'], night: ['One, two, three, four… *Fulful,* you’re not *counting.*', 'sleepy'], dawn: ['…It does this *every day.* And nobody *told* me.', 'wonder'] };
@@ -117,6 +123,10 @@ export class Wander {
   // you sat down by their fire. That's what it's for
   async tea(me) {
     const { G } = this, live = () => G.street.sat === me, s = G.save.get().town || {}, again = this.O.fourth.visible; await wait(2.2); if (!live()) return; G.visits.noise('pour'); await wait(1.5); if (!live()) return; me.tea = 1; G.life.cup(G.tamra, true); G.tamra.act = 'sitTea'; G.visits.noise('clink'); await wait(1.6); if (!live()) return; G.save.set({ town: { ...G.save.get().town, camp: 1 } }); if (again) { await this.say('It’s exactly my *size.*', 'happy'); return; } await this.say('…Still *hot.*', 'wonder'); await wait(.4); if (!live()) return; await this.say('They were here a *minute* ago.', 'think'); await wait(.8); if (!live()) return; for (let i = 0; i < 7; i++) { G.sound.jingle(.030 - i * .003); await wait(.33); } if (live()) G.tamra.face.set('glad');
+  }
+  // the stairs are on the outside, so nobody can say you came through the house
+  async roof(me) {
+    const { G } = this, live = () => G.street.sat === me, h = G.life.h, dark = (h > 20.4 || h < 4.6) && !this.n.rain, n = this.n.roof || 0; await wait(1.9); if (!live()) return; const L = dark ? RAIN : n === 1 && G.goat.mode === 'off' ? ROOF[2] : ROOF[n]; if (L && !G.chatting) { if (dark) this.n.rain = 1; else this.n.roof = n + 1; await this.talk(L, G.player.wp.clone(), 3); if (!live()) return; await wait(.5); } if (!live()) return; G.visits.noise('clink'); me.tea = 1; G.life.cup(G.tamra, true); G.tamra.act = 'sitTea'; G.tamra.face.set('happy');
   }
   // ---------------------------------------------------------------- the ship
   async sail() {

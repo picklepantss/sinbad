@@ -9,7 +9,7 @@ export const COL = { Tamra: '#ffd97a', Everybody: '#fff0c8', Sitti: '#ffb9a0', N
   Sultan: '#ffb4a4', Bahir: '#ffb4a4', Latif: '#b8c8d8', Jabir: '#c4d0a0', Siraj: '#ffe08a', Masud: '#a8bcd8', Huda: '#a4e0d4', Dunya: '#f0b8dc', 'Sheikh Yasin': '#e8e4d0', Safiya: '#c8c8f0', Jiddo: '#f0e0c0', Ghali: '#a0d0e0', Hanan: '#b4e4b0', Shukri: '#ffc89a', Nasrin: '#ffb0c0', Sabir: '#9cc8f0', Anis: '#f4d8a0', Nawal: '#90dce0', Bulbul: '#fff0a0', Baby: '#ffd0d8' };
 export const PITCH = { Tamra: 1.35, Everybody: 1.1, Sitti: .92, Nuri: .55, Halima: 1.0, Idris: .5, 'Master Badr': .72, Yunus: .62, Yusuf: .60, Salim: .82, Faraj: .78, Layla: 1.12, Zuzu: 1.6, Karim: 1.5, Porter: .48, Qubqub: .30, Captain: .5,
   Daoud: .55, Zaman: .74, Rima: 1.15, Hadi: .84, Parrot: 1.9, Samira: .95, Amina: .98, Zayd: .52, Zaki: .6, Mimi: 1.62, Sami: 1.7, Noor: 1.02, Tariq: .7, Camel: .26,
-  Sultan: .66, Bahir: .66, Latif: .58, Jabir: .34, Siraj: .7, Masud: .56, Huda: 1.0, Dunya: 1.08, 'Sheikh Yasin': .6, Safiya: .92, Jiddo: .5, Ghali: .46, Hanan: 1.06, Shukri: .5, Nasrin: 1.12, Sabir: .52, Anis: .88, Nawal: 1.24, Bulbul: 1.95, Baby: 2.0 };
+  Sultan: .66, Bahir: .66, Latif: .58, Jabir: .34, Siraj: .7, Masud: .56, Huda: 1.0, Dunya: 1.08, 'Sheikh Yasin': .6, Safiya: .92, Jiddo: .5, Ghali: .46, Hanan: 1.06, Shukri: .5, Nasrin: 1.12, Sabir: .52, Anis: .88, Nawal: 1.24, Bulbul: 1.95, Baby: 2.0, Downstairs: .9 };
 const T = 'Tamra';
 // Each entry is one little exchange. [who, words, face]
 const DAY = {

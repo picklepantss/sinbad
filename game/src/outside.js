@@ -10,6 +10,7 @@ export class Outside {
     this.W = W; const P = this.P = A.outsideP, place = W.place, g = this.g = new THREE.Group(), src = this.src = {}; W.town.add(g); this.plants = []; this.palms = []; this.posts = []; this.t = 0; this.steamT = 0;
     for (const o of [...A.outside.scene.children]) {
       if (o.name === 'outside_solid') g.add(this.solid = o);
+      else if (o.name === 'outside_eye') g.add(this.eye = o);
       else if (o.name.startsWith('x_')) src[o.name.slice(2)] = o;
       else if (o.name === 'wet') { this.water_ = o.material = wet(A.sea, P.pool); o.renderOrder = 1; g.add(o); }
       else { o.material = place; o.castShadow = o.receiveShadow = true; if (o.name === 'garden' || o.name === 'beach') g.add(...cut(o, 40)); else if (o.name === 'ship') { const s = this.ship = new THREE.Group(); s.position.fromArray(P.ship); o.position.sub(s.position); s.add(o); g.add(s); } else g.add(o); }

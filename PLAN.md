@@ -153,6 +153,19 @@ are big enough to have points. The sun goes down slowly on purpose. Nothing jump
 One thing to look at in any direction, and quiet round it. Lines only where an edge matters. A street should end in sky, sea
 or sand, never in another street. What you see from the square (a dune, a dome, a mast) should be somewhere you can walk to.
 
+### Roofs, walls, and one dome above them all
+From the top of the great dune the town used to look like the same grey box seventy times. A town that nobody planned has a
+different roof on every house: horns, teeth, a balustrade, a plain ledge, a bubble, a wind tower, a rug being aired, somebody's
+peppers drying. Along the quay no two neighbours have the same edge.
+
+- **One landmark.** The Sultan's golden dome stands over everything, so that you can find the middle of town from the sea, from
+  the beach and from the far side of the dunes. The stair street opens straight onto it. At night a single window is lit up there.
+- **A little wear.** Dust at the foot of the walls, a patch where the plaster has come off, never across a window. It should look
+  lived in, and still be white.
+- **Shade is for corners.** A wall in the open is pale. Only where two things touch does it go a little blue.
+- **The last house in the west street has its stairs on the outside.** Two cushions on the roof, two glasses, and somebody
+  downstairs who hears you walking about and thinks you are her husband.
+
 ### Rules the desert taught us
 - **An empty place needs somebody already having a good time in it.** Then it's an invitation and not a gap.
 - **Let the light point.** A wink of brass on a far ridge does more than any arrow.
@@ -160,6 +173,7 @@ or sand, never in another street. What you see from the square (a dune, a dome, 
 - **Show the faces, then cut.** When Karim is counting to three you want to see him count. When you go, there is no time to look
   at anybody's face.
 - **The same sums for everybody.** The children slide by the same rules as you do, so a race is a race, and sometimes you lose.
+- **What you can see, you can bump into, also from the back of a bird.** Leaves, washing and awnings excepted.
 
 ## Does it belong in the tale?
 Port Marjan is not a real place in a real year, and nobody is checking dates. The test is a feeling:

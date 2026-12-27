@@ -1,8 +1,9 @@
 // An afternoon with Shukri's trays, by hand: up the ridge, borrow one, take Karim down, watch the sun go, and see everybody home.
-//   node tests/dune.cjs [karim,late,jump,sunset,gift,sultan,clock]      PHONE=1 for an upright phone. OUT=dir/ for pictures
+// And the two places out there with a cushion for you: the roof at the end of the street, and the camp.
+//   node tests/dune.cjs [karim,late,jump,sunset,gift,sultan,clock,roof,camp]      PHONE=1 for an upright phone. OUT=dir/ for pictures
 const { chromium } = require('playwright'), { serve, args } = require('./shot.cjs'), fs = require('fs');
 (async () => {
-  const parts = (process.argv[2] || 'karim,late,jump,sunset,gift,sultan,clock').split(','), phone = !!process.env.PHONE, out = process.env.OUT, [s, port] = await serve(), b = await chromium.launch({ args }); let failed = 0;
+  const parts = (process.argv[2] || 'karim,late,jump,sunset,gift,sultan,clock,roof,camp').split(','), phone = !!process.env.PHONE, out = process.env.OUT, [s, port] = await serve(), b = await chromium.launch({ args }); let failed = 0;
   const one = async part => {
     const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 640, height: 360 } }), p = await ctx.newPage(), bad = []; let n = 0; p.on('pageerror', e => bad.push('ERR ' + (e.stack || e.message).slice(0, 400))); p.on('console', m => { if (m.text()[0] === '#') console.log(part + ' ' + m.text().slice(0, 300)); });
     await p.exposeFunction('snap', async l => { if (out) { fs.mkdirSync(out, { recursive: true }); await p.screenshot({ path: `${out}dune_${part}_${n++}_${l}.jpg`, type: 'jpeg', quality: 82 }); } }); await p.goto(`http://localhost:${port}/game/index.html?manual&ch=8&nochase&part=out`); await p.waitForFunction('window.done', null, { timeout: 60000 });
@@ -30,6 +31,15 @@ const { chromium } = require('playwright'), { serve, args } = require('./shot.cj
       }
       if (part === 'sultan') {
         for (const n in F) life.met.add(n); life.freed = true; G.circle.settle_(); life.change(); R.dared = 1; await start(15.6, 3); await top(); need(await till(() => R.a('bahir')?.st === 'down', 90), 'the Sultan never went: ' + (R.a('bahir')?.st || F.bahir.L.place)); await tick(20); await pic('sultan'); life.set(17.95, 3); await tick(90); await pic('five'); need(R.A.length === 5, 'only ' + R.A.map(a => a.q.n) + ' in the row'); life.set(18.3, 3); need(await till(() => !R.A.length, 120), 'they never got home: ' + R.A.map(a => a.q.n + ' ' + a.st)); await till(() => F.bahir.L.place === 'circle', 120); need(F.bahir.L.place === 'circle', 'he is at ' + F.bahir.L.place);
+      }
+      if (part === 'roof') {
+        await start(17.4, 2, -57.8, -47.6); G.cam.yaw = Math.PI; await tick(6); await go(-57.8, -50.4); await go(-57.8, -55.5); need(P.wp.y > 9.2, 'she is not up there, but at ' + P.wp.y.toFixed(1)); await go(-55.9, -55.4, 6); await go(-56.35, -52.9, 6); need(await till(() => G.goat.pos.y > 9, 20), 'the goat stayed down');
+        if (await press('Sit down')) { need(await till(() => G.street.sat?.s.key === 'roof0', 6), 'she did not sit'); need(await till(() => heard('Mahmoud'), 30), 'nobody was at home'); await pic('roof'); need(await till(() => heard('*tea.*'), 20), 'no tea'); need(G.goat.pos.y > 9, 'the goat fell off'); I.fake = [0, 1]; await tick(40); I.fake = null; await tick(20); free(); await go(-55.9, -55.4, 6); await go(-57.8, -55.5, 6); await go(-57.8, -50.0, 9); need(P.wp.y < 6.5, 'she cannot get down again: ' + P.wp.y.toFixed(1)); }
+      }
+      // three cushions, a fire, and nobody. The next time you come there are four
+      if (part === 'camp') {
+        const [cx, , cz] = W.outside.P.camp; for (const again of [0, 1]) { const at = said.length, now = t => said.slice(at).some(l => l.includes(t)); await start(16, 2, cx + 3, cz + 4.5); need(W.outside.fourth.visible === !!again, 'cushions, visit ' + again); if (!await press('Call out')) return { bad, lines: said.length, h: life.h, day: life.days, steps: k }; need(await till(() => now(again ? '*fourth* one' : 'kettle'), 12), 'she did not say it, visit ' + again); await till(() => !G.wander.on, 20);
+          const s = G.street.seats.find(s => s.p === 'camp' && !s.taken); await go(s.fx, s.fz, 12, .5); if (await press('Sit down')) { need(await till(() => now(again ? 'exactly my *size.*' : 'They were here a *minute* ago.'), 40), 'nothing about the tea, visit ' + again); await pic('camp' + again); I.fake = [0, 1]; await tick(40); I.fake = null; await tick(20); free(); } P.place(W.ground, -8, -8, 0); await tick(60); }
       }
       if (part === 'clock') {
         let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; R.dared = 1; await start(14.5, 1); for (let i = 0; i < 46; i++) { const h = rnd() * 24, d = 1 + Math.floor(rnd() * 4), w = Math.floor(rnd() * 3); if (!P.sled && !P.frozen) P.place(W.ground, ...[[-98, -46, 0], [-8, -8, 0], [-70, -24, 1]][w]); life.set(i % 3 ? 12.8 + h / 24 * 6.4 : h, d); await tick(20 + Math.floor(rnd() * 90)); if (rnd() < .5 && prompt()) { I.act = true; await tick(10 + Math.floor(rnd() * 60)); } if (P.seated) { I.fake = [0, 1]; await tick(24); I.fake = null; } const on = R.today && life.h > 13 && life.h < 18.45; if (!on && !R.A.length) for (const n of KIDS) { const k = R.kit[n]; if (!R.today && k?.how) bad.push(n + ' still has a tray on day ' + life.days); } }

@@ -111,7 +111,7 @@ def standing(h):
             for t in T_:                                                        # every triangle, a few points to the metre
                 n_ = int(min(60, max(1, np.ceil(np.abs(t - t[[1, 2, 0]])[:, [0, 2]].max() * 1.6)))); u, v = np.meshgrid(np.linspace(0, 1, n_ + 1), np.linspace(0, 1, n_ + 1)); k = u + v <= 1.0001; q = t[0] + u[k][:, None] * (t[1] - t[0]) + v[k][:, None] * (t[2] - t[0])
                 i, j = np.round(q[:, 0] - X0).astype(int), np.round(q[:, 2] - Z0).astype(int); ok = (i >= 0) & (i < NX) & (j >= 0) & (j < NZ); np.maximum.at(top, (j[ok], i[ok]), q[ok, 1])
-    for x_, z_, r, y in ((3, -127.5, 17.5, 27), (3, -127.5, 12, 33), (3, -127.5, 7.5, 43), (-61, 17, 4.6, 17), (-61, 17, 2.4, 22)): top = np.where(np.hypot(X - x_, Z - z_) < r, np.maximum(top, y), top)          # the palace and the lighthouse are taller than anybody can climb
+    for x_, z_, r, y in ((3, -127.5, 17.5, 25), (3, -127.5, 13, 32), (3, -127.5, 7.9, 49), (3, -127.5, 5, 56), (-61, 17, 4.6, 17), (-61, 17, 2.4, 22)): top = np.where(np.hypot(X - x_, Z - z_) < r, np.maximum(top, y), top)          # the palace and the lighthouse are taller than anybody can climb
     return top
 
 def shade(h, ax, az, reach=150, top=None):
