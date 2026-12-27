@@ -12,10 +12,11 @@ const E = new THREE.Euler(), Q = new THREE.Quaternion(), AX = new THREE.Vector3(
 export class Rig {
   constructor(src, face, opt = {}) {
     this.root = new THREE.Group(); const g = clone(src); g.position.set(0, 0, 0); g.traverse(o => { if (o.isMesh) o.visible = true; }); this.root.add(g); this.face = face; this.b = {}; this.p = {}; this.v = {};
-    g.updateMatrixWorld(true); const inv = new THREE.Quaternion(); g.traverse(o => { if (o.isBone) { const n = o.userData.name || o.name; this.b[n] = { o, w: o.getWorldQuaternion(new THREE.Quaternion()), rest: o.position.clone(), n }; } }); for (const k in this.b) { const b = this.b[k], p = Object.values(this.b).find(q => q.o === b.o.parent); b.a = p ? p.w.clone().invert() : o_inv(b.o.parent); b.local = b.o.position.clone(); b.pw = p ? p.w : null; }
+    g.updateMatrixWorld(true); const inv = new THREE.Quaternion(); g.traverse(o => { if (o.isBone) { const n = o.userData.name || o.name; this.b[n] = { o, w: o.getWorldQuaternion(new THREE.Quaternion()), at: o.getWorldPosition(new THREE.Vector3()), rest: o.position.clone(), n }; } }); for (const k in this.b) { const b = this.b[k], p = Object.values(this.b).find(q => q.o === b.o.parent); b.a = p ? p.w.clone().invert() : o_inv(b.o.parent); b.local = b.o.position.clone(); b.pw = p ? p.w : null; }
     function o_inv(o) { return o.getWorldQuaternion(new THREE.Quaternion()).invert(); }
-    this.meshes = []; this.few = []; const list = []; g.traverse(o => o.isSkinnedMesh && list.push(o)); list.sort((a, b) => a.name.endsWith('_lo') - b.name.endsWith('_lo')); for (const o of list) { const lo = o.name.endsWith('_lo'); o.material = lo ? this.mat : cel({ face: face && face.tex, townlit: opt.townlit, front: opt.front, flanks: opt.goat }); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; const h = new THREE.SkinnedMesh(o.geometry, lo ? this.meshes[1].material : ink({ width: opt.ink ?? 1 })); h.bind(o.skeleton, o.bindMatrix); h.frustumCulled = false; h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale); o.parent.add(h); if (lo) { o.visible = h.visible = false; this.few.push(o, h); } else { this.meshes.push(o, h); this.mat = o.material; } }
+    this.meshes = []; this.few = []; const list = []; g.traverse(o => o.isSkinnedMesh && list.push(o)); list.sort((a, b) => a.name.endsWith('_lo') - b.name.endsWith('_lo')); for (const o of list) { const lo = o.name.endsWith('_lo'); o.material = lo ? this.mat : cel({ face: face && face.tex, townlit: opt.townlit, front: opt.front, flanks: opt.goat, side: THREE.DoubleSide, shadowSide: THREE.BackSide, inside: true /* cloth has one, and somebody sitting down shows a bit of it */ }); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; const h = new THREE.SkinnedMesh(o.geometry, lo ? this.meshes[1].material : ink({ width: opt.ink ?? 1 })); h.bind(o.skeleton, o.bindMatrix); h.frustumCulled = false; h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale); o.parent.add(h); if (lo) { o.visible = h.visible = false; this.few.push(o, h); } else { this.meshes.push(o, h); this.mat = o.material; } }
     this.hipY = this.b.hips ? this.b.hips.local.clone() : null; this.hold = {};
+    { const k = this.meshes[0]?.skeleton, i = k && this.b.head ? k.bones.indexOf(this.b.head.o) : -1; if (i >= 0) this.skull = new THREE.Matrix4().multiplyMatrices(this.b.head.o.matrixWorld, k.boneInverses[i]); }                 // from the way the head is stored to where it is
   }
   // from across the square nobody can count your fingers
   near(v) { if (!this.few.length || v === !this.afar) return; this.afar = !v; for (const o of this.meshes) o.visible = v; for (const o of this.few) o.visible = !v; }
@@ -29,9 +30,9 @@ export class Rig {
 const KEYS = ['hy', 'hx', 'hz', 'hipX', 'hipY', 'hipZ', 'spX', 'spY', 'spZ', 'chX', 'chY', 'chZ', 'nkX', 'hdX', 'hdY', 'hdZ', 'aLx', 'aLy', 'aLz', 'aRx', 'aRy', 'aRz', 'eL', 'eR', 'wLx', 'wRx', 'wLz', 'wRz', 'lLx', 'lLz', 'lRx', 'lRz', 'kL', 'kR', 'fL', 'fR', 'lLy', 'lRy'];
 const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
 export class Person extends Rig {
-  constructor(src, face, opt = {}) { super(src, face, opt); this.h = opt.h || 1.6; this.T = zero(); this.P = zero(); this.phase = Math.random() * 6; this.t = Math.random() * 20; this.act = opt.act || 'idle'; this.speed = 0; this.lookAt = null; this.yaw = 0; this.air = 0; this.talking = false; this.sw = [0, 0, 0, 0].map(() => ({ x: 0, z: 0, vx: 0, vz: 0 })); this.legLen = this.b.hips.rest.length(); this.hang = opt.hang ?? .56; this.gown = opt.gown || 1; }
+  constructor(src, face, opt = {}) { super(src, face, opt); this.h = opt.h || 1.6; this.T = zero(); this.P = zero(); this.phase = Math.random() * 6; this.t = Math.random() * 20; this.act = opt.act || 'idle'; this.speed = 0; this.lookAt = null; this.yaw = 0; this.air = 0; this.talking = false; this.sw = [0, 0, 0, 0].map(() => ({ x: 0, z: 0, vx: 0, vz: 0 })); this.legLen = this.b.hips.rest.length(); this.hang = opt.hang ?? .56; this.paunch = opt.paunch || .1; this.gown = opt.gown || 1; }
   tick(dt) {
-    dt = min(dt, .05); this.t += dt; const T = this.T, t = this.t, s = this.speed, h = this.h; for (const k of KEYS) T[k] = 0;
+    dt = min(dt, .05); this.t += dt; const T = this.T, t = this.t, s = this.speed, h = this.h; for (const k of KEYS) T[k] = 0; this.sup = 0;
     // standing about: weight on one foot, breath in the chest
     const br = sin(t * 1.7), sway = sin(t * .53) * .5 + sin(t * .31 + 1) * .5; T.aLz = -this.hang; T.aRz = this.hang; T.aLx = .05 + br * .02; T.aRx = .05 - br * .015; T.eL = .28; T.eR = .28; T.chX = br * .018; T.spZ = sway * .03; T.hipZ = -sway * .035; T.hx = sway * .012 * h; T.hdZ = -sway * .03; T.hdY = sin(t * .37) * .10; T.lLz = .04 + sway * .035; T.lRz = -.04 + sway * .035; T.fL = 0;
     if (s > .05) {                                                                               // walking into running, one cycle per two steps
@@ -40,12 +41,40 @@ export class Person extends Rig {
     }
     if (this.air > 0) { const u = this.vy > 0 ? 1 : 0; T.lLx = u ? -1.0 : -.45; T.kL = u ? 1.3 : .6; T.lRx = u ? .25 : .1; T.kR = u ? .7 : .35; T.aLz = u ? .5 : .85; T.aRz = -T.aLz; T.aLx = T.aRx = -.35; T.eL = T.eR = .5; T.spX = u ? .12 : -.02; T.hdX = u ? -.1 : .18; }
     const f = ACTS[this.act]; if (f && s < .3 && !(this.air > 0)) f.call(this, T, t, dt, this); if (this.over) this.over(T, t, dt);
-    if (this.heart > 0) { const q = smooth(0, .35, this.heart) ; this.heart -= dt; T.aRx = lerp(T.aRx, -.60, q); T.aRz = lerp(T.aRz, .74, q); T.eR = lerp(T.eR, 1.62, q); T.hdX += .20 * q; T.spX += .06 * q; }      // good morning
+    if (this.heart > 0) { const q = smooth(0, .35, this.heart) ; this.heart -= dt; this.put(T, 0, 'heart', q); T.hdX += .20 * q; T.spX += .06 * q; }      // good morning
     if (this.hang < .3) { const g = (.42 - this.hang) * .8; T.aLz += g * max(0, cos(T.aLx)); T.aRz -= g * max(0, cos(T.aRx)); }                 // arms go round a big belly, not through it
     if (this.talking && !this.still) { const q = t * 5.2; T.hdX += sin(q) * .055; T.hdZ += sin(q * .61) * .05; T.chX += sin(q * .5) * .02; }
-    if (this.lookAt) { this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()); let y = Math.atan2(v.x, v.z), d = Math.hypot(v.x, v.z), x = -Math.atan2(v.y - this.h * .86, d); const back = abs(y) > 2.1; y = back ? 0 : clamp(y, -1.15, 1.15); x = back ? 0 : clamp(x, -.55, .5); T.hdY = y * .62 + (T.hdY - 0) * .2; T.hdX = x * .8 + T.hdX * .5; T.chY += y * .22; if (this.face) { this.face.look[0] = clamp(y * .7, -1, 1); this.face.look[1] = clamp(-x * 1.4, -1, 1); } } else if (this.face && !this.eyes) { this.face.look[0] = clamp(sin(t * .37) * .5, -1, 1); this.face.look[1] = 0; }
+    if (this.lookAt) { this.root.updateWorldMatrix(true, false); const v = AX.copy(this.lookAt).applyMatrix4(M4.copy(this.root.matrixWorld).invert()); let y = Math.atan2(v.x, v.z), d = Math.hypot(v.x, v.z), x = -Math.atan2(v.y - this.h * .86, d); const back = abs(y) > 2.1; y = back ? 0 : clamp(y, -1.15, 1.15) * (1 - .85 * this.sup); x = back ? 0 : clamp(x, -.55, .5); T.hdY = y * .62 + (T.hdY - 0) * .2; T.hdX = x * .8 + T.hdX * .5; T.chY += y * .22; if (this.face) { this.face.look[0] = clamp(y * .7, -1, 1); this.face.look[1] = clamp(-x * 1.4, -1, 1); } } else if (this.face && !this.eyes) { this.face.look[0] = clamp(sin(t * .37) * .5, -1, 1); this.face.look[1] = 0; }
     const P = this.P, kk = this.snap ? 40 : this.air > 0 ? 16 : s > .3 ? 22 : 9; for (const k of KEYS) P[k] = damp(P[k], T[k], kk, dt); this.pose(dt); if (this.face) this.face.tick(dt, this.talking);
   }
+  // How to bring what is in your right hand to your own mouth. Arms, heads and shoulders come in all sizes, so everybody
+  // works it out once, the first time: the four angles that end nearest to your lips, without lifting the elbow for nothing
+  get lips() {
+    if (this.lips_) return this.lips_; const { armR, foreR, handR, neck, head } = this.b, V = () => new THREE.Vector3(), o = this.meshes[0].geometry.attributes, down = .5 - (this.face?.o.mouthY ?? -.55) / 2, a = V(), up = [-9], dn = [9]; let hi = null, lo = null;
+    for (let i = 0; i < o.position.count; i++) { const u = o.uv.getX(i), v = o.uv.getY(i); if (u < .02 || abs(u - .5) > .09) continue; if (v <= down && v > up[0]) { up[0] = v; hi = i; } if (v >= down && v < dn[0]) { dn[0] = v; lo = i; } } if (hi === null) hi = lo; if (lo === null) lo = hi;
+    const lips = V().fromBufferAttribute(o.position, hi).lerp(a.fromBufferAttribute(o.position, lo), hi === lo ? 0 : (down - up[0]) / (dn[0] - up[0])).applyMatrix4(this.skull); lips.x = 0; for (const [b, k] of [[head, -.07], [neck, -.03]]) lips.sub(b.at).applyAxisAngle(AX.set(1, 0, 0), k).add(b.at); lips.z += .012;
+    this.mouth = lips; const arm = foreR.at.clone().sub(armR.at), fore = handR.at.clone().sub(foreR.at).add(a.set(0, -.065 * this.h / 1.5, .035 + .060)), hinge = V().set(cos(ARM), -sin(ARM), 0), g = this.hang < .3 ? (.42 - this.hang) * .8 : 0, c = V(), s0 = [-.95, .4, .5, 2.1], far = s => { c.copy(fore).applyAxisAngle(hinge, -s[3]).add(arm).applyEuler(E.set(s[0], s[1], s[2] - g * max(0, cos(s[0])), 'XYZ')).add(armR.at); return c.distanceToSquared(lips) + .0012 * ((s[0] - s0[0]) ** 2 + (s[1] - s0[1]) ** 2 + (s[2] - s0[2]) ** 2 + (s[3] - s0[3]) ** 2); };
+    let s = s0, d = far(s); for (let k = .24; k > .004;) { let best = null; for (let i = 0; i < 8; i++) { const n = [...s]; n[i >> 1] += i & 1 ? k : -k; n[3] = min(2.5, n[3]); const e = far(n); if (e < d) { d = e; best = n; } } if (best) s = best; else k /= 2; }
+    return this.lips_ = s;
+  }
+  // q: 0 with the glass in front of you, 1 at your lips
+  drink(T, q, x, y, z, e) { const L = this.lips; T.aRx = lerp(x, L[0], q); T.aRy = lerp(y, L[1], q); T.aRz = lerp(z, L[2], q); T.eR = lerp(e, L[3], q); this.sup = q; }
+  // where your own front, side and back are, this far up
+  girth(y) {
+    const v = new THREE.Vector3(); if (!this.trunk) { const o = this.meshes[0], g = o.geometry.attributes, limb = o.skeleton.bones.map(b => /^(arm|fore|hand|head|neck|braid)/.test(b.userData.name || b.name)), l = this.trunk = []; for (let i = 0; i < g.position.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (limb[g.skinIndex.getComponent(i, k)]) w += g.skinWeight.getComponent(i, k); if (w < .3) { v.fromBufferAttribute(g.position, i).applyMatrix4(this.skull); l.push([v.y, abs(v.x), v.z]); } } }
+    const g = { side: 0, front: 0, back: 0 }; for (const [b, x, z] of this.trunk) if (abs(b - y) < .035 * this.h) { g.side = max(g.side, x); g.front = max(g.front, z); g.back = min(g.back, z); } return g;
+  }
+  // The four angles that put the palm of your left hand there, on you and nobody else (your right hand is the same thing in
+  // a mirror). Worked out once and kept
+  fit(n) {
+    const kept = (this.grips ??= {})[n]; if (kept) return kept; const [x, y, z, on, ex, ey, ez] = GRIPS[n], h = this.h, V = () => new THREE.Vector3(), { armL, foreL, handL } = this.b, sh = armL.at, up = u => sh.y + (u - .77) * h, g = this.girth(up(y)), at = V().set(x * h, up(y), sh.z + z * h), el = V().set(ex * h, up(ey), sh.z + ez * h); el.x = max(el.x, this.girth(el.y).side + .05 * h);
+    if (on === 'side') at.x += g.side; else if (on === 'back') { at.z = g.back - z * h; at.x = max(at.x, g.side - .10 * h); } else if (on === 'front') { at.z = g.front + z * h; at.x = max(at.x, (g.front - .16 * h) * .6); } else if (on === 'chin') { this.lips; at.y = this.mouth.y + y * h; at.z = this.mouth.z + z * h; } else at.z = max(at.z, g.front + .05 * h);
+    const arm = foreL.at.clone().sub(sh), fore = handL.at.clone().sub(foreL.at); fore.setLength(fore.length() + .045 * h); const hinge = V().set(cos(ARM), sin(ARM), 0), out = this.hang < .3 ? (.42 - this.hang) * .8 : 0, c = V(), e = V(), far = s => { E.set(s[0], s[1], s[2] + out * max(0, cos(s[0])), 'XYZ'); e.copy(arm).applyEuler(E).add(sh); c.copy(fore).applyAxisAngle(hinge, -s[3]).add(arm).applyEuler(E).add(sh); return c.distanceToSquared(at) + .07 * e.distanceToSquared(el) + .00012 * (s[0] ** 2 + s[1] ** 2 + s[2] ** 2); };
+    let best = null, low = 9; for (const s0 of [[-.5, -.8, -.6, 1.5], [.5, -1, -.3, 1.4], [.5, .9, 0, 1.2], [-.9, -.3, -.5, 1.4]]) { let s = s0, d = far(s); for (let k = .3; k > .004;) { let to = null; for (let i = 0; i < 8; i++) { const n = [...s]; n[i >> 1] += i & 1 ? k : -k; n[3] = clamp(n[3], 0, 2.4); const f = far(n); if (f < d) { d = f; to = n; } } if (to) s = to; else k /= 2; } if (d < low) { low = d; best = s; } }
+    return this.grips[n] = best;
+  }
+  // one hand or both, to where they belong
+  put(T, l, r = l, q = 1) { if (l) { const a = this.fit(l); T.aLx = lerp(T.aLx, a[0], q); T.aLy = lerp(T.aLy, a[1], q); T.aLz = lerp(T.aLz, a[2], q); T.eL = lerp(T.eL, a[3], q); } if (r) { const a = this.fit(r); T.aRx = lerp(T.aRx, a[0], q); T.aRy = lerp(T.aRy, -a[1], q); T.aRz = lerp(T.aRz, -a[2], q); T.eR = lerp(T.eR, a[3], q); } }
   pose(dt) {
     const P = this.P; this.shift('hips', P.hx, P.hy, P.hz); this.turn('hips', P.hipX, P.hipY, P.hipZ); this.turn('spine', P.spX, P.spY, P.spZ); this.turn('chest', P.chX, P.chY, P.chZ); this.turn('neck', P.nkX + P.hdX * .3, P.hdY * .3, P.hdZ * .3); this.turn('head', P.hdX * .7, P.hdY * .7, P.hdZ * .7);
     this.turn('armL', P.aLx, P.aLy, P.aLz); this.turn('armR', P.aRx, P.aRy, P.aRz); this.hinge('foreL', AX.set(cos(ARM), sin(ARM), 0), -P.eL); this.hinge('foreR', AX.set(cos(ARM), -sin(ARM), 0), -P.eR); this.turn('handL', P.wLx, 0, P.wLz); this.turn('handR', P.wRx, 0, P.wRz);
@@ -57,21 +86,30 @@ export class Person extends Rig {
 }
 const M4 = new THREE.Matrix4();
 // ---- stage directions. T is the target pose; everything is smoothed afterwards.
-// what you do with your hands when you aren't doing anything with them: in your lap, folded, on your knees
-const REST = [[-.18, -.02, .85, -.9], [-.28, .02, .95, -1.2], [-.30, -.06, .78, -.45]], rest = (T, i) => { const [x, z, e, y] = REST[i % 3]; arms(T, x, z, e); T.aLy = y; T.aRy = -y; };
+const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), round = p => smooth(.12, .21, p.paunch);
+// what you do with your hands when you aren't doing anything with them: in your lap, folded, on your knees. With a belly
+// there isn't much of a lap, and they go on top of that
+const REST = [[-.22, -.50, .95, -.95], [-.26, -.42, 1.12, -1.15], [-.40, -.50, .55, -.30]], LAP = [[-.28, .02, .95, -1.2], [-.34, .02, 1.05, -1.25], [-.40, -.50, .55, -.30]];
+const rest = (p, T, i) => { const [x, z, e, y] = p.lap ??= mix(REST[i % 3], LAP[i % 3], round(p)); arms(T, x, z, e); T.aLy = y; T.aRy = -y; };
+// Where hands go: [out from the middle, up, forward], in parts of your own height (shoulders are at .77), measured from your
+// side, your back, your front or your lips, or else from your shoulders; and where the elbow is meanwhile
+const GRIPS = {
+  hip: [.0, .57, .015, 'side', .20, .67, -.05], back: [.02, .53, .012, 'back', .20, .62, -.07], heart: [-.015, .715, .012, 'front', .19, .64, .05], chin: [.012, -.055, .004, 'chin', .13, .64, .13], tum: [.045, .61, .01, 'front', .20, .64, .0], under: [-.05, .665, .015, 'front', .18, .66, .04], fold: [-.075, .69, .012, 'front', .17, .66, .05], over: [-.06, .715, .035, 'front', .17, .67, .06],
+  dough: [.055, .60, .21, '', .20, .64, .06], cloth: [.06, .55, .22, '', .20, .62, .10], page: [.075, .655, .20, '', .19, .62, .06], pen: [.035, .70, .20, '', .18, .64, .07], thread: [.045, .65, .17, '', .19, .62, .05], rail: [.08, .64, .19, '', .22, .66, .03], clap: [.006, .73, .20, '', .18, .64, .07], part: [.105, .73, .19, '', .21, .65, .05],
+};
 const arms = (T, lx, lz, el, rx = lx, rz = -lz, er = el) => { T.aLx = lx; T.aLz = lz; T.eL = el; T.aRx = rx; T.aRz = rz; T.eR = er; };
 export const ACTS = {
   idle() {},
-  hips(T, t) { arms(T, .55, -.05, 1.75); T.aLy = .55; T.aRy = -.55; T.chX = -.05; T.hdZ = sin(t * .5) * .05; },
-  folded(T, t) { arms(T, -.45, -.62, 1.65, -.52, .62, 1.75); T.aLy = -.55; T.aRy = .55; T.chX = -.03 + sin(t * 1.7) * .015; },
+  hips(T, t) { this.put(T, 'hip'); T.chX = -.05; T.hdZ = sin(t * .5) * .05; },
+  folded(T, t) { this.put(T, 'fold', 'over'); T.chX = -.03 + sin(t * 1.7) * .015; },
   // something in one hand, and the hand goes up
-  sip(T, t) { const q = smooth(-.3, .5, sin(t * 3.4)); T.aRx = lerp(-.70, -.98, q); T.eR = lerp(.95, 2.15, q); T.aRz = .46; T.hdX = lerp(.10, -.06, q); T.spX = .04; },
+  sip(T, t) { const q = smooth(-.3, .5, sin(t * 3.4)); this.drink(T, q, -.70, .12, .46, .95); T.hdX = lerp(.10, -.10, q); T.spX = .04; },
   wave(T, t) { T.aRz = -1.75; T.aRx = -.1; T.eR = .7 + sin(t * 9) * .35; T.hdZ = -.1; T.chZ = .05; },
   waveBig(T, t) { T.aRz = -1.95 + sin(t * 8) * .3; T.eR = .15; T.aLz = 1.4 + sin(t * 8) * .3; T.eL = .2; T.hy = abs(sin(t * 8)) * .03; },
-  point(T) { T.aRx = -1.35; T.aRz = .35; T.eR = .1; T.chY = .12; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; },
+  point(T) { T.aRx = -1.35; T.aRz = .35; T.eR = .1; T.chY = .12; this.put(T, 'hip', 0); },
   shrug(T, t) { const k = .5 + .5 * sin(t * 2.2); arms(T, -.35, -.2 + .15 * k, 1.35); T.aLy = .7; T.aRy = -.7; T.hdZ = .14; T.hy = .01; },
-  think(T, t) { T.aRx = -.75; T.aRz = .62; T.eR = 2.15; T.aLx = -.35; T.aLz = -.72; T.eL = 1.5; T.aLy = -.6; T.hdZ = .12; T.hdX = .05 + sin(t * .8) * .04; },
-  laugh(T, t) { const q = abs(sin(t * 7)); arms(T, -.25, -.68, 1.5); T.aLy = -.4; T.aRy = .4; T.spX = .10 - q * .10; T.hdX = -.28 + q * .16; T.hy = -.02 * q; },
+  think(T, t) { this.put(T, 'under', 'chin'); T.hdZ = .12; T.hdX = .05 + sin(t * .8) * .04; },
+  laugh(T, t) { const q = abs(sin(t * 7)); this.put(T, 'tum'); T.spX = .10 - q * .10; T.hdX = -.28 + q * .16; T.hy = -.02 * q; },
   gasp(T, t) { arms(T, -.95, -.55, 2.1); T.spX = -.12; T.hdX = -.08; T.hz = -.03; T.chX = -.06 + sin(t * 22) * .004; },
   despair(T, t) { arms(T, -1.9, .1, 2.0); T.aLy = -.4; T.aRy = .4; T.hdX = .22; T.spX = .12; T.hdZ = sin(t * 3) * .06; },
   show(T, t) { arms(T, -.75, -.2, .75); T.aLy = .35; T.aRy = -.35; T.chX = -.03; T.hdX = sin(t * 1.2) * .03; },
@@ -79,9 +117,9 @@ export const ACTS = {
   hold(T) { arms(T, -.72, -.62, 1.0); },
   tray(T, t) { T.aRx = -.55; T.aRz = .40; T.eR = 1.35; T.wRx = -.6; T.aLx = .45; T.aLz = -.15; T.eL = 1.5; T.hdZ = sin(t * .9) * .05; },
   carry(T) { arms(T, -.6, 1.70, 1.0); T.chX = -.04; T.hdX = 0; T.hdY = 0; T.hdZ = 0; },
-  sit(T, t) { T.hy = -this.b.hips.rest.y + (this.legLen * .22); T.lLx = -1.35; T.lRx = -1.35; T.lLz = .42; T.lRz = -.42; T.lLy = .62; T.lRy = -.62; T.kL = 2.15; T.kR = 2.15; T.spX = .10; T.hipX = -.12; arms(T, -.55, -.50, .85); if (this.act === 'sit' || this.act === 'listen') rest(T, Math.floor(this.h * 97)); else if (this.act === 'sitTea') { rest(T, 0); T.aRy = 0; } T.hz = -.02; T.hdX = -.04 + sin(t * .7) * .03; },
+  sit(T, t) { T.hy = -this.b.hips.rest.y + (this.legLen * .22); T.lLx = -1.35; T.lRx = -1.35; T.lLz = .42; T.lRz = -.42; T.lLy = .62; T.lRy = -.62; T.kL = 2.15; T.kR = 2.15; T.spX = .10; T.hipX = -.12; arms(T, -.55, -.50, .85); if (this.act === 'sit' || this.act === 'listen') rest(this, T, Math.floor(this.h * 97)); T.hz = -.02; T.hdX = -.04 + sin(t * .7) * .03; },
   sitLamp(T, t) { ACTS.sit.call(this, T, t); arms(T, -.78, -.30, 1.05); T.hdX = .20 + sin(t * .8) * .03; T.chX = .05; },
-  sitTea(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.6, 1, sin(t * .6)); T.aRx = lerp(-.55, -.95, q); T.eR = lerp(1.1, 2.1, q); T.aRz = .5; T.hdX = lerp(0, -.14, q); },
+  sitTea(T, t) { ACTS.sit.call(this, T, t); if (!this.cupG?.visible) return rest(this, T, 0); const q = smooth(.6, 1, sin(t * .6)); T.aLx = -.30; T.aLy = -.70; T.aLz = -.50; T.eL = .70; this.drink(T, q, -.50, .10, .56, 1.15); T.hdX = lerp(.04, -.10, q); },
   // up on the seat with a lap, and far enough forward for the knees to clear the edge, however short the legs
   sitEdge(T, t) { const th = this.b.shinL.rest.length(); T.hy = -this.b.hips.rest.y * .92 + (this.gown < 1 ? .062 : .030) * this.h / 1.6; T.hz = clamp((this.edge ?? 0) + .05 - th, 0, .34); T.lLx = -1.45; T.lRx = -1.45; T.kL = 1.35 + sin(t * 1.9) * .16; T.kR = 1.35 - sin(t * 1.9) * .16; T.lLz = .08; T.lRz = -.08; arms(T, .30, -.30, .1); T.spX = .10; },
   doze(T, t) { ACTS.sitEdge.call(this, T, t); T.spX = .24 + sin(t * .9) * .03; T.hdX = .42 + sin(t * .9 + .4) * .05; T.kL = 1.35; T.kR = 1.3; arms(T, -.7, -.62, .9); },
@@ -89,8 +127,8 @@ export const ACTS = {
   spice(T, t) { const k = (t * .55) % 7; if (k > 5.4 && k < 6.5) { const q = smooth(5.4, 6.3, k); T.hdX = -.45 * q; T.spX = -.22 * q; arms(T, -.9 * q, -.5, 1.2 + .6 * q); this.face.set('sneeze'); } else if (k >= 6.5 && k < 6.9) { T.hdX = .65; T.spX = .55; arms(T, .5, -.3, .4); this.face.set('ow'); if (!this.snz) { this.snz = 1; this.onSneeze && this.onSneeze(); } } else { this.snz = 0; if (!this.busy) this.face.set('calm'); T.aRx = -.75 + sin(t * 2.4) * .14; T.aRz = .3 + cos(t * 2.4) * .14; T.eR = .75; T.aLx = -.6; T.aLz = -.3; T.eL = .8; T.hdX = .18; } },
   bread(T, t) { const k = (t * .7) % 1, q = sin(k * PI); arms(T, -1.0 - .5 * q, -.45, 1.15 - .5 * q); T.hdX = -.05 - .28 * q; T.spX = .06 - .08 * q; this.toss = q; },
   stargaze(T, t) { T.spX = .42; T.hdX = -.05; T.nkX = -.1; T.hz = -.06; arms(T, -1.15, -.42, 1.25, -1.0, .38, 1.4); T.kL = .2; T.kR = .2; T.lLx = -.12; T.lRx = -.12; T.hdZ = .10 + sin(t * .4) * .06; },
-  sell(T, t) { const k = sin(t * .8); T.aRx = -.95; T.aRz = .1 - .55 * k; T.eR = .45; T.aLx = .4; T.aLz = -.15; T.eL = 1.55; T.aLy = .5; T.chY = k * .22; T.hdY = k * .3; T.hdZ = .05; },
-  polish(T, t) { arms(T, -.85, -.55, 1.45, -.85 + sin(t * 7) * .07, .5 + cos(t * 7) * .06, 1.3); T.hdX = .26; T.hdZ = .08; },
+  sell(T, t) { const k = sin(t * .8); T.aRx = -.95; T.aRz = .1 - .55 * k; T.eR = .45; this.put(T, 'hip', 0); T.chY = k * .22; T.hdY = k * .3; T.hdZ = .05; },
+  polish(T, t) { this.put(T, 'thread', 'pen'); T.aRx += sin(t * 7) * .07; T.aRz += cos(t * 7) * .06; T.hdX = .26; T.hdZ = .08; },
   lie(T, t) { T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -1.45; T.lLx = .0; T.lRx = -.35; T.kL = .1; T.kR = .8; arms(T, -2.4, .3, 1.7); T.hdX = .3; T.chX = sin(t) * .03; },
   // in bed, with your legs still in it: a stretch first, and then nothing much
   sitBed(T, t) { const q = smooth(.05, .45, t) * smooth(1.7, 1.1, t); T.hy = -this.b.hips.rest.y + .10 * this.h; T.hipX = -.10; T.lLx = -1.48; T.lRx = -1.44; T.lLz = .07; T.lRz = -.10; T.kL = .10; T.kR = .16; arms(T, -.50, -.12, .62); T.aLy = -.4; T.aRy = .4; T.spX = .16; T.chX = .06; T.hdX = -.04 + sin(t * .7) * .03; T.hdZ = .10 * smooth(1.2, 2.4, t); T.aLx = lerp(T.aLx, -2.75, q); T.aRx = lerp(T.aRx, -2.6, q); T.aLz = lerp(T.aLz, .42, q); T.aRz = lerp(T.aRz, -.30, q); T.eL = lerp(T.eL, .35, q); T.eR = lerp(T.eR, .9, q); T.spX = lerp(T.spX, -.10, q); T.hdX = lerp(T.hdX, -.30, q); },
@@ -106,40 +144,41 @@ export const ACTS = {
   cradle(T, t) { const q = sin(t * 1.5); arms(T, -.15, -.35, 1.35, -.17, .35, 1.32); T.aLy = -.9; T.aRy = .9; T.hdX = .30; T.hdY = .22; T.hdZ = .12; T.spZ = q * .07; T.hipY = q * .06; T.chX = -.04; T.hy = -.008 * abs(q); },
   // in time with the drums over the wall: one step to a beat
   dance(T, t) { const q = sin(t * 5.44), c = abs(q), l = Math.max(0, q), r = Math.max(0, -q); arms(T, -2.15 - .25 * q, -.30, .85 + .35 * c, -2.15 + .25 * q, .30, .85 + .35 * c); T.hipY = q * .20; T.hipZ = q * .09; T.spZ = -q * .12; T.hdZ = q * .15; T.hdX = -.10; T.lLx = -.45 * l; T.kL = .85 * l; T.lRx = -.45 * r; T.kR = .85 * r; },
-  clap(T, t) { const c = abs(sin(t * 5.44)), o = this.soft ? .20 + .10 * c : .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
+  clap(T, t) { const c = abs(sin(t * 5.44)); this.put(T, 'clap'); this.put(T, 'part', 'part', this.soft ? .5 + .3 * c : c); T.hdZ = sin(t * 2.72) * .10; T.spZ = sin(t * 2.72) * .05; T.hy = -.015 * (1 - c); },
   // a hand goes out over the board, thinks better of it, and comes back
   sitDrum(T, t) { ACTS.sit.call(this, T, t); const k = this.soft ? .22 : 1, h = max(0, sin(t * 5.44)) ** 3 * k, q = max(0, -sin(t * 10.88 + 1)) ** 3 * k; arms(T, -.98 + .30 * h, -.42, .92 + .34 * h, -.98 + .30 * q, .42, .92 + .34 * q); T.aLy = -.35; T.aRy = .35; T.hdX = .10 + .10 * h; T.hdZ = sin(t * 2.72) * .12 * (.4 + .6 * k); T.spZ = sin(t * 2.72) * .06 * (.4 + .6 * k); },
   // clapping, when there's a baby about, is done without the last bit
-  sitClap(T, t) { ACTS.sit.call(this, T, t); const c = abs(sin(t * 5.44)), o = this.soft ? .20 + .10 * c : .30 * c; arms(T, -1.0, .16 - o - .52, 1.15, -1.0, -.16 + o + .52, 1.15); T.aLy = -.35 + o; T.aRy = .35 - o; T.hdZ = sin(t * 2.72) * .12; T.spZ = sin(t * 2.72) * .08; T.hdX = -.06; },
+  sitClap(T, t) { ACTS.sit.call(this, T, t); const c = abs(sin(t * 5.44)); this.put(T, 'clap'); this.put(T, 'part', 'part', this.soft ? .5 + .3 * c : c); T.hdZ = sin(t * 2.72) * .12; T.spZ = sin(t * 2.72) * .08; T.hdX = -.06; },
   chess(T, t) { ACTS.sit.call(this, T, t); const k = (t * .13 + (this.seed || 0)) % 1, out = smooth(.30, .42, k) * smooth(.68, .54, k), up = smooth(.74, .80, k) * smooth(.97, .90, k); arms(T, -.80, -.58, 2.05, lerp(-.38, -1.02, out), lerp(.34, -.02, out), lerp(1.05, .42, out) + .05 * sin(t * 3) * out); T.aLy = -.25; T.hdX = .30 - .42 * up; T.hdZ = -.10 + .16 * up; T.spX = .14 + .12 * out; },
-  lean(T, t) { arms(T, -.62, -.10, .95); T.aLy = .25; T.aRy = -.25; T.spX = .22; T.hdX = -.06 + sin(t * .9) * .03; T.hz = -.03; T.hipZ = .05; },
+  lean(T, t) { this.put(T, 'rail'); T.spX = .22; T.hdX = -.06 + sin(t * .9) * .03; T.hz = -.03; T.hipZ = .05; },
   tug(T, t) { const q = sin(t * 5); arms(T, -1.15 - .30 * q, -.18, .75 + .5 * q, -1.15 + .30 * q, .18, .75 - .5 * q); T.spX = -.05 + .06 * q; T.chY = .10 * q; T.hdX = -.05; },
-  write(T, t) { T.aLx = -.62; T.aLz = -.40; T.eL = 1.25; T.aLy = -.3; T.aRx = -.72 + sin(t * 9) * .02; T.aRz = .34 + sin(t * 2.3) * .05; T.eR = 1.25 + sin(t * 11) * .03; T.hdX = .32; T.hdY = sin(t * 2.3) * .06; T.spX = .06; },
+  write(T, t) { this.put(T, 'page', 'pen'); T.aRx += sin(t * 9) * .02; T.aRz += sin(t * 2.3) * .05; T.eR += sin(t * 11) * .03; T.hdX = .32; T.hdY = sin(t * 2.3) * .06; T.spX = .06; },
   shh(T, t) { T.aRx = -1.02; T.aRz = .50; T.eR = 2.0; T.aRy = .25; T.aLx = -.30; T.aLz = .35; T.eL = .9; T.spX = .08; T.hdX = .04 + sin(t * 3) * .02; },
   push(T, t) { const q = sin(t * 1.6); arms(T, -1.25, -.05, .55 + .25 * q); T.spX = .20 + .10 * q; T.lLx = -.35; T.kL = .4; T.lRx = .30; T.kR = .1; T.hy = -.03; T.hdX = -.08; },
   // ---- a whole day of it
-  stand(T, t) { arms(T, .06, -.34 + this.hang * .1, .22); T.hdY = sin(t * .3) * .06; T.hdZ = 0; },
-  gaze(T, t) { arms(T, .42, -.10, .62); T.aLy = .5; T.aRy = -.5; T.chX = -.05; T.hdX = -.06 + sin(t * .4) * .03; T.hdY = sin(t * .17) * .25; },
-  far(T, t) { T.aRx = -1.35; T.aRz = .62; T.eR = 1.95; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; T.hdY = sin(t * 1.1) * .7; T.chY = sin(t * 1.1) * .25; },
+  stand(T, t) { arms(T, .06, -.30 - this.hang * .4, .22); T.hdY = sin(t * .3) * .06; T.hdZ = 0; },
+  gaze(T, t) { this.put(T, 'back'); T.chX = -.05; T.hdX = -.06 + sin(t * .4) * .03; T.hdY = sin(t * .17) * .25; },
+  far(T, t) { T.aRx = -1.35; T.aRz = .62; T.eR = 1.95; this.put(T, 'hip', 0); T.hdY = sin(t * 1.1) * .7; T.chY = sin(t * 1.1) * .25; },
   knock(T, t) { const q = max(0, sin(t * 13)); T.aRx = -1.32; T.aRz = .12; T.eR = .75 + .34 * q; T.hdX = -.02; T.hdZ = .08; },
-  stir(T, t) { T.aRx = -.86 + sin(t * 2.6) * .10; T.aRz = .22 + cos(t * 2.6) * .12; T.eR = .80; T.aLx = .5; T.aLz = -.1; T.eL = 1.7; T.aLy = .5; T.hdX = .20; T.spX = .06; T.spZ = sin(t * 2.6) * .02; },
+  stir(T, t) { T.aRx = -.86 + sin(t * 2.6) * .10; T.aRz = .22 + cos(t * 2.6) * .12; T.eR = .80; this.put(T, 'hip', 0); T.hdX = .20; T.spX = .06; T.spZ = sin(t * 2.6) * .02; },
   // from as high up as he can reach, because that's how you show off with tea
   pour(T, t) { const q = smooth(-.2, .8, sin(t * .9)); T.aRx = lerp(-.95, -1.95, q); T.aRz = .28; T.eR = lerp(1.0, .55, q); T.aLx = -.62; T.aLz = -.42; T.eL = 1.0; T.hdX = .16 + .06 * q; T.chX = -.04 * q; },
   wash(T, t) { const q = smooth(-.1, .7, sin(t * 1.5)); T.spX = .42 - .22 * q; T.hz = -.04; arms(T, lerp(-.95, -1.25, q), -.42, lerp(.55, 2.05, q)); T.hdX = .12 + .14 * q; T.kL = T.kR = .25; T.lLx = T.lRx = -.16; },
-  scrub(T, t) { const q = sin(t * 5.2); T.spX = .52; T.hdX = .02; T.hz = -.05; arms(T, -.82 + .20 * q, -.18, .40 - .22 * q, -.82 - .20 * q, .18, .40 + .22 * q); T.kL = T.kR = .28; T.lLx = T.lRx = -.18; },
+  scrub(T, t) { const q = sin(t * 5.2); T.spX = .52; T.hdX = .02; T.hz = -.05; this.put(T, 'cloth'); T.aLx += .18 * q; T.eL -= .20 * q; T.aRx -= .18 * q; T.eR += .20 * q; T.kL = T.kR = .28; T.lLx = T.lRx = -.18; },
   // hand over hand, and the bucket is always heavier than it was yesterday
   draw(T, t) { const q = sin(t * 2.5); arms(T, -1.45 - .62 * q, -.16, .95 + .5 * q, -1.45 + .62 * q, .16, .95 - .5 * q); T.spX = .10 + .05 * abs(q); T.hdX = .10; T.chY = .12 * q; T.kL = T.kR = .14; },
-  knead(T, t) { const q = sin(t * 4.2); arms(T, -.80 - .16 * q, -.22, .52 - .25 * q); T.spX = .20 + .06 * q; T.hdX = .18; T.hz = .02 * q; },
+  knead(T, t) { const q = sin(t * 4.2); this.put(T, 'dough'); T.aLx -= .12 * q; T.aRx -= .12 * q; T.eL -= .22 * q; T.eR -= .22 * q; T.spX = .20 + .06 * q; T.hdX = .18; T.hz = .02 * q; },
   sweep(T, t) { const q = sin(t * 2.3); arms(T, -.75, -.38 + .22 * q, .9, -.95, .42 + .22 * q, .55); T.chY = q * .30; T.spX = .16; T.hdX = .22; },
   teach(T, t) { const q = smooth(.2, .7, sin(t * .55)); T.aLx = -.66; T.aLz = -.42; T.eL = 1.25; T.aRx = lerp(-.5, -1.45, q); T.aRz = lerp(.3, .05, q); T.eR = lerp(1.25, .25, q) + .08 * sin(t * 4) * q; T.hdX = lerp(.18, -.04, q); T.hdY = sin(t * .47) * .4; },
-  stool(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; T.spX = .12; arms(T, -.62, -.34, 1.0); const q = smooth(.55, 1, sin(t * .5)); T.aRx = lerp(-.62, -.98, q); T.eR = lerp(1.0, 2.1, q); T.aRz = .5; T.hdX = .05 - .16 * q; },
+  belly(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; const q = sin(t * 1.1); T.spX = .06 + q * .012; arms(T, -.62 - q * .02, -.76, .56); },
+  stool(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; T.spX = .12; arms(T, -.62, -.34, 1.0); if (!this.cupG?.visible) return; const q = smooth(.55, 1, sin(t * .5)); this.drink(T, q, -.62, .10, .56, 1.0); T.hdX = .05 - .15 * q; },
   // a very large man on a very small stool
   squat(T, t) { T.hy = -this.b.hips.rest.y * .90; T.lLx = T.lRx = -1.95; T.lLz = .22; T.lRz = -.22; T.kL = T.kR = 2.15; T.spX = .30; arms(T, -1.05, -.30, 1.0); T.hdX = -.16 + sin(t * .8) * .03; T.hdZ = sin(t * .37) * .08; },
-  listen(T, t) { ACTS.sit.call(this, T, t); const k = sin(t * .11 + this.h * 9), chin = smooth(.25, .6, k), fwd = smooth(-.2, -.6, k); T.aRx = lerp(T.aRx, -.98, chin); T.aRz = lerp(T.aRz, .62, chin); T.eR = lerp(T.eR, 2.2, chin); T.aRy *= 1 - chin; T.spX = .10 + .14 * chin + .08 * fwd; T.hdZ = .10 * chin; T.hdX = -.06 + .03 * sin(t * .9) - .06 * fwd; },
+  listen(T, t) { ACTS.sit.call(this, T, t); const k = sin(t * .11 + this.h * 9), chin = smooth(.25, .6, k), fwd = smooth(-.2, -.6, k); this.put(T, 0, 'chin', chin); T.spX = .10 + .14 * chin + .08 * fwd; T.hdZ = .10 * chin; T.hdX = -.06 + .03 * sin(t * .9) - .06 * fwd; },
   tell(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.40; T.kR = 1.36; const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.2, .8, sin(t * .37)); T.spX = .08 + .10 * b * (1 - w); arms(T, lerp(-.75, -1.55, w) + .20 * a, lerp(-.25, .30, w) + .12 * b, lerp(1.1, .55, w), lerp(-.75, -1.55, w) - .20 * a, lerp(.25, -.30, w) + .12 * b, lerp(1.1, .55, w)); T.hdY = sin(t * .45) * .45; T.hdX = -.05 * w + .05 * a; },
-  eat(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.1, .7, sin(t * 1.3)); T.spX = .20 - .10 * q; T.aRx = lerp(-.80, -.98, q); T.eR = lerp(.45, 2.15, q); T.aRz = lerp(.25, .52, q); T.hdX = .16 - .12 * q; T.hdZ = .02 * sin(t * 6) * (1 - q); },
-  sitMend(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.4, .9, sin(t * 1.4)); arms(T, -.72, -.42, 1.10, -.72 - .28 * q, .42 - .30 * q, 1.10 - .35 * q); T.hdX = .26 - .10 * q; T.spX = .16; },
-  sitRead(T, t) { ACTS.sit.call(this, T, t); arms(T, -.82, -.40, 1.22); T.hdX = .24; T.hdY = sin(t * .55) * .16; T.spX = .12; },
+  eat(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.1, .7, sin(t * 1.3)); T.spX = .20 - .10 * q; this.drink(T, q, -.80, .12, .25, .45); T.hdX = .16 - .22 * q; T.hdZ = .02 * sin(t * 6) * (1 - q); },
+  sitMend(T, t) { ACTS.sit.call(this, T, t); const q = smooth(.4, .9, sin(t * 1.4)); this.put(T, 'thread'); T.aRx -= .28 * q; T.aRz -= .30 * q; T.eR -= .35 * q; T.hdX = .26 - .10 * q; T.spX = .16; },
+  sitRead(T, t) { ACTS.sit.call(this, T, t); this.put(T, 'page'); T.hdX = .24; T.hdY = sin(t * .55) * .16; T.spX = .12; },
   sleep(T, t) { const b = sin(t * 1.05), wall = this.root.position.x > 0; T.hy = -this.b.hips.rest.y + .072 * this.h; T.hipX = -1.50; T.lLx = .02; T.lRx = -.10; T.kL = .10; T.kR = .28; arms(T, wall ? -.10 : .12, wall ? -.25 : -.04, wall ? 1.75 : 1.5 + .06 * b, -.10, .30, .35); T.aLy = wall ? -1.5 : 1.25;      // one arm over the side, or, if that's where the wall is, across the chest
     T.chX = .04 * b; T.hdX = .10; T.hdY = .35; T.hdZ = .06; T.hx = 0; T.spZ = T.hipZ = 0; T.lLz = .10; T.lRz = -.14; },
   // ---- at home, when nobody's looking
@@ -149,10 +188,10 @@ export const ACTS = {
   cheer(T, t) { const q = abs(sin(t * 5)); T.hy = -this.b.hips.rest.y * .46; T.lLx = -1.35; T.lRx = -.35; T.kL = 1.55; T.kR = 1.75; T.fR = .5; T.spX = .34 - .12 * q; T.hdX = -.02; arms(T, -1.30 - .55 * q, -.10, 1.5 - .7 * q, -1.0, .30, 1.2); T.hdZ = sin(t * 2.4) * .08; },
   // an ear to the wall
   listen2(T, t) { T.spZ = -.16; T.hdZ = -.24; T.hdY = -.25; T.spX = .10; T.aRx = -1.30; T.aRz = .30; T.eR = 2.1; T.aLx = -1.25; T.aLz = -.10; T.eL = .35; T.hx = -.02; T.chX = .02 * sin(t * 1.7); T.kL = .1; },
-  sniff(T, t) { const q = smooth(-.2, .8, sin(t * 1.1)); T.spX = .44 - .10 * q; T.hdX = -.02 - .18 * q; T.chX = -.08 * q; T.hz = -.05; arms(T, .42, -.10, .75); T.aLy = .5; T.aRy = -.5; },
+  sniff(T, t) { const q = smooth(-.2, .8, sin(t * 1.1)); T.spX = .44 - .10 * q; T.hdX = -.02 - .18 * q; T.chX = -.08 * q; T.hz = -.05; this.put(T, 'back'); },
   // getting the tangles out of something that would rather be left alone
   fuss(T, t) { const q = sin(t * 3.4); T.spX = .38; T.hdX = .10; T.hdZ = .10 * sin(t * .8); T.hz = -.04; T.aRx = -.95 + .16 * q; T.aRz = .20 + .14 * q; T.eR = .70 - .25 * q; T.aLx = -.80; T.aLz = -.25; T.eL = .60; T.kL = T.kR = .18; T.lLx = T.lRx = -.12; },
-  readEdge(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; arms(T, -.82, -.40, 1.22); T.hdX = .26; T.hdY = sin(t * .55) * .16; T.spX = .12; },
+  readEdge(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = 1.42; T.kR = 1.38; this.put(T, 'page'); T.hdX = .26; T.hdY = sin(t * .55) * .16; T.spX = .12; },
   weave(T, t) { ACTS.sitEdge.call(this, T, t); T.kL = T.kR = 1.4; const q = sin(t * 2.2); arms(T, -1.15 - .22 * q, -.05, .85 + .3 * q, -1.15 + .22 * q, .05, .85 - .3 * q); T.hdX = .06; T.hdY = .12 * q; T.spX = .10; },
   tellStand(T, t) { const a = sin(t * 1.25), b = sin(t * .83 + 1), w = smooth(.1, .7, sin(t * .47)); T.spX = .10 * b * (1 - w); arms(T, lerp(-.75, -1.65, w) + .20 * a, lerp(-.35, .45, w) + .12 * b, lerp(1.1, .45, w), lerp(-.75, -1.65, w) - .20 * a, lerp(.35, -.45, w) + .12 * b, lerp(1.1, .45, w)); T.hdY = sin(t * .45) * .5; T.hdX = -.05 * w; T.chY = .1 * a; },
   sitPour(T, t) { ACTS.sit.call(this, T, t); const q = smooth(-.4, .5, sin((this.pourT = (this.pourT || 0) + .033) * 2.2 - 1.2)); T.aRx = lerp(-.95, -1.75, q); T.aRz = .16; T.eR = lerp(1.0, .45, q); T.aLx = -.70; T.aLz = -.30; T.eL = .9; T.hdX = .16 + .04 * q; },
@@ -162,17 +201,20 @@ export const ACTS = {
   sing(T, t) { arms(T, -.72, -.30, 1.95, -.30, .55, .7); T.aLy = -.6; T.hdX = -.20 + sin(t * 1.9) * .06; T.hdZ = sin(t * .95) * .14; T.spZ = sin(t * .95) * .07; T.hipZ = -sin(t * .95) * .06; T.chX = -.06; },
   blow(T, t) { const u = sin(min(1, (t * .9) % 1.3) * PI); T.spX = .34; T.chX = .20; T.hdX = -.10 + u * .10; arms(T, .30, -.16, .5); T.lLx = -.10; T.lRx = .08; T.kL = T.kR = .16; T.hy = -.02; },
   // sitting on your heels with your hands open
-  sitPray(T, t) { const r = this.b.hips.rest.y, L = this.legLen; T.hy = -r + L * .36; T.lLx = T.lRx = -1.42; T.kL = T.kR = 2.55; T.fL = T.fR = .75; arms(T, -.72, -.16, 1.30); T.aLy = .30; T.aRy = -.30; T.hdX = .20 + .02 * sin(t * .8); T.spX = .05; T.hdY = T.hdZ = T.spZ = T.hipZ = T.hx = 0; },
+  sitPray(T, t) { const r = this.b.hips.rest.y, L = this.legLen; T.hy = -r + L * .36; T.lLx = T.lRx = -1.42; T.kL = T.kR = 2.55; T.fL = T.fR = .75; const A = this.cup ??= mix(PRAY.open, PRAY.wide, round(this)); arms(T, A[0], A[2], A[3]); T.aLy = A[1]; T.aRy = -A[1]; T.hdX = .24 + .02 * sin(t * .8); T.spX = .05; T.hdY = T.hdZ = T.spZ = T.hipZ = T.hx = 0; },
   // in your socks, on somebody's very expensive floor
   slide(T, t) { const w = sin(t * 9) * .20, v = sin(t * 5.3 + 1) * .16; arms(T, -.22 + v, 1.30 + w, .22, -.30 - v, -1.24 + w, .30); T.lLx = -.62; T.lRx = .34; T.kL = .52; T.kR = .62; T.fL = .10; T.fR = .20; T.hy = -.075; T.spX = -.12; T.spZ = w * .5; T.hipZ = -w * .3; T.hdX = -.04; T.hipY = .30; T.chY = -.15; },
   // standing, bowing, kneeling. Everybody in the row keeps the same time; `when` is set from outside
   pray(T, t) {
     const u = (this.when ?? t) % 34, k = (a, b, c, d) => smooth(a, b, u) * (1 - smooth(c, d, u)), bow = k(11, 12.4, 15, 16.2), down = k(18.4, 20, 23, 24) + k(26.6, 27.8, 30.4, 31.4), kneel = clamp(k(17.4, 18.6, 31.6, 33.2));
-    arms(T, -.46, -.58, 1.42, -.50, .58, 1.46); T.aLy = -.35; T.aRy = .35; T.hdX = .16; T.hdY = T.hdZ = T.spZ = T.hipZ = T.hx = 0;
-    if (bow > 0) { T.spX = .82 * bow; T.chX = .36 * bow; T.hdX = lerp(.16, .05, bow); T.hz = -.11 * bow; arms(T, lerp(-.46, -.78, bow), lerp(-.58, -.10, bow), lerp(1.42, .18, bow)); T.aLy = lerp(-.35, 0, bow); T.aRy = -T.aLy; }
-    if (kneel > 0) { const r = this.b.hips.rest.y, L = this.legLen; T.hy = lerp(0, -r + L * .36, kneel); T.lLx = T.lRx = -1.42 * kneel; T.kL = T.kR = 2.55 * kneel; T.fL = T.fR = .75 * kneel; arms(T, lerp(-.46, -.72, kneel), lerp(-.58, -.16, kneel), lerp(1.42, .42, kneel)); T.aLy = T.aRy = 0; T.hdX = .22; T.spX = .05;
-      if (down > 0) { T.hy = lerp(T.hy, -r + L * .74, down); T.hipX = 1.42 * down; T.spX = lerp(.05, .42, down); T.lLx = T.lRx = lerp(-1.42, -1.62, down); T.kL = T.kR = lerp(2.55, 1.68, down); arms(T, lerp(-.72, -2.35, down), lerp(-.16, -.02, down), lerp(.42, 1.45, down)); T.hdX = lerp(.22, -.12, down); T.hz = .02 * down; } } },
+    let A = this.fold ??= mix(mix(PRAY.stand, PRAY.round, round(this)), PRAY.stout, smooth(.24, .27, this.paunch)); const to = (b, k) => mix(A, b, k); T.hdX = .26; T.hdY = T.hdZ = T.spZ = T.hipZ = T.hx = 0;
+    if (bow > 0) { T.spX = .92 * bow; T.chX = .42 * bow; T.hdX = lerp(.26, .02, bow); T.hz = -.15 * bow; A = to(PRAY.bow, bow); }
+    if (kneel > 0) { const r = this.b.hips.rest.y, L = this.legLen; T.hy = lerp(0, -r + L * .36, kneel); T.lLx = T.lRx = -1.42 * kneel; T.kL = T.kR = 2.55 * kneel; T.fL = T.fR = .75 * kneel; T.spX = .05; A = to(PRAY.kneel, kneel);
+      if (down > 0) { T.hy = lerp(T.hy, -r + L * .74, down); T.hipX = 1.42 * down; T.spX = lerp(.05, .42, down); T.lLx = T.lRx = lerp(-1.42, -1.62, down); T.kL = T.kR = lerp(2.55, 1.68, down); T.hdX = lerp(.26, -.12, down); T.hz = .02 * down; A = to(PRAY.down, down); } }
+    arms(T, A[0], A[2], A[3]); T.aLy = A[1]; T.aRy = -A[1]; },
 };
+// where the hands go: folded (resting on your belly, if you have one); on the knees; on the thighs; flat on the floor beside your face
+const PRAY = { stand: [-.15, -.9, -.68, 1.75], round: [-.40, -1, -.35, 1.6], stout: [-.50, -.8, -.35, 1.5], bow: [-.80, 0, -.72, .12], kneel: [-.42, -.3, -.66, .55], down: [-1.65, .1, .35, 1.9], open: [-.42, -.55, -.62, 1.75], wide: [-.70, -.60, -.60, 1.4] };
 
 // ---------------------------------------------------------------- four legs, not in use
 // A camel. He looks at you, finds he has seen enough, and shuts his eyes about it.

@@ -90,7 +90,8 @@ seventeen minutes, and the small hours go by twice as fast as the rest.
   shout for them and they come running home, straight past you, and open the door as if they'd been in all along. The only times
   nobody comes are prayers, the middle of the night, and the evening, when they are all under the tree.
 - **Or lean on the door, very gently.** Nothing is locked. You see what they do when nobody's looking. When you are caught, you
-  have to join in. Nobody is ever punished; the most that happens is that you are carried home to bed.
+  have to join in. Nobody is ever punished; the most that happens is that you are carried home to bed. What is said then depends on
+  how much you had heard: most people walk straight up to whoever is there and are noticed at once, so that has to be good too.
 - **What you get for it is company.** Everybody you have called on comes to the fig tree that night with a lamp, to hear Dunya
   tell the next part, and the lamps stay up there. That is the only score there is: look up.
 - **The last guest is the Sultan.** He has four hundred and six chairs out and has never had a visitor, because the whole town is
@@ -98,7 +99,8 @@ seventeen minutes, and the small hours go by twice as fast as the rest.
 
 ### The hours
 The knocker-up and the first loaf. The night shift's supper by the sea, which is at sunrise (say good morning and they say good
-night). Doves in front of the mosque. School. The well, and who has the good bucket. The heat, when only the cats are about.
+night). The line for bread, eight people long, held up by the night watchman, who only came to say good morning. The market.
+Doves in front of the mosque. School. The well, and who has the good bucket. The heat, when only the cats are about.
 Tea. Tag round the pool, until somebody is called in for supper (whoever is It then is It until tomorrow;
 old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree. A man with a lantern, telling nobody it is one o'clock.
 
@@ -109,7 +111,18 @@ old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree
 - **Sit down and things come to you**: the tea, the doves, whoever was going to sit there anyway.
 - **The mosque is quiet.** The jokes stop at the step. Nothing on its walls but geometry, and no pretend writing.
   There is no made-up call to prayer: the town goes quiet and the doves go up. If there is ever a voice, it should be a real one.
-- **The first five minutes need somebody in them.** On the first morning the night shift is already at the table when you open the door.
+- **The first five minutes need somebody in them.** On the first morning the night shift is already at the table when you open the
+  door, and there is a line for bread at the far end of the quay.
+- **A busy place needs people with nothing much to do there.** Everybody had a trade, so at market hour the stalls had sellers and
+  no customers. Now some of them come out to shop, and the bread makes them stand about together with time to talk.
+- **People take up room.** You slip round them, they give a little, and if you were running they have something to say about it.
+  If there really is no other way past, they let you squeeze by. (The goat hasn't learned this yet.)
+- **Hands go to places, not to angles.** Your own hip, your own heart, your own mouth. Everybody here has a different body, and the
+  same three numbers that put the glass to one person's lips held it up behind another one's ear.
+- **Never ask a thumb to let go.** Somebody who holds "forward" the whole way through a door should end up beside the person
+  they called on: not back out in the street, not up against a wall, and never out of the picture.
+- **A host goes ahead, looks round, and waits.** Whoever is talking to you is in the picture, on a phone as well. And a close look at
+  somebody's face is never taken from inside a wall: if there is no room to stand there, there is no close look.
 - **No conversation twice in a row**, and what people say depends on whether they know you, whether you have asked them to the
   tree, whether you have crept in, and what time it is.
 

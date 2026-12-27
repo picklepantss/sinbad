@@ -327,11 +327,15 @@ def armillary(g, x, y, z, r=.42, stand=None, at=(0, 0, 0)):
     ring(r, 0, 0, BRASS, .018); ring(r * .96, math.pi / 2, 0, BRASS, .014); ring(r * .93, .4, .2, mix(BRASS, WHITE, .25)); ring(r * .90, math.pi / 2, 1.0, BRASS); ring(r * .86, 1.1, -.5, C('#8fb0b4')); g.blob((x, y, z), r * .17, C('#3d6f96'), 2, 0); g.tube([(x - r * .55, y, z - r * .85), (x + r * .55, y, z + r * .85)], .010, BRASS, 5); g.blob((x + r * .62, y - .02, z + r * .3), .035, SAFF, 1, 0); g.blob((x - r * .5, y - .1, z - r * .42), .024, CREAM, 1, 0)
     if stand is not None: g = stand; x, y, z = at
     g.lathe([(.22, 0), (.23, .03), (.08, .07), (.045, .16), (.06, z - r - .16), (.10, z - r - .06), (.03, z - r + .01)], np.array([BRASS * .7, BRASS, BRASS, BRASS * .8, BRASS, BRASS, BRASS]), 14, (x, y, 0)); g.colbox((x, y, z / 2), (.45, .45, z))
-def tube_scope(g, x, y, z, yaw=0, up=.5, L=1.5):
-    d = np.array([math.sin(yaw) * math.cos(up), math.cos(yaw) * math.cos(up), math.sin(up)]); c = np.array([x, y, z]); q = lambda t: c + d * t
-    g.tube([q(-L * .42), q(-L * .1)], .045, BRASS, 10); g.tube([q(-L * .1), q(L * .25)], .06, C('#6a3a34'), 12); g.tube([q(L * .25), q(L * .55)], .075, BRASS, 12); [g.tube([q(t), q(t + .03)], r * 1.12, mix(BRASS, WHITE, .3), 12) for t, r in ((-L * .42, .045), (-L * .11, .055), (L * .24, .07), (L * .53, .075))]
-    for a in (.4, 2.5, 4.6): g.tube([(x, y, z - .05), (x + .42 * math.cos(a), y + .42 * math.sin(a), 0)], .022, WOOD, 6)
-    g.colbox((x, y, z / 2), (.5, .5, z))
+def skyring(g, x, y, z, yaw=0, up=.5, L=1.5, r=1.0):
+    """The whole sky in brass, taller than he is, standing on the floor in front of the window, and a plain tube through the middle to look along.
+    There's no glass in it: you get less sky, and so more of it. (On a pole, the size of a plate, it was an electric fan.)"""
+    d = np.array([math.sin(yaw) * math.cos(up), math.cos(yaw) * math.cos(up), math.sin(up)]); c = np.array([x, y, z]); q = lambda t: c + d * t; a = np.array([math.cos(yaw), -math.sin(yaw), 0.]); b = np.cross(a, d); P = lambda t, k, u=0., v=0.: c + a * (u + k * math.cos(t)) + b * (v + k * math.sin(t)); pale = mix(BRASS, WHITE, .3); round_ = lambda k, w, c_, u=0., v=0., n=49: g.tube([P(t, k, u, v) for t in np.linspace(0, TAU, n)], w, c_, 7, cap=False)
+    g.tube([q(L * t) for t in (-.42, -.37, -.30, -.20, 0, .15, .30, .43, .50)], .036, BRASS, 12); [g.tube([q(t - .02), q(t + .02)], .046, pale, 12) for t in (-L * .41, L * .49)]; [g.tube([q(t), q(t + e)], .028, C('#1c1a2e'), 10) for t, e in ((-L * .42 - .004, .003), (L * .50 + .002, .003))]; g.tube([q(-.04), q(.04)], .058, pale, 14)
+    round_(r, .026, BRASS); round_(r * .93, .008, pale); [g.tube([P(t, r * .93), P(t, r * (1.0 if i % 3 else 1.05))], .005 if i % 3 else .010, pale, 4) for i, t in enumerate(np.arange(36) * TAU / 36)]; [g.tube([P(t, k * r) for k in (.05, .2, .5, .8, 1.)], .013, BRASS, 6) for t in (0, math.pi)]; round_(r * .56, .013, BRASS, 0, r * .37, 37)      # the path the sun takes, which goes round something else entirely
+    for t, k in ((.35, .74), (.95, .60), (2.35, .70), (2.80, .56), (3.75, .72), (4.35, .66), (5.05, .74), (5.80, .64)):
+        p = P(t, r * k); e = b * .062 + a * .020; f = a * .022 - b * .007; g.add([p - e * .35, p + f, p + e, p - f], [(0, 1, 2, 3), (3, 2, 1, 0)], C('#fbe9b0'), var=0, blotch=0); g.tube([P(t, r * k), P(t, r * .93)], .005, pale, 3)             # the stars, on stalks
+    foot = P(-math.pi / 2, r); g.box((x, foot[1], .045), (.96, .40, .09), WOOD, .02, cell=.3); g.box((x, foot[1], (foot[2] + .05) / 2), (.26, .20, foot[2] + .01), WOOD * .9, .03, cell=.3); [g.tube([(x + s_ * .42, foot[1], .07), tuple(P(-math.pi / 2 + s_ * .42, r))], .030, WOOD, 7) for s_ in (-1, 1)]; g.colbox((x, foot[1] - .04, 1.1), (1.9, .32, 2.2))      # (nobody walks through the sky)
 def cage(g, x, y, z, r=.2, h=None, top=None, col=SAFF, door=True):
     h = r * 1.9 if h is None else h; g.lathe([(r * .6, 0), (r, .02), (r * 1.04, .05), (r, .06), (.001, .055)], col * .9, 14, (x, y, z)); n = 14
     for k in range(n):

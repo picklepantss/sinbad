@@ -60,4 +60,8 @@ body.dark :is(#act,#goat){opacity:0!important;pointer-events:none!important}
 .touch #sub{bottom:calc(var(--b) + 118px)}
 .touch.scene #sub{bottom:calc(var(--b) + 6vh)}
 @media (max-aspect-ratio:3/4){.touch #act{right:calc(var(--r) + 90px);bottom:calc(var(--b) + 110px);max-width:calc(100vw - var(--r) - 106px);min-height:48px;box-sizing:border-box;padding:9px 20px 7px;white-space:normal;line-height:1.1;text-align:center;text-wrap:balance}.touch #sub{bottom:calc(var(--b) + 172px)}h1{font-size:clamp(48px,15vw,96px)}}
+@media (orientation:landscape) and (max-height:450px){#title{padding-top:calc(var(--t) + 2vh);padding-bottom:calc(var(--b) + 3vh)}h1{font-size:min(8.6vw,17.5vh)}#sub1{margin-top:6px;max-width:29em}#go{margin-top:8px}#keys{margin-top:12px;font-size:14.5px;max-width:min(36em,56vw)}
+/* a phone held sideways: the words go under the picture, beside the button, and not across people's faces */
+.touch #act{max-width:138px;min-height:50px;box-sizing:border-box;padding:12px 18px 9px;white-space:normal;line-height:1.08;text-align:center;text-wrap:balance}.touch #sub{bottom:calc(var(--b) + 72px)}}
+@media (orientation:landscape) and (max-height:450px) and (min-width:800px){.touch:not(.scene) #sub{bottom:calc(var(--b) - 6px);width:calc(100vw - 2*(var(--r) + 238px))}}
 @media (prefers-reduced-motion:reduce){#sub,#card{animation:none}}

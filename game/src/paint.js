@@ -151,7 +151,7 @@ void main(){
 export function cel(opt = {}) {
   const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
   return new THREE.ShaderMaterial({
-    uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, defines: { ...(opt.defines || {}) },
+    uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, shadowSide: opt.shadowSide ?? null, defines: { ...(opt.defines || {}) },
     vertexShader: `
 #include <common>
 #include <skinning_pars_vertex>
@@ -179,6 +179,7 @@ uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks; 
 void main(){
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 alb = vC * tone; if (heat > .001) alb = mix(alb, vec3(1., .085, .02) * (.35 + .75 * dot(alb, vec3(.33))), heat * (.90 + .08 * sin(time * 9. + vW.y * 5.))); if (hasFace > .5) { vec2 fu = vUv; if (flanks > .5 && fu.x < .5 && fu.y < .5 && vX < 0.) fu.x += .5; vec4 f = textureGrad(face, fu, dFdx(vUv), dFdy(vUv)); alb = mix(alb, f.rgb / max(f.a, .001), f.a); }
   vec3 b = texture2D(brush, vW.xy * .5 + vW.zz * .3).rgb - .5; float sh = smoothstep(.34, .60, cleanShadow(.0012)); vec3 key = normalize(vec3(sunDir.x, max(sunDir.y, .35), sunDir.z)); float front = hasFace * frontK * smoothstep(.49, .40, length(vUv - .5)) * step(.02, vUv.x); float l = smoothstep(.02, .07, (dot(n, key) + front * .62) * mix(min(1., sh * 1.4), 1., front * .55) - .05 + b.g * .02);
+  WITHINSIDE
   vec3 lightT = sunCol + mix(ground, sky, .75) * .85, shadeT = mix(ground, sky, .66) * 1.42; vec3 col = alb * mix(shadeT, lightT, l * (.35 + .65 * sh));
   THIN
   float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
@@ -187,7 +188,7 @@ void main(){
   FIRELIGHT
   col += alb * vec3(1., .42, .16) * heat * .55 * night; gl_FragColor = vec4(air(col * celLift, vW), 1.);
   #include <colorspace_fragment>
-}`.replace('THIN', opt.thin ? 'col = mix(col, alb * lightT * vec3(.90, .80, .62), smoothstep(.0, -.12, dot(n, key)) * (.3 + .7 * sh));      // paper, with the sun behind it' : '').replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
+}`.replace('WITHINSIDE', opt.inside ? 'if (!gl_FrontFacing) { l = 0.; alb *= vec3(.52, .47, .55); }      // up a sleeve, or under a hem' : '').replace('THIN', opt.thin ? 'col = mix(col, alb * lightT * vec3(.90, .80, .62), smoothstep(.0, -.12, dot(n, key)) * (.3 + .7 * sh));      // paper, with the sun behind it' : '').replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
 }
 
 // ---------------------------------------------------------------- indoors

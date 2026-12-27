@@ -18,7 +18,7 @@ function cloth(V, goat) {
   g.setAttribute('color', new THREE.BufferAttribute(C, 4)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.computeVertexNormals(); const o = new THREE.Mesh(g, V.G.in.mat); goat.b.b.jaw.o.add(o); o.position.set(0, -.02, .17); o.rotation.set(.12, .5, 0); return { o, n: -1, over: 0 };
 }
 export async function morning(V, A, o) {
-  const { G, life } = V, { player: P, tamra: T, goat, sound } = G, S = A.r.spots.bed, live = () => V.at === A && !A.out, bed = { x: S[0], y: S[1], z: S[2], yaw: S[3] }, here = A.up.some(q => q.n === 'sitti'), say = s => s && live() ? V.speak(s) : null, K = MORNING; A.abed = A.snug = A.morn = 1; P.frozen = P.seated = true; V.sitY = bed.y; P.pos.set(bed.x, bed.y, bed.z); P.vel.set(0, 0, 0); P.yaw = bed.yaw; T.act = 'sleep'; T.snap = 1; T.face.set('sleep'); wait(.1).then(() => { T.snap = 0; });
+  const { G, life } = V, { player: P, tamra: T, goat, sound } = G, S = A.r.spots.bed, live = () => V.at === A && !A.out, bed = { x: S[0], y: S[1], z: S[2], yaw: S[3] }, here = A.up.some(q => q.n === 'sitti'), say = s => s && live() ? V.speak(s) : null, K = MORNING; A.abed = A.snug = A.morn = 1; P.frozen = P.seated = true; G.input.carry(0, true); V.sitY = bed.y; P.pos.set(bed.x, bed.y, bed.z); P.vel.set(0, 0, 0); P.yaw = bed.yaw; T.act = 'sleep'; T.snap = 1; T.face.set('sleep'); wait(.1).then(() => { T.snap = 0; });
   const Q = V.quilt({ n: 'tamra', p: T }, { ...bed, turn: bed.yaw }); Q.k = Q.want = 1; A.blanket = Q; sound.play(null); V.view(A, 'bed'); await wait(1.5); if (!live()) return; const up = () => { if (!A.snug) return; A.snug = 0; T.act = 'sitBed'; T.face.set('sleepy'); if (Q.want > 0) Q.want = .1; };
   if (o.first || !o.nap && !o.carried && life.days % 3 === 0) {
     // there was a blanket

@@ -5,6 +5,7 @@
 //     came  their lamp is hanging in it                     known / crept  you've had tea with them / you've seen what they do when nobody's looking
 //     by:name  somebody is standing next to them            not:name  or isn't
 //     freed / before  since the night of the chairs, or not yet          goat  he's right there      n>3  how many evenings there have been
+//     loaf  they've got one under their arm
 export const STREET = {
 yunus: [
 ['@tray h<9', `yunus glad: First of the day!
@@ -46,6 +47,10 @@ safiya happy: Don’t you *dare.* He comes round every day to say sorry.`],
 ['', `safiya calm: Harun said you could tell the weather from the gulls.
 T wonder: Can you?
 safiya dry: No. But you can tell the *gulls.*`],
+['@queue', `safiya calm: I only want the one, love.
+> wait .5
+safiya happy: I come for the *line.*`],
+['@shop', `safiya calm: I only want half a melon. But it looks so *disappointed,* a half.`],
 ],
 idris: [
 ['@fisher', `T wonder: Idris? You’ve got a *bite.*
@@ -111,6 +116,13 @@ nasrin sly: I hang it where it can see the sea. And then I leave it *alone.*`],
 T wonder: Am *I* in it?
 nasrin sly: You’re the knot that’s *wrong.*`],
 ['known', `nasrin calm: You’re walking on the sides of your feet. That’s my *good* girl.`],
+['@queue masud@loaf', `T wonder: What’s everybody waiting for?
+nasrin calm: Bread.
+> wait .5
+nasrin sly: And for him to say something *else.*`],
+['@queue n>2', `nasrin happy: He said, *“Good loaf, Halima.”*
+T wonder: What’s so different about *that?*
+nasrin sly: *“Halima.”*`],
 ],
 ghali: [
 ['@nets', `ghali calm: I can mend anything that’s got a hole in it.
@@ -145,6 +157,9 @@ faraj sad: …*no.*`],
 ['came', `faraj proud: Not one sneeze. Not at the quiet bit. Not at the *sad* bit.
 T wonder: What about at the end?
 faraj calm: I *clapped* at the end. I find you can’t do both.`],
+['@queue', `faraj worry: It’s the *flour.* It gets up my— *ah*— my—
+> wait .7
+faraj glad: …No. It’s *gone.*`],
 ],
 halima: [
 ['@bread h<6.4', `halima sleepy: It’s the middle of the *night,* habibti.
@@ -164,6 +179,14 @@ halima cross: He knows it’s a *loaf.*`],
 T wonder: What did he do with the other?
 halima happy!: He *held* it.`],
 ['>home', `halima sleepy: If I sit down, don’t wake me. If I fall *over,* do.`],
+['@bread shukri@queue', `T happy: Can I have a—
+shukri cross: There’s a *line!*
+T calm: I’m only *little.*
+shukri dry: So was *I,* when I got here.`],
+['@bread nasrin@queue masud@loaf', `T think: Everybody’s waiting, Halima.
+halima shock: Oh! …So they *are.*
+> wait .5
+halima worry: Do I look *floury?*`],
 ],
 anis: [
 ['@oven2', `anis sleepy: Flour, water, salt. Flour, water, salt.
@@ -206,6 +229,11 @@ karim glad: Then we’re *safe!*`],
 T wonder: Did you knock?
 karim worry: I woke *up.*`],
 ['', `karim proud: I’m going to be a parrot when I grow up. I’ve had the most *practice.*`],
+['@queue', `karim worry: I’ve got to bring back a whole one. All the way *home.*
+T wonder: Is that hard?
+karim sad: You’ve never *smelt* it from this close.`],
+['loaf', `T dry: There’s a *bite* out of that.
+karim worry: It was like that when I *bit* it.`],
 ],
 salim: [
 ['@fruit', `salim calm: He’s not for sale, that melon.
@@ -236,6 +264,11 @@ shukri worry: It’s the *lid.*`],
 T wonder: What?
 shukri happy: A *second* pudding.`],
 ['>home', `shukri happy: I’m only going home to put the supper on. And then I’ve got to have a look at *lunch.*`],
+['@queue', `T wonder: Is this the end of the line?
+shukri proud: It’s the *beginning.* I started it.
+T think: There’s somebody in *front* of you.
+shukri worry: …I let him *in.*`],
+['loaf', `shukri happy: Feel that. That’s a *breakfast,* that is. And a bit of a *lunch.*`],
 ],
 layla: [
 ['@lamps', `layla dry: That one’s sulking. Somebody said *“it’s only a lamp”* in front of it.`],
@@ -250,6 +283,7 @@ layla sly: He said it looked *friendly.* He could hardly get it through the door
 ['@wickL', `layla happy: One each, and we start in the middle.
 T sly: Who got there *first?*
 layla calm: Neither of us. It takes a lot of *arranging.*`],
+['@queue', `layla sleepy: Don’t talk to me till I’m at the *front.*`],
 ],
 badr: [
 ['@cups h>6.3', `badr worry: It was extremely good up there, until *that* happened.
@@ -406,6 +440,10 @@ masud calm: I know. I was there when it *started.*`],
 ['@knockup', `masud calm: Four knocks. Not too loud. She doesn’t like to be *startled.*
 T sly: How do you know?
 masud worry: …Twenty *years.*`],
+['@loaf nasrin@queue', `T dry: There’s a *line,* Masud.
+masud shock: Is there? …How *long* has there—
+T happy: All the way to the *nets.*
+masud worry: I only came to say good *morning.*`],
 ],
 porter: [
 ['@porter', `T wonder: What’s in that one?
@@ -444,6 +482,8 @@ zaman happy: It was *right.* I thought it had earned a sit-down.`],
 ['>mosque', `zaman proud: This is the one thing I’m never late for.
 T wonder: Which clock do you use?
 zaman calm: I follow *Yunus.*`],
+['@queue', `T sly: You’ll be *late,* Zaman.
+zaman happy: Nobody’s late in a *line.* You’re only ever *next.*`],
 ],
 rima: [
 ['@weather', `rima dry: Drizzle’s half price. Nobody ever wants it, and it’s the only one that does any *work.*`],
@@ -485,6 +525,11 @@ hadi sad: …At least it’s *short.*`],
 ['@birds', `> parrot TWO COPPERS! TOO *MUCH!*
 T wonder: Who’s he talking to?
 hadi worry: That *seagull.* It’s been going on since *Monday.*`],
+['@queue', `hadi calm: One for me, and four for the pigeons.
+T dry: They’re getting *fat,* Hadi.
+hadi proud: They’re getting *early.*`],
+['loaf', `T wonder: Do they like it *warm?*
+hadi worry: They like it *mine.*`],
 ],
 samira: [
 ['@balconyS by:amina', `samira cross: Tell my sister her washing’s *dripping.*
@@ -731,6 +776,13 @@ T calm: So should *you.*
 Q happy: …I *am.*`],
 ['>bed', `Q sleepy: Good night, Tamra. Good night, goat.`],
 ['h<7', `Q sleepy: Morning. …Don’t ask me anything yet.`],
+['loaf', `Q happy: Here. Have the end. It’s the best bit.
+> T sip 2
+T glad: It’sh *HOT!*`],
+['loaf', `Q calm: Go on. *Smell* it.
+> wait .6
+T glad: *Mmmmm.*
+Q happy: That’s seven o’clock, that is.`],
 ];
 // something to call out, as you go by. Once each, on any one day
 export const HAIL = {
@@ -898,7 +950,7 @@ masud proud: I know. I said it *twice.*`],
 siraj calm: That’s the *bakery.*
 > wait .9
 badr worry: …I have already *named* it.`],
-[['masud', 'badr'], 'masud@cups badr@cups h<7', `masud calm: Quiet night. Not a *soul* out.
+[['masud', 'badr'], 'masud@cups badr@cups', `masud calm: Quiet night. Not a *soul* out.
 badr cross: *I* was out.
 masud wonder: You were *up,* Master.
 > wait .7
@@ -1036,6 +1088,36 @@ masud think: …Two o’clock. I expect that’ll be all right as *well.*`],
 hadi worry: That’s not even your *stall.*`],
 [['latif'], 'latif@inspect before', `latif calm: *“Visitors: nobody.”* …*“Weather: nice.”*`],
 [['bahir'], 'bahir@tag3', `bahir glad: I’m *it!* I’m *IT!* …What do I *do?*`],
+[['badr', 'ghali'], 'badr@cups ghali@cups', `badr sleepy: I’ve been looking *up* all night.
+ghali calm: I’ve been looking *down.*
+> wait .6
+badr wonder: See anything?
+ghali dry: Same as you. Only *wetter.*`],
+[['shukri', 'nasrin'], 'shukri@queue nasrin@queue masud@loaf', `shukri worry: What’s he *saying* to her?
+nasrin calm: *“Morning.”*
+> wait .8
+shukri worry: He said that when I *got* here.`],
+[['safiya', 'nasrin'], 'safiya@queue nasrin@queue masud@loaf', `nasrin dry: Somebody ought to give him a *push.*
+safiya calm: Leave him be. He’s got as far as the *weather.*`],
+[['karim', 'hadi'], 'karim@queue hadi@queue masud@loaf', `karim wonder: Why’s nobody *moving?*
+hadi calm: It’s the front.
+karim worry: What’s the *matter* with it?
+hadi happy: It’s *shy.*`],
+[['zaman', 'layla'], 'zaman@queue layla@queue', `layla sleepy: Is it always this *slow?*
+zaman proud: It’s *exactly* this slow.`],
+[['halima', 'shukri'], 'shukri@queue halima@bread', `halima dry: The usual?
+shukri calm: The usual. …And one to eat while I’m *carrying* it.`],
+[['samira', 'amina'], 'samira@stalls amina@stalls2', `samira cross: Tell my sister that’s too *much.*
+amina cross: Tell *mine* it’s none of her *purse.*
+> wait .6
+samira sly: …Get *two.*`],
+[['samira', 'amina'], 'samira@stalls amina@stalls2', `amina calm: That one’s *bruised.*
+samira cross: It’s *supposed* to be that colour!
+> wait .8
+amina calm: …So *are* bruises.`],
+[['daoud'], 'daoud@stalls4', `daoud worry: Three coppers. Yesterday it was *three* coppers.
+> wait .8
+daoud happy: …It’s a *trend.*`],
 ];
 // you sat down. That's asking
 export const POUR = [
@@ -1128,6 +1210,15 @@ export const COMING = {
   samira: ['glad: At *mine?* Not *hers?* …Coming! *Coming!*', 'glad: Is that *you?* Stay there! I’m coming *down!*'], amina: ['glad: Did you *see* that? They knocked at *mine!* …Coming!', 'glad: Don’t go to *hers!* I’m coming *down!*'],
   zayd: ['worry: Coming! Nobody *touch* that horse!'], zaki: ['glad: *I’ll* go! Don’t let him touch the *horse!*'], daoud: ['glad: Coming! Somebody write down that I’ve *gone!*'], mimi: ['calm: *One* moment. I’m writing it *down.*'],
 };
+// ---- and out of the line for bread
+export const KEEP = ['worry: Coming! Somebody keep my *place!*', 'calm: …*No.*'];
+// ---- you, running, and somebody who was only standing there
+export const BUMP = [
+  ['', '*Oof.*', 'Sorry!', 'No, no. I was only *standing.*'], ['', 'Where’s the *fire?*', 'There *isn’t* one!', 'Then *walk.*'], ['', 'That was my *good* foot.', 'Sorry! How’s the *other* one?', '*Jealous.*'], ['', 'People go *round,* Tamra.', 'I *nearly* did!'], ['', 'Am I in your *way?*', 'Only a *bit!*'],
+  ['kid', '*Do it again!*', 'It was an *accident!*', 'Do it again on *purpose!*'], ['kid', '*BUMP!*', '*BUMP!*'], ['kid', 'You’re *supposed* to say sorry.', '*Sorry!*', 'And I’m *supposed* to say that’s all right.'],
+  ['carry', 'If these come down, *you’re* picking them up.', 'What’s *in* them?', '…Don’t make me *look.*'], ['tea', 'That was nearly in my *lap.*', 'Was it *hot?*', 'It was *full.*'], ['asleep', 'Zzz… *occupied*… zzz…', '*Sorry!*'],
+  ['ride', 'I’ve been run over by a *goat.*', 'Sorry!', 'Let *him* say it.'], ['ride', 'Hasn’t that thing got a *bell?*', 'He *ate* it!'],
+];
 // ---- through a door that was wide open a moment ago
 export const BEHIND = ['H calm: …Who *is* it?\nT dry: You just ran *past* me.', 'H happy: *Who* is it?\nT happy: You *know* who it is!', 'H calm: One *moment!* …*There.*', 'H wonder: Now, who could *that* be?\nT sly: I can hear you *puffing.*'];
 // ---- and if you've gone by the time they get there

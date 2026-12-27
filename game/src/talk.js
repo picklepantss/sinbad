@@ -147,7 +147,13 @@ idris proud!: …Did you *see* that wave?
 T glad: It was *enormous!*
 idris happy: Then get in, before the next one. And bring the goat. We need ballast.`,
   caughtOf: { nawal: `nawal shock: You didn’t hear that.
+> if 3
 T glad: You take off the *ROOF!*
+> else
+T wonder: Hear *what?*
+nawal sly: …How to get her *out.* You just take off the roof.
+T glad: You take off the *ROOF!*
+> end
 nawal cross: *Shhh!*
 T wonder: Why don’t you *tell* him?
 nawal calm!: Because then she’d just be a boat. Now she’s a *secret.*` },
@@ -365,12 +371,22 @@ zuzu calm: …All right. *You* can be the cook.` },
   caught: `halima shock: I was talking to the *flour.*
 T calm: What did it say?
 halima dry: It’s thinking it over.
+> if 2
 T happy: It was the *second* one. *“Sit down. If you like.”* That was the good one.
 halima worry!: …Was it?
 T glad: *I’d* have sat down.
+> else
+T calm: You could just ask him to sit *down.*
+halima worry!: …Is it *that* plain?
+T dry: You called a sack *Masud.*
+> end
 halima happy: Get away with you. …Have a loaf.`,
   caughtOf: { anis: `anis shock: How long’ve you been *there?*
+> if 2
 T calm: Since day two.
+> else
+T calm: Since day *one.*
+> end
 anis worry: Don’t tell Mum.
 T wonder: Do ships have *ovens?*
 anis wonder!: …The *big* ones do.`, zuzu: `zuzu glad: *TAMRA!* You’re under *ARREST!*
@@ -497,9 +513,15 @@ layla worry: I’ve trimmed your wick again. I know. It’s the fourth time. It 
 layla sad: …What if they *like* it, where they are?`,
   give: `> sound chimes`,
   caught: `layla shock: Oh! You nearly had *nine* of them down.
+> if 3
 T calm: They don’t.
 layla wonder: Don’t what?
 T calm!: Like it where they are. The first one wanted to come *home.*
+> else
+T wonder: Who are you *talking* to?
+layla worry: The one you brought me. …I wondered if the others *like* it, where they are.
+T calm!: They *don’t.* She wanted to come *home.*
+> end
 layla happy: …Did she say so?
 T dry: She’s a *lamp.* She *glowed* it.`,
   ask: `layla worry: Sit under *other* people’s lamps? All evening?
@@ -519,7 +541,7 @@ T wonder: Why?
 layla happy!: The crooked ones looked *happier.*`,
 },
 badr: {
-  none: `T calm: He’ll be at the telescope. Or having tea with it.`,
+  none: `T calm: He’ll be up with his brass rings. Or having tea with them.`,
   greet: `badr calm: Enter, enter. And shut the day out behind you.`,
   visit: `> badr @host sitTea
 T wonder: It’s *night* in here.
@@ -551,7 +573,9 @@ T happy: *I’m* asking you to sit.`,
 T sly: The sky’s better from under the tree.
 badr cross: It is *exactly* the same sky.
 badr calm!: …But I suppose one ought to check.`,
-  look: { l_scope: ['Look through it', `T wonder: I can see… a chimney. Somebody’s *socks.* …The *moon!* …No. It’s a cheese.`], l_sky: ['Look at the stars', `T think: He’s joined them up with string. That one’s a goat. That one’s a *better* goat.`], l_sphere: ['Turn the brass thing', `> sound whirr
+  look: { l_scope: ['Look along it', `T wonder: There’s nothing *in* it. It’s only a *tube.*
+badr proud: Precisely. It keeps out everything *else.*
+T wonder: I can see… a chimney. Somebody’s *washing.* …The *moon!* …No. It’s a cheese.`], l_sky: ['Look at the stars', `T think: He’s joined them up with string. That one’s a goat. That one’s a *better* goat.`], l_sphere: ['Turn the brass thing', `> sound whirr
 T happy: That’s *us,* in the middle. We’re a *bead.*`] },
   empty: `T wonder: It’s the middle of the day. And in here it’s the middle of the *night.*`,
   home: `badr worry: Did anything happen in the sky while I was out?
@@ -675,7 +699,7 @@ tariq happy!: …Huda’ll pack for a *week.*` },
   empty: `T calm: The cradle’s still rocking.`,
   home: `huda calm: Good. Somebody in. Hold these.
 T wonder: What are they?
-huda dry: Socks. They come in twos. That’s all anybody knows about them.`,
+huda dry: Slippers. They *start out* in twos. That’s all anybody knows about them.`,
   again: [`huda happy: Bulbul said a word this morning.
 T glad: What word?
 huda dry: *“Goat.”* I’d been hoping for *“mother.”*`, `tariq happy: I slept for four *hours!* I’d forgotten there was a *middle!*`],
@@ -708,12 +732,20 @@ siraj sly: …I went slowly on the first lamp. I said the wick was damp.
 > wait 1.2
 siraj calm: It wasn’t damp.`,
   give: `> goat bump`,
-  caught: `T sly: The wick wasn’t *damp.*
+  caught: `> if 3
+T sly: The wick wasn’t *damp.*
+> else
+T wonder: Who are you *talking* to?
+> end
 siraj shock: Who’s *there?*
 T calm: Tamra.
 siraj worry: How long have you been stood in the *dark?*
 T dry: I don’t know. It’s *dark.*
+> if 3
 siraj worry!: …You won’t tell Layla.
+> else
+siraj worry!: …I told Layla my wick was *damp.* I only wanted to go *slowly.*
+> end
 T calm: She said hers was damp *too.*
 siraj wonder: …*Was* it?
 T dry: It’s been dry since *spring,* Siraj.`,
@@ -891,7 +923,11 @@ porter calm: That’s a cat. No. That’s… *that’s* a cat.
 porter happy: He’ll like that.` },
   give: `> goat bump`,
   caught: `masud shock: *Halt!* Who goes… oh.
+> if 2
 T sly: Who’s *“Dear coat”?*
+> else
+T wonder: Who are you *writing* to?
+> end
 masud worry: The porter. We share. I’ve never met him.
 T shock: You *live* with him!
 masud calm: He’s out when I’m in. He leaves me drawings. I leave him letters. He’s never once written *back.*
@@ -1204,14 +1240,32 @@ zaki sly: …Is he off? …He’s left his king standing in the *road,* the old 
 > sound click
 zaki happy: Back you go, sir.`,
   give: `> goat bump`,
-  caught: `T shock: You’re *cheating!*
+  caughtBy: n => n > 3 ? 'zaki' : 'zayd',
+  caught: `> if 2
+T shock: You’re *cheating!*
+> else
+T wonder: Whose *turn* is it?
+zayd worry: …*His.*
+T shock: Then you’re *cheating!*
+> end
+> if 4
 zaki worry: *Shhh!*
 T wonder: You’re cheating for *him!*
 zaki sad: If he loses, he’ll stop. And if he stops, who’d I *sit* with?
 T calm!: …He does it for *you.*
 zaki wonder: He *never.*
 T sly: I *saw* him. The queen.
-zaki happy!: …That *terrible* old man.`,
+zaki happy!: …That *terrible* old man.
+> zaki @guest chess
+> else
+zayd worry: *Shhh!* He’s *asleep.*
+T wonder: You’re cheating for *him!*
+zayd sad: If he loses, he’ll stop. And if he stops, who’d I *sit* with?
+zaki sleep: …he does it every *night…*
+zayd shock: …
+zaki happy!: …That *terrible* old man.
+> zayd @host chess
+> end`,
   ask: `zayd worry: We’d have to stop the game.
 zaki calm: We could *bring* the game.
 T glad: Bring the *game!*
@@ -1293,7 +1347,11 @@ daoud calm!: Because then I’d have to wait for them to come back. I *do* wait.
 T happy: …Well. I’m *in.*
 daoud happy: You’re *in.*`,
   caughtOf: { mimi: `mimi shock: You’re not *down!* When did you come *in?*
+> if 3
 T dry: At “too many.”
+> else
+T dry: Just before *lunch.*
+> end
 mimi cross: That’s *private.*
 T calm: It’s *nice.* You should show him.
 mimi worry: He’d only correct the *spelling.*
@@ -1381,7 +1439,7 @@ T wonder: Who sits in them all?
 bahir calm: I take turns.
 > sit
 > if seated
-> bahir @host sitEdge
+> bahir @host belly
 T wonder: It’s *cold.*
 bahir wonder!: …So *that’s* what it looks like, with somebody in it.
 > end
@@ -1408,6 +1466,19 @@ bahir calm: And how are the children? …*Stools* already! They do grow.
 bahir sly: Now, you two must know each other. No? You’ve been side by side since the *spring.*
 > wait .9
 bahir sad: …Well. This has been lovely. We must do it again *tomorrow.*`,
+  // she got up on the table and ran down it. It had never once crossed his mind; so now, when nobody's looking
+  table: [`bahir shock: You’re on the *table!*
+T worry: …Sorry.
+bahir wonder: Thirty years. It never *once* crossed my mind.`, `bahir happy: Mind the *candles!*`],
+  tableOf: [`latif calm: There are four hundred and six *chairs.*
+T dry: I couldn’t *choose.*`, `latif calm: Four hundred and *six.*`],
+  aloneUp: `> bahir [-2.47,4.84,1.2,.77] show
+bahir wonder: …It’s quite *high,* up here.
+bahir glad: Good evening! Good evening! …Don’t get *up.*
+> bahir [1.76,4.84,1.57,.77] show
+bahir happy: Excuse me. Mind your *cups.*
+> wait .9
+bahir calm: …You can see the *door,* from up here.`,
   give: `> goat chew`,
   caught: `bahir shock: A *burglar!*
 T worry: I’m *not* a—
@@ -1420,7 +1491,7 @@ bahir think!: Sit in it. …I’ve never got much further than that, myself.`,
   ask: `T happy: Dunya’s telling a story tonight. Under the tree. *Come!*
 bahir wonder: Is *that* what it is?
 T wonder: What *what* is?
-bahir calm: The light, down there. I sit in the window and I watch it. There’s been *more* of it, lately.
+bahir calm!: The light, down there. I sit in the window and I watch it. There’s been *more* of it, lately.
 T glad: Then *come!*
 bahir worry: Oh, I couldn’t. They all *bring* something. I’ve seen them. I wouldn’t know what to *bring.*
 T calm: You don’t need to bring anything. There’s cushions, and everything.
@@ -1567,7 +1638,8 @@ sitti dry: That one, he could get out of the *door.*`,
 sitti calm: She says it’s the only one she’s ever made that looks as if it’s *listening.*`,
   siraj: `T wonder: There’s something in there. It’s *winking.*
 sitti calm: Siraj says it’s the only light in town he doesn’t have to put *out.*`,
-  badr: `sitti dry: Master Badr has *lent* you a telescope. You may look at anything but his house.`,
+  badr: `T wonder: What’s it *do?*
+sitti dry: It tells you where all the stars are. Master Badr says, please don’t *move* any.`,
   yasin: `T wonder: It’s page *four.* It’s *only* page four.
 sitti calm: He says it’s the best one.`,
   ghali: `T wonder: What’s it *for?*

@@ -6,7 +6,7 @@ import { wait, until, over } from './stage.js';
 import { clamp } from './body.js';
 import { HOMES } from './days.js';
 import { along } from './ways.js';
-import { COMING, SHOUT, RELAY, BEHIND, WIND } from './street.js';
+import { COMING, SHOUT, RELAY, BEHIND, WIND, KEEP } from './street.js';
 const { hypot, abs, sin, cos, atan2 } = Math, V = new THREE.Vector3(), RAY = new THREE.Ray(), O = {};
 const NOT = /^(mosque|circle|teller|tealight|watch|knockup|bed|school|scope|chair)$/, SLOW = { dunya: 1.5, ghali: 2, yasin: 2.1, zayd: 2.1, zaki: 2.2, badr: 2.3, daoud: 2.9, shukri: 3.3, zaman: 3, siraj: 3, sabir: 3.2 };
 
@@ -60,7 +60,7 @@ export async function fetch(v, c, none) {
     if (m) { await cry(m, next('shouts', SHOUT)); if (!live()) return; const o = f.L > 40 && about(v, (q.x + P.wp.x) / 2, (q.z + P.wp.z) / 2, 26, [...HOMES[c.name].who.map(n => G.folk.list[n]), m]); if (o) { await cry(o, next('relays', RELAY)); if (!live()) return; } }
     else { await wait(.2); if (!live()) return; sound.bleat(.10); goat.b.act = 'bleat'; await wait(.9); if (goat.b.act === 'bleat') goat.b.act = 'idle'; if (live() && !v.heardGoat) { v.heardGoat = 1; await v.speak(`${q.n} wonder: Was that the *goat?*`, { up, out: 1, aside: 1, low: 1, call: c }); } if (!live()) return; }
   } else await wait(.25);
-  if (!live()) return; if (S.held || S.in && S.mode !== 'guest') { c.coming = null; return; } const high = S.balcony, said = v.speak(`${q.n} ${COMING[q.n][high ? 1 : 0] ?? COMING[q.n][0]}`, { up, out: 1, aside: 1, low: 1, call: c }); S.fetched = S.called = 1; S.stroll = 1; q.asleep = 0;
+  if (!live()) return; if (S.held || S.in && S.mode !== 'guest') { c.coming = null; return; } const high = S.balcony, Q = S.place === 'queue' ? life.line.q : [], i = Q.indexOf(q.n), mate = i < 0 ? null : G.folk.list[Q[i + 1] || Q[i - 1]]; if (mate) up.push(mate); const said = v.speak(mate ? `${q.n} ${KEEP[0]}\n${mate.n} ${KEEP[1]}` : `${q.n} ${COMING[q.n][high ? 1 : 0] ?? COMING[q.n][0]}`, { up, out: 1, aside: 1, low: 1, call: c }); S.fetched = S.called = 1; S.stroll = 1; q.asleep = 0;
   if (high) {                                                                  // down off the balcony
     await said; if (!live()) return back(v, q); const { x, z, yaw } = q; await over(.55, k => { if (!S.balcony) return; q.yaw = yaw + Math.PI * Math.min(1, k * 1.6); q.x = x - sin(yaw) * k * .75; q.z = z - cos(yaw) * k * .75; }); if (!live()) return back(v, q);
     S.in = high; S.balcony = null; S.place = S.mode = 'home'; S.legs = []; q.hidden = q.away = true; await wait(.8);
@@ -72,7 +72,7 @@ export async function fetch(v, c, none) {
     G.tamra.lookAt = null; if (shot && G.cam.shot === shot) G.cam.back();
     S.rush = 0; S.stroll = 0; if (!live()) { S.called = 0; return; } if (S.in !== c.name) { c.coming = null; return back(v, q); } c.wait = 1; await wait(.7);
   }
-  if (!live()) { S.called = 0; return; } c.wait = 1; const B = BEHIND[v.behind = (v.behind ?? -1) + 1]; if (B) { await v.speak(B, { host: q, all: 1, out: 1, low: 1, call: c }); await wait(.25); } S.called = 0; if (!live()) return; c.coming = null; v.answer(c);
+  if (!live()) { S.called = 0; return; } c.wait = 1; const B = BEHIND[v.puffed = (v.puffed ?? -1) + 1]; if (B) { await v.speak(B, { host: q, all: 1, out: 1, low: 1, call: c }); await wait(.25); } S.called = 0; if (!live()) return; c.coming = null; v.answer(c);
 }
 // she's gone, or she was never there. He goes back to whatever it was
 export function back(v, q) { const S = q.L, { life } = v; S.rush = S.stroll = S.called = 0; if (!S.fetched || S.held || q.inside) return; S.fetched = 0; const to = life.want(q, life.plan(q)[S.k][1]); if (to !== S.place) life.go(q, to); S.lead = null; }

@@ -7,6 +7,8 @@ export const HOMES = {
   yasin: { d: 10, who: ['yasin'] }, huda: { d: 11, who: ['huda', 'tariq', 'bulbul'] }, siraj: { d: 12, who: ['siraj'] }, hanan: { d: 13, who: ['hanan', 'karim'] }, sabir: { d: 14, d2: 15, who: ['sabir'] }, tower: { d: 16, who: ['masud', 'porter'] }, zaman: { d: 17, who: ['zaman'] }, rima: { d: 18, who: ['rima'] }, dunya: { d: 19, who: ['dunya', 'hadi'] }, samira: { d: 20, who: ['samira'] }, chess: { d: 21, who: ['zayd', 'zaki'] }, amina: { d: 22, who: ['amina'] }, daoud: { d: 23, who: ['daoud', 'jiddo', 'mimi', 'sami'] },
   mosque: { who: [] }, palace: { who: ['bahir', 'latif', 'jabir'] },
 };
+// from Sitti's step: along the wall, past the lantern and away over the causeway. Which way "forward" is when you come out in the morning
+export const FORTH = 3.0;
 export const HOME = {}; for (const h in HOMES) for (const n of HOMES[h].who) HOME[n] = h;
 // ---- places. Each is a list of spots: x, z, which way you face, what you do there, how high the seat is
 const row = (n, f) => Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : .5));
@@ -43,10 +45,13 @@ export const ROUNDS = {
   serve: [[-11.0, -36.55, P, 'pour', 5], [-16.0, -34.4, -H, 'tray', 4], [-16.0, -30.4, -H, 'tray', 4], [-13.6, -34.9, -2.4, 'tray', 3], [-9.6, -34.4, 1.2, 'tray', 5]],
   pots: [[-31.4, -10.9, .75, 'tray', 6], [-28.15, -4.45, -2.2, 'pour', 5], [-25.65, -6.2, -1.9, 'pour', 5], [-31.4, -10.9, .75, 'tray', 5], [-28.35, -7.85, -1.85, 'tray', 4], [-30.55, -4.3, 2.2, 'pour', 5]],
   tealight: [[-11.0, -36.55, P, 'pour', 7], [-16.0, -33.2, -H, 'tray', 5], [-8.4, -35.4, -.5, 'tray', 5]],
-  shop: [[-22.2, -6.5, P, 'think', 8], [-12.2, -6.6, P, 'point', 6], [12.6, -6.7, P, 'think', 6], [23.2, -8.0, P, 'hold', 7]],
+  shop: [[-23.6, -6.4, P, 'think', 8], [-13.7, -6.6, P, 'point', 6], [14.1, -6.7, P, 'think', 6], [23.2, -8.0, P, 'hold', 7]],
+  // the two of them do the market side by side, and agree about nothing in it. Then the sheikh, who only looks; and Daoud, who only counts
+  stalls: [[-21.6, -6.4, P, 'think', 9], [-11.7, -6.6, P, 'point', 8], [3.8, -7.5, P, 'folded', 8], [13.1, -6.6, P, 'think', 8]], stalls2: [[-22.6, -6.4, P, 'point', 9], [-12.7, -6.6, P, 'folded', 8], [2.8, -7.5, P, 'think', 8], [12.1, -6.6, P, 'point', 8]],
+  stalls3: [[-20.5, -6.7, P, 'folded', 9], [-10.6, -6.7, P, 'think', 9]], stalls4: [[11.0, -6.8, P, 'think', 7], [4.9, -7.3, P, 'hips', 7], [-14.7, -6.7, P, 'write', 8]],
   shop2: [[23.2, -8.0, P, 'hold', 6], [27.2, -5.1, 0, 'think', 5], [4.4, -7.7, P, 'show', 7], [-22.2, -6.5, P, 'point', 7]],
-  water: [[4.6, -68.55, P, 'draw', 7], [-9.7, -36.2, P, 'pour', 5], [24.4, -32.2, -1, 'pour', 4], [4.6, -68.55, P, 'draw', 7], [23.2, -8.4, P, 'pour', 4], [-26.2, -8.6, -1.2, 'pour', 4]],
-  deliver: [[23.2, -8.4, P, 'hold', 3], ['door', 6], ['door', 4], ['door', 2], ['door', 1], ['door', 0], [-15.2, -36.9, .6, 'hold', 4], ['door', 13], ['door', 10], ['door', 7]],
+  water: [[4.6, -68.55, P, 'draw', 7], [-9.7, -36.2, P, 'pour', 5], [24.4, -32.2, -1, 'pour', 4], [4.6, -68.55, P, 'draw', 7], [21.2, -8.7, P, 'pour', 4], [-26.2, -8.6, -1.2, 'pour', 4]],
+  deliver: [[21.2, -8.7, P, 'hold', 3], ['door', 6], ['door', 4], ['door', 2], ['door', 1], ['door', 0], [-15.2, -36.9, .6, 'hold', 4], ['door', 13], ['door', 10], ['door', 7]],
   visits: [['door', 5], ['door', 1], ['door', 22], ['door', 13]], seek: [[-5.4, -30, 0, 'far', 4], [4.6, -36.8, 1, 'far', 4], [-4.4, -8, 1.6, 'far', 5], [18, -5, -1.6, 'far', 4]],
   escape: [[-19, -34, 1.2, 'hop', 3], [-1.3, -35.4, .5, 'point', 5], [8.6, -35.8, 2.6, 'hop', 4], [22.4, -42, P, 'idle', 3], [22.4, -58, P, 'hop', 4], [20.4, -89.2, -2, 'point', 7], [6.4, -101.8, P, 'waveBig', 9]],
   watch: [[-28, -4.2, 0, 'lantern', 5], [-6, -3.2, 0, 'lantern', 4], [20, -4.2, 0, 'lantern', 5], [-4.4, -27.4, P, 'lantern', 4], [14, -36.6, .4, 'lantern', 5], [-14.4, -27.4, 1, 'lantern', 5], [-5.4, -50, P, 'lantern', 4], [3.2, -65.8, P, 'lantern', 5]],
@@ -59,23 +64,23 @@ export const ROUNDS = {
 const day = s => s.split('|').map(e => { const [h, ...p] = e.trim().split(' '); return [+h, p.join(' ')]; });
 export const DAYS = Object.fromEntries(Object.entries({
   yunus: '5.2 home|6.2 pots|11.75 pool|12.05 mosque|12.7 home|14.8 serve|18.25 mosque|18.8 serve|19.7 ~circle/tealight|22.4 bed',
-  safiya: '5.9 home|7.3 well|9.6 shop|11 cups|12.2 home|14.2 tea|16.6 far|18.9 home|19.6 ~circle|22 bed',
+  safiya: '6.1 queue|8.1 home|9.3 shop|11 cups|12.2 home|14.2 tea|16.6 far|18.9 home|19.6 ~circle|22 bed',
   idris: '5.2 fisher|12.2 home|14.5 fisher|18.2 home|19.7 ~circle|22.3 bed', nawal: '5.9 fish|8.1 school|11.4 fish|12.8 home|14.3 nets|16.6 edge|18.5 home|19.6 ~circle|21.8 bed',
-  nuri: '7 carpet|12.05 mosque|12.9 home|14.4 carpet|18.25 mosque|18.9 home|19.7 ~circle|22.2 bed', nasrin: '6.4 home|9 wool|12.05 mosque|14 trough|16.4 in:amina|18.2 home|19.7 ~circle|22.2 bed',
-  ghali: '5.6 nets|11.4 tea|14.2 nets|15.6 edge|18.25 mosque|19 home|19.7 ~circle|22.4 bed', faraj: '6.8 spice|12.05 mosque|12.8 home|14.1 spice|18.1 home|19.6 ~circle|22.4 bed',
+  nuri: '7 carpet|12.05 mosque|12.9 home|14.4 carpet|18.25 mosque|18.9 home|19.7 ~circle|22.2 bed', nasrin: '6.2 queue|7.9 home|9 wool|12.05 mosque|14 trough|16.4 in:amina|18.2 home|19.7 ~circle|22.2 bed',
+  ghali: '5.3 cups|8.2 nets|11.4 tea|14.2 nets|15.6 edge|18.25 mosque|19 home|19.7 ~circle|22.4 bed', faraj: '5.7 queue|7.6 spice|12.05 mosque|12.8 home|14.1 spice|18.1 home|19.6 ~circle|22.4 bed',
   halima: '4.75 bread|11.8 home|13 bed|15 bread|18 home|19.6 ~circle|21.4 bed', anis: '4.9 oven2|6.6 deliver|10 oven2|12.05 mosque|12.8 home|15 oven2|16.6 edge|18.5 home|19.6 ~circle|22 bed', zuzu: '6.7 home|8.1 school|11.3 chase|12.9 home|14.2 chase|15.9 tag|18.6 home|19.6 ~circle|21 bed',
-  salim: '6.3 fruit|12.05 mosque|12.9 home|14.2 fruit|18.2 home|19.7 ~circle|22 bed', shukri: '5.9 home|7.4 kettle|12.4 home|13.4 bed|16.2 kettle|20.2 ~circle|22.4 bed',
-  layla: '7.6 lamps|12.5 home|14.6 lamps|18.7 wickL|19.8 ~circle|22.6 bed', badr: '6.5 cups|8.7 bed|14.6 home|15.6 tea|17.4 home|19.7 ~circle/scope|21.8 scope|24 scope',
-  yasin: '4.6 mosque|6.2 step|8.4 tea|11.7 mosque|13 home|15.8 step|18.1 mosque|19 home|19.7 ~circle|21.6 bed',
+  salim: '6.3 fruit|12.05 mosque|12.9 home|14.2 fruit|18.2 home|19.7 ~circle|22 bed', shukri: '6 queue|7.5 home|8.4 kettle|12.4 home|13.4 bed|16.2 kettle|20.2 ~circle|22.4 bed',
+  layla: '6.5 queue|7.9 lamps|12.5 home|14.6 lamps|18.7 wickL|19.8 ~circle|22.6 bed', badr: '5.8 cups|8.7 bed|14.6 home|15.6 tea|17.4 home|19.7 ~circle/scope|21.8 scope|24 scope',
+  yasin: '4.6 mosque|6.2 step|8.3 stalls3|10.4 tea|11.7 mosque|13 home|15.8 step|18.1 mosque|19 home|19.7 ~circle|21.6 bed',
   huda: '6.3 home|7.4 visits|11 home|14 visits|16.3 seek|17.6 home|19.6 ~circle|22 bed', tariq: '7.2 sweets|12.5 home|14.4 sweets|18 home|19.6 ~circle|22 bed', bulbul: '7.2 stall|12.5 home|14.4 stall|15.2 escape|17.7 home|19.6 ~circle/bed|21.9 bed',
-  siraj: '5.2 wickR|7.3 cups|9 bed|13.6 home|15 tea|17.5 wickR|19.8 ~circle|22.2 home|24 home', hanan: '6.6 home|7.7 desk|11.4 home|14.2 tea|16 shop2|18.25 mosque|18.9 home|19.6 ~circle|22.2 bed', karim: '6.7 home|8.1 school|11.3 chase2|12.8 home|14.2 chase2|15.9 tag2|18.6 home|19.6 ~circle|21 bed',
+  siraj: '5.2 wickR|7.3 cups|9 bed|13.6 home|15 tea|17.5 wickR|19.8 ~circle|22.2 home|24 home', hanan: '6.6 home|7.7 desk|11.4 home|14.2 tea|16 shop2|18.25 mosque|18.9 home|19.6 ~circle|22.2 bed', karim: '5.9 queue|7.85 home|8.2 school|11.3 chase2|12.8 home|14.2 chase2|15.9 tag2|18.6 home|19.6 ~circle|21 bed',
   sabir: '6 water|12.05 mosque|12.8 home|14.6 water|18.1 home|19.7 ~circle|22 bed',
-  masud: '0 watch|4.3 knockup|5 loaf|6.55 cups|9.2 bed|13.3 home|15.8 tea|18.25 mosque|19 ~circle|22.1 watch', porter: '5.8 porter|8.6 tiny|10.2 porter|12.05 mosque|12.8 tea|14.6 porter|18.25 mosque|19 bench|19.7 ~circle|21.4 bed',
-  zaman: '7.8 clocks|12.05 mosque|12.8 home|14.1 clocks|18.2 home|19.6 ~circle|22 bed', rima: '7.6 weather|12.7 home|13.8 weather|16.6 rail|20 ~circle|22 bed',
-  dunya: '6.6 home|15.2 ring|17 home|19.4 teller|22 bed', hadi: '7.4 birds|12.05 mosque|12.8 home|14.1 birds|19.4 circle|21.9 bed',
-  samira: '6.6 home|7.4 balconyS|9.6 well|10.6 home|14 balconyS|16.8 trough|18 home|19.6 ~circle|21.8 bed', amina: '6.6 home|7.5 balconyA|9.65 well|10.7 home|14.1 balconyA|16.2 home|19.6 ~circle|21.8 bed',
+  masud: '0 watch|4.3 knockup|5 loaf|7.85 cups|9.6 bed|13.3 home|15.8 tea|18.25 mosque|19 ~circle|22.1 watch', porter: '5.8 porter|8.6 tiny|10.2 porter|12.05 mosque|12.8 tea|14.6 porter|18.25 mosque|19 bench|19.7 ~circle|21.4 bed',
+  zaman: '6.4 queue|8.9 clocks|12.05 mosque|12.8 home|14.1 clocks|18.2 home|19.6 ~circle|22 bed', rima: '7.6 weather|12.7 home|13.8 weather|16.6 rail|20 ~circle|22 bed',
+  dunya: '6.6 home|15.2 ring|17 home|19.4 teller|22 bed', hadi: '6.6 queue|9.1 birds|12.05 mosque|12.8 home|14.1 birds|19.4 circle|21.9 bed',
+  samira: '6.6 home|8.3 stalls|12 home|14 balconyS|15.5 well|16.8 trough|18 home|19.6 ~circle|21.8 bed', amina: '6.6 home|8.3 stalls2|12.05 home|14.1 balconyA|15.55 well|16.6 home|19.6 ~circle|21.8 bed',
   zayd: '7.2 chessW|12.05 mosque|12.9 home|14.4 chessW|18.25 mosque|19 home|19.6 ~circle|22 bed', zaki: '7.3 chessE|12.05 mosque|12.9 home|14.4 chessE|18.25 mosque|19 home|19.6 ~circle|22 bed',
-  daoud: '5.8 ledger|12.05 mosque|12.8 home|14 ledger|18.6 home|19.6 ~circle|22 bed', mimi: '6.6 ball|8.1 school|11.4 home|13 ball|15.9 tag2|18.6 home|19.5 circle|21 bed', sami: '6.7 ball2|8.1 school|11.4 home|13 ball2|15.9 tag|18.6 home|19.5 circle|21 bed', jiddo: '6.4 ybench|10.2 bench|12.05 mosque|12.9 bench2|15.6 tea|18.25 mosque|19 circle|21.2 bed',
+  daoud: '5.8 ledger|8.9 stalls4|11 ledger|12.05 mosque|12.8 home|14 ledger|18.6 home|19.6 ~circle|22 bed', mimi: '6.6 ball|8.1 school|11.4 home|13 ball|15.9 tag2|18.6 home|19.5 circle|21 bed', sami: '6.7 ball2|8.1 school|11.4 home|13 ball2|15.9 tag|18.6 home|19.5 circle|21 bed', jiddo: '6.4 ybench|10.2 bench|12.05 mosque|12.9 bench2|15.6 tea|18.25 mosque|19 circle|21.2 bed',
   noor: '6.2 garden|16.9 ybench|18.4 garden|19.6 ~circle|22 garden', sitti: '4.8 home|6.6 porch|8.5 cups|10 jetty|12.6 home|15.4 jetty|17.6 porch|19.4 circle|23.7 bed',
   latif: '7.6 inspect|11.6 home|15 inspect|17.6 pavilion|19 home|24 home', jabir: '0 gate', bahir: '0 home',
 }).map(([n, s]) => [n, day(s)]));

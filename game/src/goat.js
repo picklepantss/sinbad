@@ -27,6 +27,10 @@ export class Fulful {
   // On open ground he trots along beside her, a nose in front, where everybody can see him. Behind her is for alleys and stairs
   // nothing solid between there and there
   clear(ax, ay, az, bx, by, bz, more = .3) { const l = hypot(bx - ax, by - ay, bz - az); if (l < .05) return true; RAY.origin.set(ax, ay + .6, az); RAY.direction.set((bx - ax) / l, (by - ay) / l, (bz - az) / l); const h = this.ground.bvh.raycastFirst(RAY, THREE.DoubleSide); return !h || h.distance > l + more; }
+  // right in front of the lens there is nothing to see of him but white: leave him out until there's room
+  shown(eye) {
+    const o = this.b.root.children[0]; let d = 9; if (eye && this.b.root.visible) { const l = this.b.root.worldToLocal(V.copy(eye)); d = min(hypot(l.x, l.y - .9, l.z - clamp(l.z, -.55, .5)), hypot(l.x, l.y - 1.45, l.z - .75)); } o.visible = d > (o.visible ? 1.25 : 1.45);
+  }
   heel(P, tall, dt) {
     const p = this.pos, v = hypot(P.vel.x, P.vel.z); if (v < 1.1 || !P.grounded || P.ride || P.swim || P.onSea || this.float > 0) { this.side_ = 0; return null; } const fx = P.vel.x / v, fz = P.vel.z / v, dx = p.x - P.pos.x, dz = p.z - P.pos.z, lat = dx * fz - dz * fx; if (hypot(dx, dz) > 9 || Math.abs(p.y - P.pos.y) > 1.2) return null;
     const w = tall ? .95 : 1.2, f = tall ? 1.35 : .85, free = (...q) => this.clear(...q);
