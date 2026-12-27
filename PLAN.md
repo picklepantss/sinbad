@@ -77,6 +77,23 @@ Hints come from people and from the goat, never from a pop-up.
 - If a player tries something clever, it works, and somebody remarks on it.
 - One idea used five ways beats five ideas used once.
 
+## Voyage two: "The Market Under the Tide"
+
+One night the sea goes out and doesn't stop. There are more steps under the last step. At the bottom, once every forty years, there's a market, and the lady who keeps it has eight arms and eight stalls and says yes with all of them or not at all.
+
+1. **The steps.** You sit with a man who fishes in his sleep, and the sea leaves while you're talking. The children go down first, because it's the middle of the night and nobody has told them not to.
+2. **The market.** Seven stalls, any order, one small thing to work out at each: walk away from a price, catch a thief by going round the posts, look in the *other* hand, let go of the rope, turn your back on somebody shy, step out from between two people who both want you. The eighth arm has the lamp, and nothing else, and nobody has ever come.
+3. **Closing time.** It comes back. Eight arms throw eleven neighbours home over the top of a crab. You get what's left of her breath.
+4. **The way home,** which is underneath. Night turns into morning while you walk.
+
+What it taught us:
+- A new place can be under the old one. The market is where you've been looking at the sea all along.
+- Give something away in every story and still have it at the end. This time it's the light.
+- If somebody is too big for the picture, let each arm be a person.
+- The camera can stand anywhere, but it has to look for room first, and whatever comes too close to it melts.
+
+The next five are written down and not built yet: *The Jinni Who Wouldn't Come Out*, *The City That Whispers*, *The Captain Who Wasn't Lost*, *The Garden of Borrowed Shadows* and *The Shortest Way*.
+
 ## After the voyage: a town that gets on without you
 The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.
 

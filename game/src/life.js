@@ -149,6 +149,8 @@ export class Life {
     q.x = O.x - O.dz * off; q.z = O.z + O.dx * off; const y = seen ? W.ground.drop(q.x, max(O.y, q.y) + .55, q.z, 1.8)?.point.y ?? O.y : O.y; q.y = seen ? damp(q.y, y, 16, dt) : O.y; if (abs(q.y - y) > .8) q.y = y;
     if (q.talk && !S.stroll) { const e = W.eye; q.yaw = dampAng(q.yaw, atan2(e.x - q.x, e.z - q.z), 5, dt); } else { along(leg.p, leg.s + .55, O2); q.yaw = dampAng(q.yaw, atan2(O2.dx, O2.dz), 7, dt); } p.act = q.talk && !S.stroll ? 'idle' : S.gait || 'idle'; p.speed = S.v > .12 ? S.v : 0; return leg.s >= leg.p.L - .03;
   }
+  // somebody else has hold of them
+  by(q, S, leg, dt) { return leg.f(dt); }
   jump(q, S, leg) { q.x = leg.x; q.y = leg.y; q.z = leg.z; return true; }
   // out of the door and into it. If nobody can see, nobody opens it
   out(q, S, leg, dt) {

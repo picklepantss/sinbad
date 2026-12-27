@@ -1,6 +1,6 @@
 """The ground everything stands on: beach, streets of earth, palm gardens, and the sand.
 
-One big sheet, a height for every metre, 768 m wide and 512 deep. The game draws it, walks on it and works the surf out from it;
+One big sheet, a height for every metre, 768 m wide and 576 deep. The game draws it, walks on it and works the surf out from it;
 the Blender scripts ask it how high to put a palm. Coordinates here are the game's: x east, z towards the sea.
 
     python3 land.py          writes game/assets/land.json
@@ -9,7 +9,7 @@ the Blender scripts ask it how high to put a palm. Coordinates here are the game
 import base64, gzip, json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'game', 'assets', 'land.json')
-X0, Z0, NX, NZ = -384, -384, 769, 513                                      # where the sheet starts, and how many points across and down
+X0, Z0, NX, NZ = -384, -384, 769, 577                                      # where the sheet starts, and how many points across and down
 x = np.arange(X0, X0 + NX, dtype=float); z = np.arange(Z0, Z0 + NZ, dtype=float); X, Z = np.meshgrid(x, z)        # [row z, column x]
 
 def sm(a, b, v): t = np.clip((np.asarray(v, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -40,6 +40,7 @@ def rbox(x0, x1, z0, z1): a, b = np.maximum(np.maximum(x0 - X, X - x1), 0), np.m
 SHORE = curve([(-384, 46), (-330, 36), (-286, 12), (-246, -4), (-206, 12), (-172, 17), (-138, 0), (-106, -13), (-80, -14), (-58, -9.5), (-44, -7.2), (-34, -6), (36, -3), (45, -8), (60, -13.5), (80, -14), (98, -7), (118, 4), (140, 16), (166, 21), (204, 12), (244, -2), (292, 10), (340, 32), (384, 44)])
 # ---------------------------------------------------------------- places
 GREAT = (-134., -98.)                                                       # the top of the great dune
+SOUK = (26., 108.)                                                          # where there's a market, when the sea goes out
 PAN = (30., -216.); CAMP = (-106., -204.); SHIP = (-206., -58.); WELL = (-62., -37.)
 WAYS = {                                                                    # paths people have worn, and how wide
     'street': ([(-22, -31.5), (-38, -32.5), (-52, -34.5), (-62, -37)], 5.2), 'beach': ([(-34, -22.5), (-39, -21), (-43.5, -15.5)], 2.6), 'slope': ([(-35.4, -11), (-36.4, -17), (-37.5, -23), (-37, -30)], 2.0),
@@ -78,6 +79,9 @@ def build():
     inner = sm(-37.5, -34, X) * sm(39, 36, X); h = np.where((Z > -13) & (inner > 0), mix(h, np.minimum(h, np.where(Z > -1.2, -3.6, .3)), inner), h)                                                       # in front of the quay it is deep straight away
     h = np.where((X < -34) & (Z > -14) & (Z < 0), np.maximum(h, np.where(d > 0, 1.24 - .11 * np.maximum(0, 8 - d) - .02 * np.maximum(0, -36 - X), -9)), h)                                                  # sand up against the end of the quay, level with it
     h = np.where((X > 36) & (X < 52) & (Z > -16) & (Z < 0), np.maximum(h, np.where(d > 0, 1.24 - .11 * np.maximum(0, 8 - d) - .05 * np.maximum(0, X - 38), -9)), h)
+    # ---- the bottom of the harbour, which nobody sees but once in forty years. Past the harbour it dips, and that is where the sea stops when it has gone out. In front of the dip there is a bank, and in the bank a hollow big enough for a market
+    sx, sz = SOUK; edge = 106 + 9 * noise(X, Z * 0, 1 / 70, 91) + 5 * noise(X, Z, 1 / 23, 92) + 24 * np.exp(-((X - sx) / 34) ** 2); r = np.hypot(X - sx, (Z - sz) * 1.06) + 2.2 * noise(X, Z, 1 / 9, 94)
+    bed = -3.0 * sm(0, 30, Z - edge) + .34 * noise(X, Z, 1 / 19, 93) * sm(4, 16, r) - .95 * (1 - sm(9, 19, r)) + .75 * np.exp(-((r - 22.5) / 4.2) ** 2) * sm(2, 9, np.abs(X - sx + 3)); h = np.where(d < -30, h + bed * sm(34, 58, Z), h)
     # ---- under the paving. Sand blows in over the edges of it, a little, wherever there is a way in
     drift = lambda q, e=.10: e * np.clip(.6 + .9 * noise(X, Z, 1 / 4.3, 51), 0, 1.2) - q * .16
     def floor(x0, x1, z0, z1, y, open_=(), deep=.7):
@@ -131,10 +135,10 @@ def at(px, pz):
 def small_(a, n=8): return np.round(np.clip(a, 0, 1) * (2**n - 1)).astype(np.uint8)
 def delta(a): a = a.astype(np.int32); a = np.diff(a, axis=1, prepend=0); a = np.diff(a, axis=0, prepend=0); return a                                                       # neighbours are alike, so say only how they differ
 def pack(h, earth, green, pan):
-    H = np.round(np.clip(h, -8, 80) * 100).astype(np.int32); dl = delta(H).ravel(); lo = (dl & 255).astype(np.uint8); hi = ((dl >> 8) & 255).astype(np.uint8); st = standing(h); E, W = shade(h, .90, .42, top=st), shade(h, -.92, .39, top=st)
+    H = np.round(np.clip(h, -14, 80) * 100).astype(np.int32); dl = delta(H).ravel(); lo = (dl & 255).astype(np.uint8); hi = ((dl >> 8) & 255).astype(np.uint8); st = standing(h); E, W = shade(h, .90, .42, top=st), shade(h, -.92, .39, top=st)
     half = lambda a: a[::2, ::2]; enc = lambda a: (delta(a).ravel() & 255).astype(np.uint8).tobytes(); q = lambda a: small_((half(a) + .1) / .9)
     raw = lo.tobytes() + hi.tobytes() + enc(small_(half(earth), 6)) + enc(small_(half(green), 6)) + enc(small_(half(pan), 6)) + enc(q(E)) + enc(q(W)); gz = gzip.compress(raw, 9, mtime=0)
-    json.dump({'x0': X0, 'z0': Z0, 'nx': NX, 'nz': NZ, 'great': GREAT, 'pan': PAN, 'camp': CAMP, 'ship': SHIP, 'well': WELL, 'spring': SPRING, 'ways': {k: p for k, (p, w) in WAYS.items()}, 'gz': base64.b64encode(gz).decode()}, open(OUT, 'w')); print('  land.json', os.path.getsize(OUT) // 1024, 'KB')
+    json.dump({'x0': X0, 'z0': Z0, 'nx': NX, 'nz': NZ, 'great': GREAT, 'pan': PAN, 'camp': CAMP, 'ship': SHIP, 'well': WELL, 'spring': SPRING, 'souk': SOUK, 'ways': {k: p for k, (p, w) in WAYS.items()}, 'gz': base64.b64encode(gz).decode()}, open(OUT, 'w')); print('  land.json', os.path.getsize(OUT) // 1024, 'KB')
 
 def look(h, earth, green, pan, path, el=.30, az=(-.88, .47)):
     from PIL import Image, ImageDraw

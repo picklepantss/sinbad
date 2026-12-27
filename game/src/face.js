@@ -8,17 +8,17 @@ export const MOODS = {            // brow lift, brow tilt (+ worried, - cross), 
 export class Face {
   constructor(o = {}) {
     this.o = { iris: '#5b3626', brow: '#2b2636', eye: 1, gap: .37, y: -.02, lash: 1, blush: '#e07a5c', blushK: .55, age: 0, freckles: 0, mouthY: -.52, browW: 1, skin: '#c98d62', lip: '#7a2f34', tiny: 0, ...o };
-    this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = N; this.x = this.cv.getContext('2d'); this.tex = new THREE.CanvasTexture(this.cv); this.tex.flipY = false; this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4; this.tex.premultiplyAlpha = true;
+    this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = N * (this.o.px || 1); this.x = this.cv.getContext('2d'); this.x.scale(this.o.px || 1, this.o.px || 1); this.tex = new THREE.CanvasTexture(this.cv); this.tex.flipY = false; this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4; this.tex.premultiplyAlpha = true;
     this.mood = 'calm'; this.blink = 1; this.talk = 0; this.look = [0, 0]; this.next = 1 + Math.random() * 4; this.key = ''; this.t = 0; this.draw();
   }
   set(m) { if (MOODS[m]) this.mood = m; }
   tick(dt, talking) {
     this.t += dt; this.next -= dt; if (this.next < 0) { this.next = 1.8 + Math.random() * 3.6; this.blinkT = .16; } if (this.blinkT > 0) this.blinkT -= dt; this.blink = this.blinkT > .03 ? .06 : 1;
     if (talking) { if ((this.tk = (this.tk || 0) - dt) < 0) { this.tk = .085 + Math.random() * .07; this.talk = [0, 1, 2, 1, 3, 2][Math.floor(Math.random() * 6)]; } } else this.talk = 0;
-    const k = this.mood + '|' + (this.blink < 1) + '|' + this.talk + '|' + Math.round(this.look[0] * 6) + '|' + Math.round(this.look[1] * 5); if (k !== this.key) { this.key = k; this.draw(); }
+    const k = this.mood + '|' + (this.blink < 1) + '|' + this.talk + '|' + Math.round(this.look[0] * 6) + '|' + Math.round(this.look[1] * 5) + '|' + (this.o.lid || 1); if (k !== this.key) { this.key = k; this.draw(); }
   }
   draw() {
-    const { x, o } = this, [bl, bt, lid0, mouth0, es = 1, shape = 'open'] = MOODS[this.mood]; x.clearRect(0, 0, N, N); x.lineCap = x.lineJoin = 'round'; const P = (u, v) => [128 + u * 128, 128 - v * 128]; const ink = '#2a1c26', lid = Math.min(1.15, lid0) * this.blink, S = o.eye;
+    const { x, o } = this, [bl, bt, lid0, mouth0, es = 1, shape = 'open'] = MOODS[this.mood]; x.clearRect(0, 0, N, N); x.lineCap = x.lineJoin = 'round'; const P = (u, v) => [128 + u * 128, 128 - v * 128]; const ink = '#2a1c26', lid = Math.min(1.15, lid0) * this.blink * (o.lid || 1), S = o.eye;
     for (const s of [-1, 1]) {                                                             // cheeks: a blush and three quick strokes
       const [cx, cy] = P(s * .56, -.34); x.globalAlpha = o.blushK; x.fillStyle = o.blush; x.beginPath(); x.ellipse(cx, cy, 17, 10, 0, 0, TAU); x.fill(); x.globalAlpha = o.blushK * .9; x.strokeStyle = '#b54f3c'; x.lineWidth = 1.7; for (let i = -1; i < 2; i++) { x.beginPath(); x.moveTo(cx + i * 6 + 2, cy - 4); x.lineTo(cx + i * 6 - 2, cy + 4); x.stroke(); } x.globalAlpha = 1;
       if (o.freckles) { x.fillStyle = '#8a4f34'; for (const [a, b] of [[.30, -.22], [.40, -.27], [.24, -.29]]) { const [fx, fy] = P(s * a, b); x.beginPath(); x.arc(fx, fy, 1.5, 0, TAU); x.fill(); } }

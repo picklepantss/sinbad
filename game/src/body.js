@@ -114,6 +114,14 @@ export const ACTS = {
   waveBig(T, t) { T.aRz = -1.95 + sin(t * 8) * .3; T.eR = .15; T.aLz = 1.4 + sin(t * 8) * .3; T.eL = .2; T.hy = abs(sin(t * 8)) * .03; },
   point(T) { T.aRx = -1.35; T.aRz = .35; T.eR = .1; T.chY = .12; this.put(T, 'hip', 0); },
   shrug(T, t) { const k = .5 + .5 * sin(t * 2.2); arms(T, -.35, -.2 + .15 * k, 1.35); T.aLy = .7; T.aRy = -.7; T.hdZ = .14; T.hy = .01; },
+  // somebody's hand, or whatever it is they've got. pump: up and down
+  grip(T, t) { const q = this.pump ? sin(t * 15) : 0; this.put(T, 'hip', 0); T.aRx = -1.12 - .22 * q; T.aRy = .05; T.aRz = .12; T.eR = .42 + .18 * q; T.spX = .07; T.chY = .16; T.hdX = .05 * q; T.hy = -.012 * this.h * (1 + q); },
+  // the same, behind your own back, without looking
+  behind(T, t) { const q = this.pump ? sin(t * 15) : 0; this.put(T, 'hip', 0); T.aRx = .92 + .10 * q; T.aRz = .22; T.eR = .06 + .06 * q; T.chY = -.14; T.spX = .05; T.hdX = -.04; },
+  // one hand each, and neither of them letting go
+  between(T, t) { const q = sin(t * 2.7); T.aLz = .62 + .06 * q; T.aRz = -.62 + .06 * q; T.aLx = T.aRx = -.10; T.eL = T.eR = .06; T.spZ = .07 * q; T.hipZ = -.05 * q; T.hdZ = -.06 * q; T.hdY = .5 * sin(t * 1.35); },
+  // at the end of a rope with something at the other end of it. pull: how hard
+  heave(T, t) { const k = this.pull || 0; arms(T, lerp(-.95, -1.30, k), -.16, lerp(.75, .12, k), lerp(-1.05, -1.38, k), .10, lerp(.95, .28, k)); T.spX = lerp(.02, -.34, k); T.chX = -.06 * k; T.hz = -.16 * k * this.h; T.hy = -(.03 + .07 * k) * this.h; T.lLx = lerp(-.20, -.85, k); T.kL = lerp(.25, .18, k); T.lRx = lerp(.10, -.42, k); T.kR = lerp(.2, .62, k); T.fL = T.fR = -.3 * k; T.hdX = .16 * k + .03 * sin(t * 40) * k; },
   think(T, t) { this.put(T, 'under', 'chin'); T.hdZ = .12; T.hdX = .05 + sin(t * .8) * .04; },
   laugh(T, t) { const q = abs(sin(t * 7)); this.put(T, 'tum'); T.spX = .10 - q * .10; T.hdX = -.28 + q * .16; T.hy = -.02 * q; },
   gasp(T, t) { arms(T, -.95, -.55, 2.1); T.spX = -.12; T.hdX = -.08; T.hz = -.03; T.chX = -.06 + sin(t * 22) * .004; },

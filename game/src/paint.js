@@ -11,6 +11,8 @@ export const light = {                                   // one light for everyt
   lampPos: { value: new THREE.Vector3(0, -99, 0) }, lampK: { value: 0 }, starCol: { value: c('#ffdf9a') }, starPos: { value: new THREE.Vector3(0, -99, 0) }, starK: { value: 0 },
   beamK: { value: 0 }, beamDir: { value: new THREE.Vector3(0, 0, 1) }, beamPos: { value: new THREE.Vector3(-61, 18.35, 17) },
   spotK: { value: 1 }, time: { value: 0 }, wind: { value: 1 }, passing: { value: [new THREE.Vector4(0, -99, 0, 0), new THREE.Vector4(0, -99, 0, 0)] }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
+  under: { value: new THREE.Vector4(0, 0, 0, 0) },                                                   // inside the sea. x: 1 if that's where you're looking from; y: how high up the top of it is; z: how much day there is up there; w: how strongly it dances on things
+  glowT: { value: null }, glowBox: { value: new THREE.Vector4(0, 0, 1, 1) }, glowY: { value: new THREE.Vector4(0, 1, 0, 0) },                    // coloured lamps, for places that have any: a small picture of the ground with their light on it
 };
 light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize(); light.sunP_ = 1;                       // sunP_: how high the disc itself is
 // afternoon -> sunset -> dusk -> night. `sky` is light from above, `ground` bounced light from below.
@@ -67,11 +69,12 @@ const MORN = [
 // the first one is orange, because that is what you came for
 const WHICH = ['brown', 'red', 'rose'], DAYS = {}; for (const k in EVES) DAYS[k] = [...MORN, ...EVES[k], ...DUSK, { h: 21.4, ...NIGHT }, { h: 24, ...NIGHT, sun: [.06, .82, .50] }];
 for (const D of Object.values(DAYS)) for (const q of D) for (const n in q) if (typeof q[n] === 'string') q[n] = c(q[n]); else if (n === 'g' || n === 'sea') q[n] = q[n].map(x => x.isColor ? x : c(x));
+export const huge = { k: 0, at: new THREE.Vector3(.10, .30, .95).normalize(), r: { value: .082 }, R: .15 };      // some nights the moon comes closer than it ought to
 export const now = { a: null, b: null, k: 0, eve: 'red' };                                              // the two hours we're between
 export function setDay(h, day = 1) {
   h = ((h % 24) + 24) % 24; const D = DAYS[now.eve = WHICH[((day % 3) + 3) % 3]]; let i = 0; while (D[i + 1].h <= h) i++; const a = D[i], b = D[i + 1], k = (h - a.h) / (b.h - a.h); between(a, b, k, a.mix + b.mix > 4.2 && a.mix !== b.mix); const mix = a.mix + (b.mix - a.mix) * k; sky.mix.value = mix; sky.dawn.value = h < 12 ? 1 : 0; now.a = a; now.b = b; now.k = k; gradient(a, b, k);
   { const e = h < 12 ? (h - 6.0) * .16 : (18.25 - h) * .16; light.sunP_ = e; sky.sunP.value.set(h < 12 ? .95 : -.97, Math.max(-.2, Math.min(.6, e)), h < 12 ? .31 : .22).normalize(); }                   // the disc itself: up out of one side of the harbour, down into the other
-  { const p = Math.max(0, Math.min(1, ((h < 12 ? h + 24 : h) - 19) / 10.8)); sky.moon.value.set(Math.cos(p * 2.6 + .28) * .9, .20 + .52 * Math.sin(p * Math.PI), .46).normalize(); }
+  { const p = Math.max(0, Math.min(1, ((h < 12 ? h + 24 : h) - 19) / 10.8)); sky.moon.value.set(Math.cos(p * 2.6 + .28) * .9, .20 + .52 * Math.sin(p * Math.PI), .46).normalize(); if (huge.k > 0) sky.moon.value.lerp(huge.at, huge.k).normalize(); huge.r.value = .082 + (huge.R - .082) * huge.k; }
   lamps.on.value = h < 12 ? 3 : (h - 17.7) / 2.1; lamps.off.value = h > 12 ? -3 : (h - 5.3) / 1.7; lamps.win.value = h < 12 ? h < 4 ? Math.max(.07, .30 - h * .09) : h < 6.4 ? .07 + (h - 4) * .16 : Math.max(0, .45 - (h - 6.4) * .5) : h < 20 ? Math.max(0, (h - 17.4) / 2.6) : h < 21.6 ? 1 : 1 - (h - 21.6) * .29; return mix;
 }
 function gradient(a, b, k) { const S = sky, l = (n, m = 0) => (a[n] ?? m) + ((b[n] ?? m) - (a[n] ?? m)) * k; for (let i = 0; i < 4; i++) { A.set((a.g || b.g)[i]); B.set((b.g || a.g)[i]); S.g.value[i].copy(A.lerp(B, k)); } S.k.value.set(l('f'), l('ck'), l('st'), 1); S.c.value.copy(A.set(a.c || b.c).lerp(B.set(b.c || a.c), k)); S.m.value.copy(A.set(a.m).lerp(B.set(b.m), k)); }
@@ -80,11 +83,25 @@ export const lamps = { on: { value: 3 }, off: { value: -3 }, win: { value: 1 }, 
 export const LAMPS = `uniform float lampsOn, lampsOff; uniform vec2 fig; float figTree(vec3 p){ return smoothstep(5.4, 3.4, length(p.xz - vec2(-11.5, -32.))) * step(5., p.y); } float lampWay(vec3 p){ return p.z < -44. ? clamp(p.z + 78., 0., 34.) * .01 : p.z < -25. ? .35 + .01 * (abs(p.x + 5.4) * .45 + max(0., p.z + 44.) * .6) : .55 + .01 * abs(p.x + 4.4); } float lampLit(vec3 p){ float s = lampWay(p); return smoothstep(s, s + .02, lampsOn) * (1. - smoothstep(s, s + .02, lampsOff)) * mix(1., fig.x, figTree(p)); }`;
 export const lampUni = { lampsOn: lamps.on, lampsOff: lamps.off, fig: lamps.fig };               // fig: how bright it is under the big tree, and whether the lamps that were always there are there
 
+// the sea from the inside: what colour there is when there's nothing in the way, by which way you look; and the net of light that lies on everything
+export const UNDER = `
+uniform vec4 under;
+vec3 water(vec3 d){ float day = under.z, u = d.y, s = max(0., dot(d, normalize(vec3(sunDir.x * .7, max(.62, sunDir.y * 1.6), sunDir.z * .7)))); vec3 lo = mix(vec3(.004, .020, .060), vec3(.006, .080, .150), day), mi = mix(vec3(.008, .052, .135), vec3(.022, .235, .330), day), hi = mix(vec3(.030, .150, .300), vec3(.230, .660, .680), day);
+  return mix(mix(mi, lo, smoothstep(.05, -.75, u)), hi, smoothstep(-.02, .85, u)) + mix(vec3(.02, .06, .10), vec3(.52, .54, .34), day) * pow(s, 5.) * .60; }
+float net(vec2 p, float t){ vec2 q = p + .35 * vec2(sin(p.y * .9 + t * .7), sin(p.x * .8 - t * .6)); float a = sin(q.x * 1.55 + 1.1 * sin(q.y * 1.15 + t * .55)) + sin(q.y * 1.75 + 1.1 * sin(q.x * 1.25 - t * .47)), b = sin(q.x * 2.6 - 1.2 * sin(q.y * 1.9 - t * .62) + 2.) + sin(q.y * 2.3 + 1.2 * sin(q.x * 2.1 + t * .51) + 1.); return max(smoothstep(.34, .03, abs(a)), .60 * smoothstep(.30, .03, abs(b))); }
+float murk(float L){ return 1. - exp(-pow(L * .033, 1.25)); }`;
 const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
 const COMMON = `
-uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,spotK,starK,beamK,time,celLift; uniform sampler2D brush;
+uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,spotK,starK,beamK,time,celLift; uniform sampler2D brush, glowT; uniform vec4 glowBox, glowY;
+${UNDER}
+vec3 drowned(vec3 col, vec3 wp){                           // red is the first to go, then everything
+  vec3 d = wp - cameraPosition; float L = length(d), day = under.z, h = under.y - wp.y; d /= L; col *= mix(vec3(.52, .82, 1.), vec3(.66, 1., 1.03), day);
+  if (h > 0. && L < 40.) { vec3 g = normalize(cross(dFdx(wp), dFdy(wp))); float c = net(wp.xz * .82 + wp.y * vec2(.5, -.35), time) * smoothstep(.05, .75, abs(g.y)) * under.w * smoothstep(38., 9., L) * (.5 + .5 * smoothstep(9., 1., h)) * smoothstep(.0, .4, h); col += (col * 1.25 + vec3(.015, .04, .04)) * c * mix(vec3(.22, .36, .55), vec3(.92, .95, .74), day); }
+  return mix(col, water(d), murk(L)); }
+// what a crowd of coloured lamps adds up to here. n: which way this bit faces; the light comes from wherever there's more of it, and from above
+vec3 glowAt(vec3 p, vec3 n, float hard){ if (glowY.z < .002) return vec3(0.); vec2 u = (p.xz - glowBox.xy) * glowBox.zw; if (min(u.x, u.y) < 0. || max(u.x, u.y) > 1.) return vec3(0.); vec3 g = textureLod(glowT, u, 0.).rgb; if (g.r + g.g + g.b < .004) return vec3(0.); vec2 e = glowBox.zw * 1.1; const vec3 L = vec3(.3, .5, .3); vec2 w = vec2(dot(textureLod(glowT, u + vec2(e.x, 0.), 0.).rgb - textureLod(glowT, u - vec2(e.x, 0.), 0.).rgb, L), dot(textureLod(glowT, u + vec2(0., e.y), 0.).rgb - textureLod(glowT, u - vec2(0., e.y), 0.).rgb, L)); float s = length(w), a = dot(n.xz, w / (s + .02)) + n.y * .55 + .22; return g * mix(.45 + .55 * smoothstep(-.4, .9, a), .42 + .62 * smoothstep(-.03, .05, a), hard) * smoothstep(glowY.y, mix(glowY.x, glowY.y, .45), p.y) * glowY.z; }
 vec3 air(vec3 col, vec3 wp){                               // distance is painted too: paler, toward the sky's colour
-  vec3 d = wp - cameraPosition; float L = length(d); d /= L; float f = 1. - exp(-pow(L * hazeK, 1.35)); vec3 h = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, .0, d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); return mix(col, h, f); }
+  if (under.x > .5) return drowned(col, wp); vec3 d = wp - cameraPosition; float L = length(d); d /= L; float f = 1. - exp(-pow(L * hazeK, 1.35)); vec3 h = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, .0, d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); return mix(col, h, f); }
 float beam(vec3 wp){ vec3 d = wp - beamPos; d.y *= .35; float L = length(d); return (1. - step(abs(wp.x), 17.4) * step(-84., wp.z) * (1. - smoothstep(-44., -42.8, wp.z)) * (1. - smoothstep(9.5, 11.5, wp.y))) * beamK * smoothstep(.955, .995, dot(d / L, beamDir)) * smoothstep(420., 40., L); }
 float lampSpots(vec3 wp, vec3 n){                           // the pierced lamp throws an eight-fold pattern of light on the ground
   vec3 d = wp - lampPos; float r = length(d.xz) + max(0., d.y) * .6; float a = atan(d.z, d.x) + time * .12; float ring = r * 1.15; float k = floor(ring); float m = 8. + 8. * mod(k, 2.);
@@ -122,7 +139,7 @@ export function painted(opt = {}) {
     vertexShader: `
 #include <common>
 #include <shadowmap_pars_vertex>
-attribute float wid; uniform float time, wind, swayK, winK, home[32]; uniform vec4 passing[2]; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
+attribute float wid; uniform float time, wind, swayK, winK, home[32]; uniform vec4 passing[2], under; varying vec3 vW, vN; varying vec4 vC; varying float vGlow, vSway;
 #ifdef FLOOR
 varying vec2 vKind;
 #endif
@@ -130,14 +147,31 @@ void main(){
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
   vec3 transformed = position; vec3 on = objectNormal;
+#ifdef FISH
+  { float ph = 0.;
+  #ifdef USE_INSTANCING
+  ph = instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 2.3;
+  #endif
+  transformed.x += sin(time * 12. + ph - uv.x * 3.6) * (.012 + .055 * uv.x * uv.x); }      /* a fish is mostly tail */
+#endif
   #ifdef USE_INSTANCING
   transformed = (instanceMatrix * vec4(transformed, 1.)).xyz; on = mat3(instanceMatrix) * on;
   #endif
   vec4 w0 = modelMatrix * vec4(transformed, 1.); float s = uv.x * swayK;
+#ifdef FISH
+  s = 0.;
+#endif
+#ifdef BUOY
+  s = uv.x * 4. * smoothstep(-.2, 1.3, under.y - w0.y + .4 * sin(w0.x * 1.7 + w0.z)); w0.y += s; s = .05 + .22 * smoothstep(0., .8, s);      /* glass floats. That's what it was for */
+#endif
 #ifdef LEAVES
   if (uv.x > .985) s = 0.;                                      // a door is not a curtain
 #endif
-  w0.xyz += s * wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
+  vec3 blow = wind * vec3(.16 * sin(time * 1.7 + w0.x * .55 + w0.z * .4) + .05 * sin(time * 4.3 + w0.x * 2.1), .06 * sin(time * 2.6 + w0.z * 1.3 + w0.x), .13 * sin(time * 1.4 + w0.z * .6 + w0.y * .7) + .05 * sin(time * 3.9 + w0.z * 1.9));
+#ifndef FLOOR
+  { float wet = smoothstep(.0, .9, under.y - w0.y); if (wet > 0. && under.w > .5) blow = mix(blow, vec3(.52 * sin(time * .62 + w0.x * .35 + w0.z * .28) + .14 * sin(time * 1.3 + w0.y * 1.1), .10 * sin(time * .8 + w0.x), .36 * sin(time * .51 + w0.z * .33 + 1.)), wet); }      /* the sea is a slow wind */
+#endif
+  w0.xyz += s * blow;
   // leaves, washing and long grass get out of your way as you go by, and swing back after you
   if (s > .01) for (int i = 0; i < 2; i++) { vec3 d = w0.xyz - passing[i].xyz; float l = length(d.xz), k = (1. - smoothstep(.15, .95, l)) * (1. - smoothstep(.9, 1.6, abs(d.y - .75))) * passing[i].w; if (k > .001) w0.xz += d.xz / max(l, .08) * k * min(s, .55) * .85; }
   vec4 worldPosition = w0; vec4 mvPosition = viewMatrix * w0; gl_Position = projectionMatrix * mvPosition;
@@ -177,7 +211,7 @@ void main(){
   if (going > .001 && texture2D(brush, vec2(gl_FragCoord.x * .0016, gl_FragCoord.y * .0040 - going * .3)).r * .72 + .14 < going) discard;                          // gone, a brushstroke at a time
 #endif
 #ifdef NEAR
-  vec3 off = vW - normalize(vN) * .24 - cameraPosition; float clear = smoothstep(1.25, 1.95, length(vec2(length(off.xz), max(0., abs(off.y) - 2.6)))); if (clear < .12) discard;      /* measured from the middle of the trunk, so that it goes all in one piece */                                 // too close to the lens to be anything but in the way
+  vec3 off = vW - normalize(vN) * .24 - cameraPosition; float clear = smoothstep(1.25 * float(NEAR), 1.95 * float(NEAR), length(vec2(length(off.xz), max(0., abs(off.y) - 5.2 / float(NEAR) + 2.6)))); if (clear < .12) discard;      /* measured from the middle of the trunk, so that it goes all in one piece */                                 // too close to the lens to be anything but in the way
 #endif
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 an = abs(n); vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy;
   vec3 b1 = texture2D(brush, q * .115).rgb - .5; vec3 b2 = texture2D(brush, q.yx * .43 + .31).rgb - .5; float big = b1.r, dry = b2.g, tooth = b2.b;
@@ -195,6 +229,7 @@ void main(){
   vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
   col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
+  col += alb * glowAt(vW, n, 0.) * (1. + .5 * big);
   FIRELIGHT
   float g = vGlow * smoothstep(.2, .75, night);
 #ifdef TINTED
@@ -219,8 +254,10 @@ vec3 tread(float k, vec2 p, vec2 gx, vec2 gy){ float s = k < .5 ? 7.4 : k < 1.5 
 vec3 sandy(vec2 p, float b){ float h = texture2D(brush, p * .0075 + .7).r - .5; return mix(vec3(.700, .432, .196), vec3(.855, .610, .330), clamp(.52 + h * 1.5 + b * .30, 0., 1.)); }`;
 // for as long as somebody is at the tiller, the desert goes up and down like a sea
 export const dunes = { roll: { value: 0 }, ph: { value: 0 }, at: { value: new THREE.Vector4(-206, -58, -.707, -.707) } };
+// and once in forty years the sea goes out, and leaves its floor dark and shining, with water standing wherever it's a little lower. k: how much of that there is
+export const ebb = { k: { value: 0 }, deep: { value: 0 }, lap: { value: -99 } };
 export function sands(o) {
-  const u = uni({ roll: dunes.roll, rollT: dunes.ph, rollAt: dunes.at, mask: { value: o.mask }, hor: { value: o.hor }, floors: o.floors, box: { value: o.box }, skyM: sky.m, skyK: sky.k, ...lampUni });
+  const u = uni({ roll: dunes.roll, rollT: dunes.ph, rollAt: dunes.at, mask: { value: o.mask }, hor: { value: o.hor }, floors: o.floors, box: { value: o.box }, ...skyUni, moon: sky.moon, ebb: ebb.k, lap: ebb.lap, ...lampUni });
   return new THREE.ShaderMaterial({ uniforms: u, lights: true, vertexShader: `
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -238,8 +275,8 @@ void main(){
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 ${COMMON}${LAMPS}${SHADOW}
-uniform sampler2D mask, hor; uniform vec4 box, skyK; uniform vec3 skyM; varying vec3 vW, vN;
-${UNDERFOOT}
+uniform sampler2D mask, hor; uniform vec4 box; uniform vec3 moon; uniform float ebb, lap; varying vec3 vW, vN;
+${SKYFN}${STARS}${UNDERFOOT}
 void main(){
   vec3 n = normalize(vN); vec2 q = vW.xz, gx = dFdx(q), gy = dFdy(q), at = (q - box.xy) * box.zw; float L0 = distance(vW, cameraPosition);
   vec3 b1 = texture2D(brush, q * .055).rgb - .5, b2 = texture2D(brush, q.yx * .27 + .31).rgb - .5; float big = b1.r, dry = b2.g; vec4 m = texture2D(mask, at + (b1.gb + b2.rg * .5) * box.zw * 2.2); vec2 past = max(-at, at - 1.) / box.zw; float off = smoothstep(0., 26., max(past.x, past.y)); m *= 1. - off;
@@ -253,16 +290,22 @@ void main(){
   if (earth > .003) alb = mix(alb, tread(0., q, gx, gy) * vec3(.98, .95, .92), earth); if (pan > .003) alb = mix(alb, tread(8., q, gx, gy) * 1.02, pan);
   if (green > .003) { float bl = b2.b + .5; alb = mix(alb, mix(vec3(.205, .262, .082), vec3(.392, .430, .150), clamp(.5 + big * 1.4 + (bl - .5) * 1.5, 0., 1.)), green * (.72 + .28 * smoothstep(.35, .6, bl))); }
   float tide = smoothstep(.62, .22, vW.y + big * .42 + .05 * sin(q.x * .9 + big * 9.)) * step(q.y, 60.) * step(-60., q.y); alb = mix(alb, alb * vec3(.66, .64, .66), tide);                            // where the last wave got to
+  // the floor of the harbour: combed by the tide, and in the troughs there's still some of it left
+  float wet = 0., pool = 0., brim = 0.; if (ebb > .001 && vW.y < 1.) { wet = ebb * smoothstep(.30, -.55, vW.y + big * .8) * smoothstep(-3., 1., q.y); vec2 r = vec2(q.y * .97 + q.x * .24, q.x * .97 - q.y * .24) / 5.6 + b1.gb * .05, rx = vec2(gx.y * .97 + gx.x * .24, gx.x * .97 - gx.y * .24) / 5.6, ry = vec2(gy.y * .97 + gy.x * .24, gy.x * .97 - gy.y * .24) / 5.6; float rp = textureGrad(floors, vec3(r, 1.), rx, ry).r, fl = smoothstep(.93, .995, n.y), lo = textureLod(brush, q * vec2(.0062, .0098) + .37, 3.5).b - .5, l2 = textureLod(brush, q.yx * vec2(.026, .017) + .11, 3.).r - .5;
+    float cl = smoothstep(46., 9., L0), lie = lo * 1.35 + l2 * .85 + (rp - .5) * .07 * cl + big * .05 + dry * .02, sf = .008 + L0 * .0005; pool = smoothstep(-sf, sf, lie - .075 - (1. - fl) * .6) * wet; pool = max(pool, smoothstep(.08, .0, vW.y - lap) * wet); brim = smoothstep(.055 + sf, .0, abs(lie - .075 + .02)) * fl * (1. - pool); if (under.x > .5) pool = brim = 0.;      /* (there are no puddles in the sea) */ float g = dot(alb, vec3(.3, .5, .2)); alb = mix(alb, mix(g * vec3(1.16, 1.06, .96), g * vec3(.70, .68, .70), max(brim, smoothstep(-.22, .05, lie) * .45)), wet * .85); alb *= 1. - .26 * rp * cl * wet * (1. - pool); alb += vec3(.06, .055, .05) * smoothstep(.35, .0, rp) * cl * wet * (1. - pool); }
   alb *= 1. + big * .20 + dry * .10 + b2.b * .05; alb *= mix(vec3(.97, .99, 1.05), vec3(1.03, 1., .95), clamp(.5 + big * 1.6, 0., 1.));
   // long shadows: how high the sun must be before it clears the next dune was worked out beforehand, for the morning side and the evening side
   ho.rg = ho.rg * .9 - .1; float up = sunDir.y / max(.05, length(sunDir.xz)), ds = smoothstep(-.035, .035, up - (sunDir.x < 0. ? ho.g : ho.r) + dry * .03 + big * .02);
   float sh = softShadow(vec2(big, dry) * .0035, 0.); float ndl = dot(n, sunDir); float lit = smoothstep(-.02, .34, ndl * 1.12 + big * .16 + dry * .10) * sh * ds; lit *= clamp(.97 + (ndl - sunDir.y) * 1.55, .32, 1.15);
   vec3 amb = mix(ground, sky, n.y * .5 + .5) * (1. + .12 * dry + .22 * form); vec3 col = alb * (amb * 1.12 + sunCol * (lit + .20 * (1. - lit) * smoothstep(-.02, .22, sunDir.y))); col += alb * sky * .20 * smoothstep(.25, .0, abs(lit - .5));      /* the side in the shade looks out on a lot of sand that isn't */
-  float mn = smoothstep(.4, 1., night); col = mix(col, dot(col, vec3(.25, .60, .15)) * vec3(.26, .74, 2.35), (.90 - .35 * green) * mn);
+  float mn = smoothstep(.4, 1., night); col = mix(col, dot(col, vec3(.25, .60, .15)) * vec3(.26, .74, 2.35), (.90 - .35 * green - .48 * wet) * mn); col *= 1. + .72 * wet * (1. - pool) * mn;      /* wet sand under a big moon is the palest thing there is */
   float w = m.a * smoothstep(.15, .9, night) * lampLit(vW + vec3(0., 3., 0.)); w = mix(w, w * w * 1.15, mn); col += alb * mix(warm, vec3(1., .66, .20), mn) * w * (1.25 + .5 * big);
   vec3 dl = lampPos - vW; float L = length(dl); float nr = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * nr * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 dt = starPos - vW; float Ls = length(dt); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, dt / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));
-  col = air(col, vW); col = mix(col, mix(haze, skyM, .60 * skyK.x) * (1. - .07 * skyK.x), smoothstep(330., 1250., L0) * smoothstep(.34, -.30, (vW.z - cameraPosition.z) / L0));      /* and inland the last of it goes the colour of the mountains' feet */
+  vec3 gm = glowAt(vW, n, 0.); col += alb * gm * (1.15 + .5 * big);
+  if (wet > .001 && under.x < .5) { vec3 v = normalize(vW - cameraPosition), wn = normalize(mix(n + vec3(big * .22 + dry * .16, 0., b1.g * .22 + b2.b * .16), vec3(b1.g * .012, 1., b1.b * .012), pool)), rv = reflect(v, wn); rv.y = abs(rv.y) + .015; rv = normalize(rv); float fr = pow(1. - max(0., dot(-v, wn)), 3.); vec3 up_ = skyAt(rv); float e = asin(clamp(rv.y, -1., 1.)) * 57.29578; if (skyK.z > .01 && pool > .3) up_ = mix(up_, vec3(1., .985, .93), stars(atan(rv.x, rv.z), e) * skyK.z * .8);
+    float mn_ = smoothstep(1.7, 2.4, skyMix), md = max(0., dot(rv, moon)); up_ += vec3(1., .95, .80) * mn_ * (smoothstep(.9962, .9972, md) * pool + pow(md, 90.) * .55); vec3 ls = starPos - vW; float ll = length(ls); up_ += starCol * starK * (pow(max(0., dot(rv, ls / ll)), mix(26., 260., pool)) * 1.6) * smoothstep(60., 10., ll) + gm * .16; if (glowY.z > .01 && rv.y > .05 && vW.y < glowY.y) { vec2 q = (vW.xz + rv.xz * (glowY.w - vW.y) / rv.y - glowBox.xy) * glowBox.zw; if (min(q.x, q.y) > 0. && max(q.x, q.y) < 1.) { vec4 g4 = textureLod(glowT, q, 0.); up_ += g4.rgb / (max(g4.r, max(g4.g, g4.b)) + .02) * g4.a * glowY.z * mix(.25, 1.5, pool); } } col = mix(col, up_, wet * mix(.05 + .20 * fr, .62 + .36 * fr, pool)); }
+  col = air(col, vW); col = mix(col, mix(haze, skyM, .60 * skyK.x) * (1. - .07 * skyK.x), smoothstep(330., 1250., L0) * smoothstep(.34, -.30, (vW.z - cameraPosition.z) / L0) * (1. - under.x));      /* and inland the last of it goes the colour of the mountains' feet */
   gl_FragColor = vec4(col, 1.);
   #include <colorspace_fragment>
 }` });
@@ -271,7 +314,7 @@ void main(){
 export function cel(opt = {}) {
   const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
   return new THREE.ShaderMaterial({
-    uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, shadowSide: opt.shadowSide ?? null, defines: { ...(opt.defines || {}) },
+    uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, shadowSide: opt.shadowSide ?? null, defines: { ...(opt.defines || {}) }, alphaToCoverage: !!opt.defines?.NEAR,
     vertexShader: `
 #include <common>
 #include <skinning_pars_vertex>
@@ -297,6 +340,9 @@ void main(){ vX = position.x;
 ${COMMON}${CLEAN}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
 uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
 void main(){
+#ifdef NEAR
+  float clear = smoothstep(.55 * float(NEAR), float(NEAR), length(vW - cameraPosition)); if (clear < .12) discard;
+#endif
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 alb = vC * tone; if (heat > .001) alb = mix(alb, vec3(1., .085, .02) * (.35 + .75 * dot(alb, vec3(.33))), heat * (.90 + .08 * sin(time * 9. + vW.y * 5.))); if (hasFace > .5) { vec2 fu = vUv; if (flanks > .5 && fu.x < .5 && fu.y < .5 && vX < 0.) fu.x += .5; vec4 f = textureGrad(face, fu, dFdx(vUv), dFdy(vUv)); alb = mix(alb, f.rgb / max(f.a, .001), f.a); }
   vec3 b = texture2D(brush, vW.xy * .5 + vW.zz * .3).rgb - .5; float sh = smoothstep(.34, .60, cleanShadow(.0012)); vec3 key = normalize(vec3(sunDir.x, max(sunDir.y, .35), sunDir.z)); float front = hasFace * frontK * smoothstep(.49, .40, length(vUv - .5)) * step(.02, vUv.x); float l = smoothstep(.02, .07, (dot(n, key) + front * .62) * mix(min(1., sh * 1.4), 1., front * .55) - .05 + b.g * .02);
   WITHINSIDE
@@ -304,9 +350,13 @@ void main(){
   THIN
   float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * (.2 + .4 * max(0., dot(n, normalize(beamPos - vW)))); col += alb * warm * w * TOWN;
-  col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass
+  col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))) * mix(vec3(1.), vec3(1.55, .88, .52), under.x), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass; and the sea takes the gold out of it unless there's more to begin with
+  vec3 gm = glowAt(vW, n, 1.); col += alb * mix(vec3(dot(gm, vec3(.34, .45, .21))), gm, .62) * .82;
   FIRELIGHT
   col += alb * vec3(1., .42, .16) * heat * .55 * night; gl_FragColor = vec4(air(col * celLift, vW), 1.);
+#ifdef NEAR
+  gl_FragColor.a = clear;
+#endif
   #include <colorspace_fragment>
 }`.replace('WITHINSIDE', opt.inside ? 'if (!gl_FrontFacing) { l = 0.; alb *= vec3(.52, .47, .55); }      // up a sleeve, or under a hem' : '').replace('THIN', opt.thin ? 'col = mix(col, alb * lightT * vec3(.90, .80, .62), smoothstep(.0, -.12, dot(n, key)) * (.3 + .7 * sh));      // paper, with the sun behind it' : '').replace('TOWN', opt.townlit ? '.42' : '.10').replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') });
 }
@@ -378,7 +428,7 @@ void main(){
 // The ink line: the figure again, slightly swollen, seen only from behind. It swells and thins like a pen.
 export function ink(opt = {}) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...light, width: { value: opt.width ?? 1 } }, side: THREE.BackSide, vertexColors: true,
+    uniforms: { ...light, width: { value: opt.width ?? 1 } }, side: THREE.BackSide, vertexColors: true, defines: { ...(opt.defines || {}) }, alphaToCoverage: !!opt.defines?.NEAR,
     vertexShader: `
 #include <common>
 #include <skinning_pars_vertex>
@@ -395,7 +445,14 @@ void main(){
 }`,
     fragmentShader: `${COMMON}
 varying vec3 vC, vW;
-void main(){ vec3 col = mix(inkCol, vC * inkCol * 3.2, .35); gl_FragColor = vec4(air(col, vW), 1.);
+void main(){
+#ifdef NEAR
+  float clear = smoothstep(.55 * float(NEAR), float(NEAR), length(vW - cameraPosition) - .6); if (clear < .12) discard;      /* the line goes first, or the far side of it is left standing on its own */
+#endif
+  vec3 col = mix(inkCol, vC * inkCol * 3.2, .35); gl_FragColor = vec4(air(col, vW), 1.);
+#ifdef NEAR
+  gl_FragColor.a = clear;
+#endif
   #include <colorspace_fragment>
 }` });
 }
@@ -415,37 +472,46 @@ vec3 skyAt(vec3 d){ float u = atan(d.x, d.z) / 6.2831853 + .5; float e = asin(cl
   if (skyK.y > .001) { float c = max(max(streak(u, e, vec4(.285, 15.5, .150, 3.1)), streak(u, e, vec4(.225, 10.2, .060, 1.2))), max(streak(u, e, vec4(.375, 23., .070, 1.8)), max(streak(u, e, vec4(.62, 12.5, .110, 2.0)), streak(u, e, vec4(.72, 20., .060, 1.5))))); col = mix(col, skyC, c * skyK.y); }
 #endif
   return col; }`;
-export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn, skyG: sky.g, skyK: sky.k, skyC: sky.c, skyM: sky.m };
-export function skyDome() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, defines: { CLOUDS: 1 }, uniforms: { ...light, ...skyUni, moon: sky.moon, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
-    fragmentShader: `${COMMON}${SKYFN}
-uniform vec3 moon, sunP; varying vec3 vD;
-float ridge(float a){ return 1. - abs(sin(a)); }
-float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+const STARS = `float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // scattered dots, and here and there one with points on it, which can't keep still
 float stars(float az, float e){ if (e < 4.) return 0.; float R = floor(e / 7.), n = floor(50. * cos((R + .5) * .12217) + 1.), x = (az / 6.2831853 + .5) * n, i = floor(x); vec2 c = vec2(i, R); float a = h1(c), b = h1(c + 7.3), k = h1(c + 3.1); if (k < .30) return 0.;
   vec2 p = vec2((fract(x) - (.25 + .5 * a)) * 360. / n * cos(e * .017453), e - (R + .25 + .5 * b) * 7.); float s; if (k > .885) { float tw = .72 + .28 * sin(time * (1.3 + 1.5 * a) + b * 40.), z = (1.1 + .9 * a) * tw; vec2 q = abs(p) / z, r = abs(vec2(p.x + p.y, p.x - p.y)) * .7071 / (z * .46); s = max(max(smoothstep(1.04, .90, sqrt(q.x) + sqrt(q.y)), smoothstep(1.06, .88, sqrt(r.x) + sqrt(r.y))), smoothstep(.24, .16, length(p))); }
   else s = smoothstep(.13 + .10 * a, .05 + .06 * a, length(p)) * (.50 + .50 * b); return s * smoothstep(5., 13., e); }
-void main(){ vec3 d = normalize(vD); vec3 col = skyAt(d); vec3 b = texture2D(brush, vec2(atan(d.x, d.z) * 3., d.y * 5.)).rgb - .5;
+`;
+export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn, skyG: sky.g, skyK: sky.k, skyC: sky.c, skyM: sky.m };
+export function skyDome() {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, defines: { CLOUDS: 1 }, uniforms: { ...light, ...skyUni, moon: sky.moon, moonR: huge.r, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
+    fragmentShader: `${COMMON}${SKYFN}
+uniform vec3 moon, sunP; uniform float moonR; varying vec3 vD;
+float ridge(float a){ return 1. - abs(sin(a)); }
+${STARS}void main(){ vec3 d = normalize(vD); vec3 col = skyAt(d); vec3 b = texture2D(brush, vec2(atan(d.x, d.z) * 3., d.y * 5.)).rgb - .5;
   float s = acos(clamp(dot(d, sunP), -1., 1.)) + b.g * .004; float low = smoothstep(.25, .9, skyMix) * smoothstep(1.75, 1.2, skyMix); col = mix(col, vec3(1., .93, .68), low * smoothstep(.072, .066, s)); col += vec3(1., .55, .2) * low * exp(-s * 7.) * .45;
-  float mk = smoothstep(1.7, 2.4, skyMix); float r = acos(clamp(dot(d, moon), -1., 1.)); vec3 t = normalize(cross(vec3(0., 1., 0.), moon)), bt = cross(moon, t); vec2 p = vec2(dot(d, t), dot(d, bt)) / .082; float disc = smoothstep(1.02, .97, length(p) + b.g * .05);
+  float mk = smoothstep(1.7, 2.4, skyMix); float r = acos(clamp(dot(d, moon), -1., 1.)); vec3 t = normalize(cross(vec3(0., 1., 0.), moon)), bt = cross(moon, t); vec2 p = vec2(dot(d, t), dot(d, bt)) / moonR; float disc = smoothstep(1.02, .97, length(p) + b.g * .05);
   float sea = smoothstep(.42, .36, length(p - vec2(-.3, .25)) + b.r * .3) * .5 + smoothstep(.30, .24, length(p - vec2(.32, -.05)) + b.r * .3) * .4 + smoothstep(.22, .17, length(p - vec2(-.12, -.42)) + b.r * .2) * .4; vec3 mc = mix(vec3(1., .96, .82), vec3(.78, .80, .74), sea); mc *= .92 + .12 * p.x * -1. + b.r * .25;
-  col = mix(col, mc, disc * mk); col += vec3(.45, .62, .85) * mk * exp(-max(0., r - .08) * 9.) * .30; 
+  col += vec3(.45, .62, .85) * mk * exp(-max(0., r - moonR) * 9.) * .30; col = mix(col, mc, disc * mk); 
   float az = atan(d.x, d.z), e = asin(clamp(d.y, -1., 1.)) * 57.29578; if (skyK.z > .01) col = mix(col, vec3(1., .985, .93), stars(az, e) * skyK.z * mix(1. - smoothstep(.10, .20, dot(col, vec3(.3, .5, .2))), 1., smoothstep(.2, .7, skyK.x)));
   { float land = smoothstep(.34, -.30, d.z); if (land > 0. && e < 9.) { float w = (b.r + b.b) * .12, far = land * (1.2 + 2.9 * ridge(az * 1.5 + .4) + 1.2 * ridge(az * 4.5 + 1.) + .55 * ridge(az * 11.5 + 2.) + .22 * ridge(az * 29.5) + w) - 1.4 * (1. - land), close = land * (.3 + 1.9 * ridge(az * 2.5 + 2.2) + .8 * ridge(az * 7.5 + .3) + .40 * ridge(az * 17.5 + 1.) + .15 * ridge(az * 41.5) + w) - 1.4 * (1. - land); vec3 hz = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); float foot = mix(smoothstep(-1.3, 2.3, e), 1., .65 * skyK.x);      /* they stand in their own mist */
     col = mix(col, mix(hz, skyM, .62 * foot), smoothstep(.0, .09, far - e)); col = mix(col, mix(hz, skyM, .92 * foot) * (1. - .10 * smoothstep(.6, 3., close - e)), smoothstep(.0, .09, close - e)); } }
-  gl_FragColor = vec4(col, 1.);
+  if (under.x > .5) col = water(d); gl_FragColor = vec4(col, 1.);
   #include <colorspace_fragment>
 }` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), m); o.frustumCulled = false; o.renderOrder = -10; return o;
 }
 
+// a list of lamps, [x, y, z, colour, how strong, how far], made into that small picture. y: from where to where it reaches
+export function glowMap(list, [x0, z0, x1, z1], [y0, y1, ym = (y0 + y1) / 2], cell = .36) {                            // (and in the fourth number the lamps themselves, small, for puddles to show; ym: how high up they mostly hang)
+  const n = Math.round((x1 - x0) / cell), m = Math.round((z1 - z0) / cell), D = new Uint16Array(n * m * 4), F = THREE.DataUtils.toHalfFloat, C_ = new THREE.Color(), L = list.map(([x, y, z, c, k = 1, r = 6]) => { C_.set(c); return [x, y, z, C_.r * k, C_.g * k, C_.b * k, r, k]; });
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * cell, z = z0 + (j + .5) * cell; let r = 0, g = 0, b = 0, a = 0; for (const l of L) { const d = Math.hypot(x - l[0], z - l[2]); if (d > l[6]) continue; a += Math.exp(-d * d * 7) * Math.min(1.6, .4 + l[7] * .4); const h = Math.max(.4, l[1] - y0), q = (1 - d / l[6]) ** 2 / (1 + (d * d + h * h * .5) * .16); r += l[3] * q; g += l[4] * q; b += l[5] * q; } const e = Math.min(1, Math.min(i, j, n - 1 - i, m - 1 - j) / 4); D[(j * n + i) * 4] = F(r * e); D[(j * n + i) * 4 + 1] = F(g * e); D[(j * n + i) * 4 + 2] = F(b * e); D[(j * n + i) * 4 + 3] = F(a * e); }
+  const t = new THREE.DataTexture(D, n, m, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return { on(k = 1) { light.glowT.value = t; light.glowBox.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0)); light.glowY.value.set(y0, y1, k, ym); }, off() { if (light.glowT.value === t) light.glowY.value.z = 0; } };
+}
+// for anything that needs a surface of its own, with the same light and the same air on it. vs gives vW, vN; fs gives vec4 mine()
+export function special(vs, fs, o = {}) { return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ...o, uniforms: { ...light, ...o.uniforms }, vertexShader: `uniform float time; uniform vec4 under; varying vec3 vW, vN;\n${vs}`, fragmentShader: `${COMMON}varying vec3 vW, vN;\n${fs}\nvoid main(){ gl_FragColor = mine();\n  #include <colorspace_fragment>\n}` }); }
 // a soft round of light, for lamps and the star
 let dot; const dotTex = () => { if (dot) return dot; const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,255,255,.62)'); g.addColorStop(.35, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); dot = new THREE.CanvasTexture(cv); return dot; };
 // many small lights, drawn as one thing: a point each, with a colour and how bright it is just now
-export function sparks(most) {
+export function sparks(most, own = .45) {
   const g = new THREE.BufferGeometry(), pos = new Float32Array(most * 3), col = new Float32Array(most * 3), k = new Float32Array(most); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('col', new THREE.BufferAttribute(col, 3)); g.setAttribute('k', new THREE.BufferAttribute(k, 1)); g.setDrawRange(0, 0);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: light.night, time: light.time, px: { value: 600 } }, vertexShader: `attribute vec3 col; attribute float k; uniform float night, time, px; varying vec3 c; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * vec4(p.xyz * (1. - 1. / max(2., length(p.xyz))), 1.); float a = smoothstep(.2, .75, night) * k * (.88 + .12 * sin(time * 4.7 + position.x * 9.) * sin(time * 2.9 + position.z * 5.)) * smoothstep(300., 50., -p.z); c = mix(col, vec3(1., .74, .38), .45) * a; gl_PointSize = px * 1.7 / max(1., -p.z); }`, fragmentShader: `varying vec3 c; void main(){ float r = length(gl_PointCoord - .5) * 2.; float g = pow(max(0., 1. - r), 2.6) * .50 + smoothstep(.20, .02, r) * .35; gl_FragColor = vec4(c * g, 1.); }` }); const mesh = new THREE.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, pos, col, k };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: light.night, time: light.time, under: light.under, px: { value: 600 } }, vertexShader: `attribute vec3 col; attribute float k; uniform float night, time, px; uniform vec4 under; varying vec3 c; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * vec4(p.xyz * (1. - 1. / max(2., length(p.xyz))), 1.); float a = smoothstep(.2, .75, night) * k * (.88 + .12 * sin(time * 4.7 + position.x * 9.) * sin(time * 2.9 + position.z * 5.)) * smoothstep(300., 50., -p.z); if (under.x > .5) a *= exp(-pow(max(0., -p.z) * .033, 1.25)); c = mix(col, vec3(1., .74, .38), ${own.toFixed(2)}) * a; gl_PointSize = px * 1.7 / max(1., -p.z); }`, fragmentShader: `varying vec3 c; void main(){ float r = length(gl_PointCoord - .5) * 2.; float g = pow(max(0., 1. - r), 2.6) * .50 + smoothstep(.20, .02, r) * .35; gl_FragColor = vec4(c * g, 1.); }` }); const mesh = new THREE.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, pos, col, k };
 }
 // Sweet water. uv.x: 0 lying in a pool, .5 running in a channel; uv.y: which way it runs
 export function wet(tex, [x, y, z]) {

@@ -21,7 +21,8 @@ export class Land {
     const ix = [], w = N + 1, q = (a, b, c, d) => ix.push(a, b, c, b, d, c); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const p = j * w + i; q(p, p + w, p + 1, p + w + 1); } const e = w * w; for (let i = 0; i < N; i++) { const L = [[i, 1], [(N - i) * w, -w], [N * w + N - i, -1], [i * w + N, w]]; for (let s = 0; s < 4; s++) { const [p, d] = L[s], h = e + s * w + i; q(p, p + d, h, h + 1); } } this.ix = new THREE.BufferAttribute(new Uint16Array(ix), 1); this.rim();
   }
   // exactly the surface that is drawn: each square metre is two triangles
-  at(x, z) { const { nx, nz, H } = this, u = max(0, min(nx - 1.001, x - this.x0)), v = max(0, min(nz - 1.001, z - this.z0)), i = u | 0, j = v | 0, a = j * nx + i, s = u - i, t = v - j, p = H[a], q = H[a + 1], r = H[a + nx], o = H[a + nx + 1]; return s + t < 1 ? p + (q - p) * s + (r - p) * t : o + (r - o) * (1 - s) + (q - o) * (1 - t); }
+  at(x, z) { const h = this.bare(x, z), b = this.bump ? this.bump(x, z) : -1e9; return b > h ? b : h; }                                  // (and whatever is lying on it: bump(x, z) says how high)
+  bare(x, z) { const { nx, nz, H } = this, u = max(0, min(nx - 1.001, x - this.x0)), v = max(0, min(nz - 1.001, z - this.z0)), i = u | 0, j = v | 0, a = j * nx + i, s = u - i, t = v - j, p = H[a], q = H[a + 1], r = H[a + nx], o = H[a + nx + 1]; return s + t < 1 ? p + (q - p) * s + (r - p) * t : o + (r - o) * (1 - s) + (q - o) * (1 - t); }
   normal(x, z, e = .7, out = new THREE.Vector3()) { return out.set(this.at(x - e, z) - this.at(x + e, z), 2 * e, this.at(x, z - e) - this.at(x, z + e)).normalize(); }
   // 0 where it is loose sand, 1 where people have trodden it flat
   trodden(x, z) { const i = Math.round((x - this.x0) / 2), j = Math.round((z - this.z0) / 2); return i < 0 || j < 0 || i >= this.hx || j >= this.hz ? 0 : this.soil[j * this.hx + i] / 63; }

@@ -39,11 +39,11 @@ export class Fulful {
   }
   // A goat doesn't slide up a ledge, he leaves the ground and arrives. y: what is underneath him now; high: how high up he's going
   spring(dt, y, on, moving, high) {
-    const p = this.pos, b = this.b, A = .62, g = 17; let u = this.up;
+    const p = this.pos, b = this.b, A = .62, g = this.deep ? 5 : 17; let u = this.up;
     if (!u && moving && this.v > .6) { const q = this.ground.drop(p.x + sin(this.yaw) * A, p.y + 2.3, p.z + cos(this.yaw) * A, 3.2), e = q && Math.abs(q.face.normal.y) > .6 ? q.point.y - p.y : 0; if (e > .30 && e < 2.2 && (e < .85 || high > p.y + .3)) { const v = Math.sqrt(2 * g * (e + .32)), t = (v - Math.sqrt(max(0, v * v - 2 * g * (e + .10)))) / g; u = this.up = { v, sp: clamp(A / max(.08, t), 1.6, 6), t: 0 }; b.squash(1.4); } }
     if (!u && (!on || y - p.y < -.32)) u = this.up = { v: this.v > 1 ? 1.7 : .3, t: 0 };
     if (!u) { p.y = damp(p.y, y, 18, dt); return; }
-    u.t += dt; u.v -= g * (u.v < 0 ? 1.25 : 1) * dt; p.y += u.v * dt; b.air = 1; b.vy = u.v; if (u.v < 0 && (p.y <= y + .01 || u.t > 1.6)) { p.y = y; this.up = null; b.air = 0; b.squash(-.40 * min(12, -u.v)); this.onLand && this.onLand(-u.v); }
+    u.t += dt; u.v -= g * (u.v < 0 ? 1.25 : 1) * dt; p.y += u.v * dt; b.air = 1; b.vy = u.v; if (u.v < 0 && (p.y <= y + .01 || u.t > (this.deep ? 5 : 1.6))) { p.y = y; this.up = null; b.air = 0; b.squash(-.40 * min(12, -u.v)); this.onLand && this.onLand(-u.v); }
   }
   // round people, not through them: out to the side he was going to anyway. If there's truly no room they let him squeeze by, as anybody does with a goat
   round(dt, way) {
