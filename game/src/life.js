@@ -59,7 +59,7 @@ export class Life {
   change() { const L = this.G.folk.list; for (const n in FREE) { const q = L[n], S = q.L, k = this.index(q); S.k = k; S.due = this.days * 24 + this.plan(q)[k][0] - (this.h < this.plan(q)[0][0] ? 24 : 0); S.lead = null; } L.bahir.L.pace = 1.65; }
   want(q, name) { if (name === 'in:*') return 'in:' + VISITS[this.days % VISITS.length]; if (name[0] !== '~') return name; const [to, or] = name.slice(1).split('/'); return this.met.has(q.n) && !this.G.homeEve ? to : or || (HOME[q.n] ? 'home' : 'garden'); }
   index(q, h = this.h) { const D = this.plan(q); let k = D.length - 1; for (let i = 0; i < D.length; i++) if (D[i][0] <= h) k = i; return h < D[0][0] ? D.length - 1 : k; }
-  next(q) { const D = this.plan(q), S = q.L, k = (S.k + 1) % D.length; let d = D[k][0] - D[S.k][0]; if (d <= 0) d += 24; return [k, S.due + d]; }
+  next(q) { const D = this.plan(q), S = q.L, k = (S.k + 1) % D.length; let d = D[k][0] - (D[S.k] || D.at(-1))[0]; if (d <= 0) d += 24; return [k, S.due + d]; }
   // where that is
   dest(q, name) {
     const { W } = this.G, S = q.L; if (name === 'home' || name === 'bed' || name.startsWith('in:')) { const r = name[0] === 'i' ? name.slice(3) : HOME[q.n]; return { k: 'in', room: r, d: this.doors[r], mode: name[0] === 'i' ? 'guest' : name }; }

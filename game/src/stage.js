@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { light } from './paint.js';
 const $ = s => document.querySelector(s);
 // One clock for the whole film, driven by the frame loop, so that nothing drifts when a phone is slow or a tab sleeps.
-export const clock = { t: 0, jobs: [], step(dt) { this.t += dt; const J = this.jobs; this.jobs = []; for (const j of J) if (!j(dt)) this.jobs.push(j); } };
+export const clock = { t: 0, jobs: [], step(dt) { this.t += dt; const J = this.jobs; this.jobs = []; for (const j of J) { let done = true; try { done = j(dt); } catch (e) { console.error(e); } if (!done) this.jobs.push(j); } } };
 export const wait = s => new Promise(r => { const end = clock.t + s; clock.jobs.push(() => clock.t >= end && (r(), true)); });
 export const until = f => new Promise(r => clock.jobs.push(dt => { const v = f(dt); if (v) { r(v); return true; } }));
 export const over = (s, f) => { let t = 0; return until(dt => { t += dt; const k = Math.min(1, t / s); f(k); return k >= 1; }); };
