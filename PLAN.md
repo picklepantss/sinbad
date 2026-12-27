@@ -92,7 +92,7 @@ What it taught us:
 - If somebody is too big for the picture, let each arm be a person.
 - The camera can stand anywhere, but it has to look for room first, and whatever comes too close to it melts.
 
-The next five are written down and not built yet: *The Jinni Who Wouldn't Come Out*, *The City That Whispers*, *The Captain Who Wasn't Lost*, *The Garden of Borrowed Shadows* and *The Shortest Way*.
+The next five are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
 
 ## After the voyage: a town that gets on without you
 The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.
