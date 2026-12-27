@@ -14,6 +14,7 @@ yunus proud: It was when I *started.*`],
 ['@tray new', `T wonder: Do you ever have one *yourself?*
 yunus shock: Me? Of *tea?*
 yunus worry: I’ve got *customers.*`],
+['@pots by:masud', `yunus calm: They work all night, and then they come to *me* for it to be over.`],
 ['@serve', `yunus happy: You sit down, and it comes to you. That’s the whole of the business.
 T think: What if I stand up?
 yunus dry: Then it comes to somebody *else.*`],
@@ -27,6 +28,9 @@ yunus proud: I said, the *kettle.*`],
 safiya: [
 ['@well', `safiya calm: I only want half a jar. But it looks so *disappointed,* a half.`],
 ['@shop', `safiya dry: Look at the price of *lemons.* …I’ll remember that one. I’ve somebody to tell.`],
+['@cups', `safiya calm: I’ve only come to rest the *basket.*
+T wonder: The *basket?*
+safiya sly: It’s been to every *stall,* love.`],
 ['@tea', `safiya happy: I always sit at this end. You can see who’s coming, love, and they can’t see who you’re looking *for.*`],
 ['@far new', `T wonder: What’s out there?
 safiya calm: Nothing. That’s what I like about it.
@@ -248,6 +252,9 @@ T sly: Who got there *first?*
 layla calm: Neither of us. It takes a lot of *arranging.*`],
 ],
 badr: [
+['@cups h>6.3', `badr worry: It was extremely good up there, until *that* happened.
+T wonder: Until *what* happened?
+badr cross: *That.* With the *rays.*`],
 ['@tea', `badr worry: It is extremely *bright* out here.
 T calm: That’s the *sun.*
 badr cross: I know what it is. I have simply never *cared* for it.`],
@@ -327,6 +334,9 @@ siraj: [
 ['@wickR h<9', `siraj sleepy: A hundred and two. …Good morning. A hundred and three.
 T wonder: Don’t you mind putting them *out?*
 siraj calm: I say *thank you.*`],
+['@cups', `siraj sleepy: That’s the last one out. A hundred and *three.*
+T wonder: What if you’ve *missed* one?
+siraj think: …In *daylight?* How would I *know?*`],
 ['@tea', `siraj sleepy: This is my breakfast.
 T dry: It’s four in the *afternoon.*
 siraj calm: I know. I couldn’t *sleep.*`],
@@ -388,6 +398,10 @@ masud worry: …I said *“bread.”*`],
 ['@loaf came', `masud wonder: We talked about *flour.*
 T sly: For how long?
 masud wonder!: I don’t *know.* It got *light.*`],
+['@cups', `T happy: Good morning!
+masud sleepy: Good *night.*
+T wonder: It’s *morning!*
+masud calm: I know. I was there when it *started.*`],
 ['@tea', `masud sleepy: I’ve only just got up. Don’t tell me anything *complicated.*`],
 ['@knockup', `masud calm: Four knocks. Not too loud. She doesn’t like to be *startled.*
 T sly: How do you know?
@@ -622,6 +636,10 @@ T dry: It’s got twenty *lamps* on it.
 noor happy: That’s not the same as being *asked.*`],
 ],
 sitti: [
+['@cups by:yunus', `sitti dry: Don’t tell him it’s good. He’ll make *more.*`],
+['@cups', `sitti calm: This is where I had my first cup of anything.
+T wonder: Was it nice?
+sitti dry: It was his *grandfather’s.* …No.`],
 ['@porch h<9', `sitti dry: You’re up early.
 T dry: The *goat’s* up early. I’m just *attached* to him.`],
 ['@jetty', `sitti calm: I like to see what the sea’s brought.
@@ -716,6 +734,9 @@ Q happy: …I *am.*`],
 ];
 // something to call out, as you go by. Once each, on any one day
 export const HAIL = {
+masud: [['@watch', `masud calm: …and all’s *well.*`], ['@cups', `masud sleepy: Good *night,* Tamra!
+T wonder: …Good *morning?*`]],
+badr: [['@cups h>6.3', `badr cross: Is it *still* light?`]],
 yunus: [['@tray', `yunus happy: Tamra! *Tea?*`], ['@serve', `yunus happy: Sit down, it’s nearly *cool!*`]],
 halima: [['@bread', `halima happy: You look *thin!*`], ['@bread came', `halima glad: Tamra! *Loaf!*`]],
 daoud: [['@ledger', `daoud calm: In: *Tamra.* In: *goat.*`], ['@ledger came', `daoud proud: Out: *Tamra.* Back *soon!*`]],
@@ -740,7 +761,6 @@ jiddo: [['@bench known', `jiddo happy: Is that you? You’re in my *sun,* habibt
 shukri: [['@kettle', `shukri worry: Are you *hungry?*`]],
 yasin: [['@step', `yasin happy: Good morning, Tamra. Good morning, *trouble.*`]],
 hanan: [['@desk', `hanan dry: Don’t look out of the window. It’s only *Tamra.*`]],
-masud: [['@watch', `masud calm: …and all’s *well.*`]],
 sabir: [['@water', `sabir calm: Mind your backs! …Mind *mine!*`]],
 samira: [['@balconyS', `samira happy: Tamra! You didn’t see *me!*`]],
 porter: [['@porter known', `porter calm: Can’t wave. …I’m waving on the *inside.*`]],
@@ -863,6 +883,40 @@ zuzu think: You’ve got the *nose* for it.`],
 tariq sleepy: That’s a *cushion,* my heart.
 bulbul calm: …*Goat.*
 tariq sleepy: All right.`],
+[['yunus', 'masud', 'siraj'], 'yunus@pots masud@cups siraj@cups', `yunus happy: Three breakfasts!
+masud sleepy: *Suppers.*
+yunus wonder: …It’s the same *bread.*
+siraj calm: It’s a different *day.*`],
+[['masud', 'siraj'], 'masud@cups siraj@cups before', `masud sleepy: There’s one I say good night to. Right up on the hill.
+siraj think: That isn’t one of *mine.*
+> wait .9
+masud wonder: …Then who *lights* it?`],
+[['masud', 'siraj'], 'masud@cups siraj@cups freed', `masud happy: I said good night to that light, and there was nobody *in* it.
+siraj calm: He was down *here.*
+masud proud: I know. I said it *twice.*`],
+[['badr', 'siraj'], 'badr@cups siraj@cups', `badr proud: I have found a new one. Low down. Yellow. It comes up at *four.*
+siraj calm: That’s the *bakery.*
+> wait .9
+badr worry: …I have already *named* it.`],
+[['masud', 'badr'], 'masud@cups badr@cups h<7', `masud calm: Quiet night. Not a *soul* out.
+badr cross: *I* was out.
+masud wonder: You were *up,* Master.
+> wait .7
+masud calm: It’s different.`],
+[['masud', 'badr'], 'masud@cups badr@cups h>6.3', `masud calm: Sun’s up.
+badr cross: I do not know what people *see* in it.`],
+[['siraj', 'masud', 'badr'], 'siraj@cups masud@cups badr@cups', `siraj sleepy: Well. I’m for bed.
+masud sleepy: So am *I.*
+badr sleepy: And I.
+> wait 1.3
+siraj calm: …Is there any more in that *pot?*`],
+[['yunus', 'sitti'], 'yunus@pots sitti@cups', `yunus happy: The good cup, for the Captain.
+sitti dry: That’s what you said yesterday. It was a *different* cup.
+yunus proud: They take *turns.*`],
+[['yunus', 'safiya'], 'yunus@pots safiya@cups', `yunus wonder: That looks heavy.
+safiya calm: It’s one *lemon.*
+yunus worry: …It *looked* heavy.
+safiya dry: That’ll be the *price.*`],
 [['badr', 'siraj'], 'badr@tea siraj@tea', `badr cross: Your lamps are very *bright.*
 siraj proud: *Thank* you.
 badr cross: One cannot see the *stars.*
@@ -1054,6 +1108,7 @@ export const YOU = [
 export const CALLED = { porter: 'friend', badr: 'Master', latif: 'Latif', bahir: 'Bahir' };
 // ------------------------------------------------------------------------------------------------------------------------
 // Somebody has to tell everybody that everybody's asleep. Masud, then whoever he's just woken, then Masud
+export const LATE = { masud: [['Good *night,* Tamra.', 'Good *morning!*'], ['Sleep well, Tamra.', 'I’ve just *got* up!', 'So has *everybody.* …Good night.']], siraj: [['Good *night!*', 'It’s *morning!*', 'It’s *both.*'], ['Mind the last one. It’s still warm.', 'Good *night,* Siraj!']], badr: [['Is it *still* light?', 'It’s only just *started!*', '…Oh, *no.*', 6.3], ['Good *night,* Tamra.', 'Good *morning!*', 'If you *insist.*']] };
 export const NIGHT = [
   ['h>21.9 h<23.4', 'Ten o’clock, and all’s *well!*', 'It *was!*'], ['', 'All’s *well!* Go back to *sleep!*', 'I was *IN* it!'], ['h>23.4', 'Nearly midnight! Nothing to *report!*', 'Then *don’t!*', 'That *was* the report!'], ['', 'The moon’s *up!*', 'So’s *everybody,* now!'],
   ['', 'All’s well! …Evening, *cat.*'], ['', 'Somebody’s left their *washing* out!', '…Is it *red?*', 'It’s *red.*', 'Leave it, then.'], ['h>1.6 h<2.8', 'Two o’clock, and the *fish* are fine!'], ['h>3.2 h<4.6', 'Nearly *morning!*', '*NEARLY!*'], ['', 'All’s well!', 'Goodnight, *Masud.*', '…Goodnight.'],

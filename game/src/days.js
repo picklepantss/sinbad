@@ -15,6 +15,8 @@ const arc = (r, n, a, b) => row(n, (i, k) => { const t = (a + (b - a) * k) * P /
 export const CIRCLE = [...arc(2.25, 5, -22, 112), ...arc(3.25, 7, -26, 116), ...arc(4.25, 9, -24, 114), ...arc(5.25, 8, 6, 112), ...arc(6.25, 9, 8, 108)];
 export const PLACES = {
   tea: [[-17.55, -35.1, H, 'sitTea', 5.64], [-17.55, -30.3, H, 'sitTea', 5.64], [-17.55, -34.25, H, 'sitTea', 5.64], [-17.55, -31.15, H, 'sitTea', 5.64], [-17.55, -33.4, H, 'sitTea', 5.64], [-17.55, -29.45, H, 'sitTea', 5.64], [-14.02, -36.36, -.97, 'stool', 5.55], [-15.36, -36.39, .93, 'stool', 5.55], [-14.95, -35.12, 2.84, 'stool', 5.55]],
+  // Yunus's tables on the quay. In front of you is the tea, so you step on to the cushion from behind
+  cups: [[-28.41, -5.73, -0.98, 'sitTea', 1.42, -.7, .22], [-29.23, -4.25, 3.11, 'sitTea', 1.42, -.7, .22], [-30.14, -5.33, 1.43, 'sitTea', 1.42, -.7, .22], [-26.73, -5.65, -3.07, 'sitTea', 1.42, -.7, .22], [-27.48, -7.26, 0.80, 'sitTea', 1.42, -.7, .22], [-26.16, -7.31, -0.73, 'sitTea', 1.42, -.7, .22], [-29.82, -7.31, 2.80, 'sitTea', 1.42, -.7, .22], [-30.14, -8.91, 0.73, 'sitTea', 1.42, -.7, .22], [-28.94, -8.97, -0.63, 'sitTea', 1.42, -.7, .22]],
   kettle: [[-11.2, -38.7, 0, 'stir']], teller: [[...TELLER, .785, 'sitEdge', 5.64]], ring: [[-10, -32.6, 1.9, 'sitEdge', 5.64], [-10.9, -30.5, .2, 'sitEdge', 5.64]],
   circle: CIRCLE,
   pool: [[.5, -28.85, P, 'wash'], [2, -28.85, P, 'wash'], [3.5, -28.85, P, 'wash'], [-1.2, -30.8, H, 'wash'], [-1.2, -33, H, 'wash'], [5.25, -31, -H, 'wash'], [5.25, -33, -H, 'wash']],
@@ -28,7 +30,7 @@ export const PLACES = {
   fisher: [[25, -.15, 0, 'doze', 1.29]], fish: [[27.4, -.42, P, 'sell']], nets: [[27.2, -4.75, 0, 'sitMend', 1.21], [28.7, -4.75, -.2, 'sitMend', 1.21]], oven2: [[24.9, -9.7, -.5, 'knead']], wool: [[1.3, -10.75, .3, 'polish']],
   jetty: [[9.4, 9.4, P, 'hips']], porch: [[-54.4, 24.0, 1.25, 'knead']],
   // up the hill
-  gate: [[5.8, -105.5, 0, 'stand']], gate2: [[5.8, -105.5, 0, 'sitEdge', 13.10 + .47]], book: [[1.4, -103.0, 0, 'readEdge', 12.60 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.05, 0, 'lean'], [-6, -89.05, 0, 'lean'], [7.6, -89.05, 0, 'lean'], [8.6, -89.05, 0, 'lean']], pavilion: [[23.45, -100.56, 0, 'sitEdge', 13.23], [25.40, -98.6, -P / 2, 'sitEdge', 13.23], [21.50, -98.6, P / 2, 'sitEdge', 13.23]],
+  gate: [[5.8, -105.5, 0, 'stand']], gate2: [[5.8, -105.5, 0, 'sitEdge', 13.10 + .47]], book: [[1.85, -103.0, 0, 'readEdge', 12.60 + .47]], fisher2: [[23.9, -.75, 0, 'sitEdge', 1.2 + .47]], oven3: [[23.7, -9.2, .3, 'knead']], steps: [[1.4, -103.0, 0, 'write']], rail: [[-7, -89.05, 0, 'lean'], [-6, -89.05, 0, 'lean'], [7.6, -89.05, 0, 'lean'], [8.6, -89.05, 0, 'lean']], pavilion: [[23.45, -100.56, 0, 'sitEdge', 13.23], [25.40, -98.6, -P / 2, 'sitEdge', 13.23], [21.50, -98.6, P / 2, 'sitEdge', 13.23]],
   // work that Folk and Pocket know how to do; they only need to be got there
   tray: ['@', 'tea'], carpet: ['@', 'carpet', .2], spice: ['@', 'spice'], fruit: ['@', 'fruit'], lamps: ['@', 'lamps'], bread: ['@', 'bread'], scope: ['@', 'scope'], ledger: ['@', 'ledger', .1], clocks: ['@', 'clocks', H], weather: ['@', 'weather', -H], birds: ['@', 'birds', P], sweets: ['@', 'sweets', H], garden: ['@', 'noor', -.6],
   chessW: [[-.62, -66.9, H, 'chess', 6.72]], chessE: [[1.42, -66.9, -H, 'chess', 6.72]],
@@ -39,6 +41,7 @@ export const PLACES = {
 // ---- rounds: from one thing to the next and back to the first. x, z, facing, what, for how many seconds
 export const ROUNDS = {
   serve: [[-11.0, -36.55, P, 'pour', 5], [-16.0, -34.4, -H, 'tray', 4], [-16.0, -30.4, -H, 'tray', 4], [-13.6, -34.9, -2.4, 'tray', 3], [-9.6, -34.4, 1.2, 'tray', 5]],
+  pots: [[-31.4, -10.9, .75, 'tray', 6], [-28.15, -4.45, -2.2, 'pour', 5], [-25.65, -6.2, -1.9, 'pour', 5], [-31.4, -10.9, .75, 'tray', 5], [-28.35, -7.85, -1.85, 'tray', 4], [-30.55, -4.3, 2.2, 'pour', 5]],
   tealight: [[-11.0, -36.55, P, 'pour', 7], [-16.0, -33.2, -H, 'tray', 5], [-8.4, -35.4, -.5, 'tray', 5]],
   shop: [[-22.2, -6.5, P, 'think', 8], [-12.2, -6.6, P, 'point', 6], [12.6, -6.7, P, 'think', 6], [23.2, -8.0, P, 'hold', 7]],
   shop2: [[23.2, -8.0, P, 'hold', 6], [27.2, -5.1, 0, 'think', 5], [4.4, -7.7, P, 'show', 7], [-22.2, -6.5, P, 'point', 7]],
@@ -55,25 +58,25 @@ export const ROUNDS = {
 // ---- and the days. `~` = whoever has been asked goes to the tree; whoever hasn't stays behind a lit window (or does what's after the stroke)
 const day = s => s.split('|').map(e => { const [h, ...p] = e.trim().split(' '); return [+h, p.join(' ')]; });
 export const DAYS = Object.fromEntries(Object.entries({
-  yunus: '5.2 home|6.9 tray|11.75 pool|12.05 mosque|12.7 home|14.8 serve|18.25 mosque|18.8 serve|19.7 ~circle/tealight|22.4 bed',
-  safiya: '5.9 home|7.3 well|9.8 shop|10.8 home|14.2 tea|16.6 far|18.9 home|19.6 ~circle|22 bed',
+  yunus: '5.2 home|6.2 pots|11.75 pool|12.05 mosque|12.7 home|14.8 serve|18.25 mosque|18.8 serve|19.7 ~circle/tealight|22.4 bed',
+  safiya: '5.9 home|7.3 well|9.6 shop|11 cups|12.2 home|14.2 tea|16.6 far|18.9 home|19.6 ~circle|22 bed',
   idris: '5.2 fisher|12.2 home|14.5 fisher|18.2 home|19.7 ~circle|22.3 bed', nawal: '5.9 fish|8.1 school|11.4 fish|12.8 home|14.3 nets|16.6 edge|18.5 home|19.6 ~circle|21.8 bed',
   nuri: '7 carpet|12.05 mosque|12.9 home|14.4 carpet|18.25 mosque|18.9 home|19.7 ~circle|22.2 bed', nasrin: '6.4 home|9 wool|12.05 mosque|14 trough|16.4 in:amina|18.2 home|19.7 ~circle|22.2 bed',
   ghali: '5.6 nets|11.4 tea|14.2 nets|15.6 edge|18.25 mosque|19 home|19.7 ~circle|22.4 bed', faraj: '6.8 spice|12.05 mosque|12.8 home|14.1 spice|18.1 home|19.6 ~circle|22.4 bed',
   halima: '4.75 bread|11.8 home|13 bed|15 bread|18 home|19.6 ~circle|21.4 bed', anis: '4.9 oven2|6.6 deliver|10 oven2|12.05 mosque|12.8 home|15 oven2|16.6 edge|18.5 home|19.6 ~circle|22 bed', zuzu: '6.7 home|8.1 school|11.3 chase|12.9 home|14.2 chase|15.9 tag|18.6 home|19.6 ~circle|21 bed',
   salim: '6.3 fruit|12.05 mosque|12.9 home|14.2 fruit|18.2 home|19.7 ~circle|22 bed', shukri: '5.9 home|7.4 kettle|12.4 home|13.4 bed|16.2 kettle|20.2 ~circle|22.4 bed',
-  layla: '7.6 lamps|12.5 home|14.6 lamps|18.7 wickL|19.8 ~circle|22.6 bed', badr: '5.4 bed|14.6 home|15.6 tea|17.4 home|19.7 ~circle/scope|21.8 scope|24 scope',
+  layla: '7.6 lamps|12.5 home|14.6 lamps|18.7 wickL|19.8 ~circle|22.6 bed', badr: '6.5 cups|8.7 bed|14.6 home|15.6 tea|17.4 home|19.7 ~circle/scope|21.8 scope|24 scope',
   yasin: '4.6 mosque|6.2 step|8.4 tea|11.7 mosque|13 home|15.8 step|18.1 mosque|19 home|19.7 ~circle|21.6 bed',
   huda: '6.3 home|7.4 visits|11 home|14 visits|16.3 seek|17.6 home|19.6 ~circle|22 bed', tariq: '7.2 sweets|12.5 home|14.4 sweets|18 home|19.6 ~circle|22 bed', bulbul: '7.2 stall|12.5 home|14.4 stall|15.2 escape|17.7 home|19.6 ~circle/bed|21.9 bed',
-  siraj: '5.2 wickR|7.1 bed|13.6 home|15 tea|17.5 wickR|19.8 ~circle|22.2 home|24 home', hanan: '6.6 home|7.7 desk|11.4 home|14.2 tea|16 shop2|18.25 mosque|18.9 home|19.6 ~circle|22.2 bed', karim: '6.7 home|8.1 school|11.3 chase2|12.8 home|14.2 chase2|15.9 tag2|18.6 home|19.6 ~circle|21 bed',
+  siraj: '5.2 wickR|7.3 cups|9 bed|13.6 home|15 tea|17.5 wickR|19.8 ~circle|22.2 home|24 home', hanan: '6.6 home|7.7 desk|11.4 home|14.2 tea|16 shop2|18.25 mosque|18.9 home|19.6 ~circle|22.2 bed', karim: '6.7 home|8.1 school|11.3 chase2|12.8 home|14.2 chase2|15.9 tag2|18.6 home|19.6 ~circle|21 bed',
   sabir: '6 water|12.05 mosque|12.8 home|14.6 water|18.1 home|19.7 ~circle|22 bed',
-  masud: '0 watch|4.3 knockup|5 loaf|6.6 bed|13.3 home|15.8 tea|18.25 mosque|19 ~circle|22.1 watch', porter: '5.8 porter|8.6 tiny|10.2 porter|12.05 mosque|12.8 tea|14.6 porter|18.25 mosque|19 bench|19.7 ~circle|21.4 bed',
+  masud: '0 watch|4.3 knockup|5 loaf|6.55 cups|9.2 bed|13.3 home|15.8 tea|18.25 mosque|19 ~circle|22.1 watch', porter: '5.8 porter|8.6 tiny|10.2 porter|12.05 mosque|12.8 tea|14.6 porter|18.25 mosque|19 bench|19.7 ~circle|21.4 bed',
   zaman: '7.8 clocks|12.05 mosque|12.8 home|14.1 clocks|18.2 home|19.6 ~circle|22 bed', rima: '7.6 weather|12.7 home|13.8 weather|16.6 rail|20 ~circle|22 bed',
   dunya: '6.6 home|15.2 ring|17 home|19.4 teller|22 bed', hadi: '7.4 birds|12.05 mosque|12.8 home|14.1 birds|19.4 circle|21.9 bed',
   samira: '6.6 home|7.4 balconyS|9.6 well|10.6 home|14 balconyS|16.8 trough|18 home|19.6 ~circle|21.8 bed', amina: '6.6 home|7.5 balconyA|9.65 well|10.7 home|14.1 balconyA|16.2 home|19.6 ~circle|21.8 bed',
   zayd: '7.2 chessW|12.05 mosque|12.9 home|14.4 chessW|18.25 mosque|19 home|19.6 ~circle|22 bed', zaki: '7.3 chessE|12.05 mosque|12.9 home|14.4 chessE|18.25 mosque|19 home|19.6 ~circle|22 bed',
   daoud: '5.8 ledger|12.05 mosque|12.8 home|14 ledger|18.6 home|19.6 ~circle|22 bed', mimi: '6.6 ball|8.1 school|11.4 home|13 ball|15.9 tag2|18.6 home|19.5 circle|21 bed', sami: '6.7 ball2|8.1 school|11.4 home|13 ball2|15.9 tag|18.6 home|19.5 circle|21 bed', jiddo: '6.4 ybench|10.2 bench|12.05 mosque|12.9 bench2|15.6 tea|18.25 mosque|19 circle|21.2 bed',
-  noor: '6.2 garden|16.9 ybench|18.4 garden|19.6 ~circle|22 garden', sitti: '4.8 home|6.6 porch|9 jetty|12.3 home|15 jetty|17.6 porch|19.4 circle|23.7 bed',
+  noor: '6.2 garden|16.9 ybench|18.4 garden|19.6 ~circle|22 garden', sitti: '4.8 home|6.6 porch|8.5 cups|10 jetty|12.6 home|15.4 jetty|17.6 porch|19.4 circle|23.7 bed',
   latif: '7.6 inspect|11.6 home|15 inspect|17.6 pavilion|19 home|24 home', jabir: '0 gate', bahir: '0 home',
 }).map(([n, s]) => [n, day(s)]));
 // ---- and once somebody has knocked: he can't stop. A different door every day, whatever is on the table, and always last at tag
@@ -82,7 +85,7 @@ export const FREE = Object.fromEntries(Object.entries({
 }).map(([n, s]) => [n, day(s)]));
 export const VISITS = ['yunus', 'sitti', 'chess', 'safiya', 'idris', 'layla', 'huda', 'yasin', 'samira'];                    // who has him to lunch. They don't know either
 // ---- where the chairs have got to. x, z, which way, and somewhere to look for the ground from
-export const STRAYS = [[23.9, -.75, 0, 3], [10.9, 8.9, .3, 3], [24.0, -9.9, -.4, 3], [-29.4, -12.0, .2, 3], [-12.5, -37.7, .5, 7.6], [-23.2, -31.3, 1.4, 7.6], [14.3, -27.0, P, 7.6], [.4, -65.6, P, 9.5], [6.9, -68.4, -2.2, 9.5], [-4.4, -61.0, 1.5, 9.5], [5.8, -105.5, 0, 15.4], [1.4, -103.0, 0, 15.4], [-8.4, -89.6, 0, 15.4], [-54.0, 25.3, 1.0, 3]];
+export const STRAYS = [[23.9, -.75, 0, 3], [10.9, 8.9, .3, 3], [24.0, -9.9, -.4, 3], [-29.4, -12.0, .2, 3], [-12.5, -37.7, .5, 7.6], [-23.2, -31.3, 1.4, 7.6], [14.3, -27.0, P, 7.6], [.4, -65.6, P, 9.5], [6.9, -68.4, -2.2, 9.5], [-4.4, -61.0, 1.5, 9.5], [5.8, -105.5, 0, 15.4], [1.85, -103.0, 0, 15.4], [-8.4, -89.6, 0, 15.4], [-54.0, 25.3, 1.0, 3]];
 // ---- who thinks of bringing a light
 export const LAMPED = ['masud', 'sitti', 'ghali', 'halima', 'daoud', 'yasin', 'layla', 'amina', 'porter', 'badr', 'yunus', 'huda', 'idris', 'safiya', 'dunya', 'noor', 'siraj', 'shukri', 'latif'];
 // ---- how fast each of them goes, and how far they lean on the way

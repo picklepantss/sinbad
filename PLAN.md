@@ -97,8 +97,9 @@ seventeen minutes, and the small hours go by twice as fast as the rest.
   certain that you can't just knock. You can.
 
 ### The hours
-The knocker-up and the first loaf. Doves in front of the mosque. School. The well, and who has the good bucket. The heat, when
-only the cats are about. Tea. Tag round the pool, until somebody is called in for supper (whoever is It then is It until tomorrow;
+The knocker-up and the first loaf. The night shift's supper by the sea, which is at sunrise (say good morning and they say good
+night). Doves in front of the mosque. School. The well, and who has the good bucket. The heat, when only the cats are about.
+Tea. Tag round the pool, until somebody is called in for supper (whoever is It then is It until tomorrow;
 old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree. A man with a lantern, telling nobody it is one o'clock.
 
 ### Rules this part taught us
@@ -108,6 +109,7 @@ old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree
 - **Sit down and things come to you**: the tea, the doves, whoever was going to sit there anyway.
 - **The mosque is quiet.** The jokes stop at the step. Nothing on its walls but geometry, and no pretend writing.
   There is no made-up call to prayer: the town goes quiet and the doves go up. If there is ever a voice, it should be a real one.
+- **The first five minutes need somebody in them.** On the first morning the night shift is already at the table when you open the door.
 - **No conversation twice in a row**, and what people say depends on whether they know you, whether you have asked them to the
   tree, whether you have crept in, and what time it is.
 

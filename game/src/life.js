@@ -16,6 +16,7 @@ export const NEW = { bahir: 'Sultan', latif: 'Latif', jabir: 'Jabir', siraj: 'Si
 const FRONT = { sitEdge: .62, readEdge: .62, stool: .55, squat: .6, sitTea: 1.3, tell: .62 };
 // the lamplighter's walk: he is under each lamp at the moment it comes on (see lampWay in paint.js)
 const WICK = { wickR: [[17.6, 1.6, -73.8], [18.0, 3.4, -64], [18.17, -5, -56], [18.42, -5.4, -44.6], [18.66, -5, -27.4], [18.87, -4.4, -10.6], [19.66, 31, -6.2]], wickL: [[18.87, -5.4, -10.4], [19.42, -31, -5.8]] };
+WICK.dawn = [...WICK.wickR.slice(0, 5), ...WICK.wickL];
 const AMEN = h => h < 9 ? 5.95 : h < 15 ? 12.66 : 18.74;                                      // nobody walks out before it's over
 const DAWN = -12.34;                                                         // and in the morning he goes round again and puts them out
 export class Life {
@@ -58,12 +59,12 @@ export class Life {
   // where that is
   dest(q, name) {
     const { W } = this.G, S = q.L; if (name === 'home' || name === 'bed' || name.startsWith('in:')) { const r = name[0] === 'i' ? name.slice(3) : HOME[q.n]; return { k: 'in', room: r, d: this.doors[r], mode: name[0] === 'i' ? 'guest' : name }; }
-    if (name === 'mosque') return { k: 'in', room: 'mosque', d: this.doors.mosque, mode: 'pray' }; if (WICK[name]) return { k: 'wick', pts: WICK[name].map(p => this.h < 12 ? [p[0] + DAWN, p[1], p[2]] : p) }; if (ROUNDS[name]) return { k: 'round', pts: ROUNDS[name] };
+    if (name === 'mosque') return { k: 'in', room: 'mosque', d: this.doors.mosque, mode: 'pray' }; if (WICK[name]) return { k: 'wick', pts: this.h < 12 ? WICK.dawn.map(p => [p[0] + DAWN, p[1], p[2]]) : WICK[name] }; if (ROUNDS[name]) return { k: 'round', pts: ROUNDS[name] };
     if (name === 'knockup') return this.spot({ x: 22.3, z: -11.75, y: 1.2, yaw: PI, act: 'stand' }); if (name === 'loaf') return this.spot({ x: 22.3, z: -8.3, y: 1.2, yaw: PI, act: 'eatUp' });
     const P = PLACES[name]; if (!P) { console.warn('no such place', name); return this.dest(q, 'home'); } if (P[0] === '@') { if (P[3]) return { k: 'balcony', room: P[3], d: this.doors[P[3]], ...q.desk, act: 'lean' }; const D = q.desk; return { ...this.spot({ x: D.x, y: D.y, z: D.z, yaw: D.yaw, act: D.act }), desk: 1 }; }
-    let i = P.findIndex((_, j) => !this.taken.has(name + j)); if (i < 0) i = P.length - 1; const s = P[i]; this.taken.set(name + i, q.n); S.seat = name + i; const y = s[4] || W.ground.y(s[0], s[1], s[1] < -88 ? 15.4 : s[1] < -46 ? 9.5 : s[1] < -25 ? 7.6 : 3.6); return { ...this.spot({ x: s[0], z: s[1], y, yaw: s[2], act: s[3] }), desk: ['chessW', 'chessE', 'chase', 'chase2', 'ball', 'ball2', 'porter'].includes(name) };
+    let i = P.findIndex((_, j) => !this.taken.has(name + j)); if (i < 0) i = P.length - 1; const s = P[i]; this.taken.set(name + i, q.n); S.seat = name + i; const y = s[4] || W.ground.y(s[0], s[1], s[1] < -88 ? 15.4 : s[1] < -46 ? 9.5 : s[1] < -25 ? 7.6 : 3.6); return { ...this.spot({ x: s[0], z: s[1], y, yaw: s[2], act: s[3], f: s[5], drop: s[6] }), desk: ['chessW', 'chessE', 'chase', 'chase2', 'ball', 'ball2', 'porter'].includes(name) };
   }
-  spot(s) { const f = FRONT[s.act]; return { k: 'spot', ...s, ax: s.x + (f ? sin(s.yaw) * f : 0), az: s.z + (f ? cos(s.yaw) * f : 0), ay: f ? s.y - (s.act === 'squat' ? .2 : .42) : s.y }; }
+  spot(s) { const f = s.f ?? FRONT[s.act]; return { k: 'spot', ...s, ax: s.x + (f ? sin(s.yaw) * f : 0), az: s.z + (f ? cos(s.yaw) * f : 0), ay: f ? s.y - (s.drop ?? (s.act === 'squat' ? .2 : .42)) : s.y }; }
   free(q) { if (q.L.wash) { this.taken.delete(q.L.wash); q.L.wash = null; } if (q.L.seat) { this.taken.delete(q.L.seat); q.L.seat = null; } }
   // the step in front of a door
   step(d, f = 1.05, s = 0) { const p = this.G.W.doors.out(d, f, s); return [p.x, d.y, p.z]; }
@@ -89,6 +90,8 @@ export class Life {
     if (to.k === 'in') { S.in = to.room; S.mode = to.mode; q.hidden = true; const [x, y, z] = this.step(to.d, -.8); Object.assign(q, { x, y, z, yaw: to.d.yaw }); } else if (to.k === 'balcony') { this.pop(q, to); } else if (to.k === 'round' || to.k === 'wick') { S.round = { pts: to.pts, i: 0, wick: to.k === 'wick' }; const a = to.pts, i = floor(random() * a.length), s = this.roundAt(S.round, i); Object.assign(q, { x: s.x, y: s.y, z: s.z, yaw: s.yaw }); S.round.i = to.k === 'wick' ? max(1, a.findIndex(r => r[0] > this.h)) : i; if (to.k === 'wick') { const r = a[max(0, S.round.i - 1)]; q.x = r[1]; q.z = r[2]; q.y = this.floor(q.x, q.z); } }
     else { Object.assign(q, { x: to.x, y: to.y, z: to.z, yaw: to.yaw }); this.settled(q, to); p.snap = 1; }
   }
+  // they got there before the clock says so
+  already(n, name) { const q = this.G.folk.list[n], S = q?.L, D = q && this.plan(q), k = D ? D.findIndex(d => d[1] === name) : -1; if (k < 0 || S.held || this.abs > this.days * 24 + D[k][0]) return; S.k = k; S.due = this.days * 24 + D[k][0]; S.lead = null; S.arr = this.abs; this.put(q, name); }
   // how far in front of them the seat ends
   edge(to) { const g = this.G.W.ground; for (let d = .04; d < .7; d += .03) if (g.y(to.x + sin(to.yaw) * d, to.z + cos(to.yaw) * d, to.y + .5) < to.y - .2) return d; return 0; }
   floor(x, z) { return this.G.W.ground.y(x, z, z < -88 ? 15.4 : z < -46 ? 9.5 : z < -25 ? 7.6 : 3.6); }
@@ -108,9 +111,9 @@ export class Life {
   think(q, S) {
     if (S.held || S.called) return; const D = this.plan(q); let [k, due] = this.next(q); if (S.lead == null || S.leadK !== k) { if (due - this.abs > 2.6 || this.budget <= 0) return; this.budget--; const to = this.want(q, D[k][1]); let m = 6; if (to !== S.place) { const d = this.look(q, to), a = S.in || S.balcony ? this.step(S.d2 || this.doors[S.in || S.balcony]) : this.bound(q), p = d && this.ways.path(...a, ...d); if (p) m = p.L; } S.lead = S.place === 'circle' || S.place === 'teller' ? 0 : m / S.pace / this.secs() * (this.easy ? max(1, this.rate / 1.1) : 1) + .04 + (to === 'mosque' ? .56 : 0); S.leadK = k; }
     if (S.place === 'mosque' && this.abs < this.days * 24 + AMEN(this.h) + (S.side - .22) * 1.1) return;
-    if (this.abs < due - S.lead + S.jit * .5) return; if (!S.legs.length && (q.talk || abs(this.abs - (S.arr ?? -9)) < .3 && D[k][1] !== 'mosque')) return; for (;;) { S.k = k; S.due = due; const [k2, d2] = this.next(q); if (d2 > this.abs) break; k = k2; due = d2; } S.lead = null; S.jit = (random() - .5) * .16; const to = this.want(q, D[k][1]); if (to === S.place) return; if (S.in && this.stayIn && this.stayIn(q, to)) return; if (S.in && S.legs.length === 0 && (to === 'home' || to === 'bed') && S.in === HOME[q.n]) { S.place = to; S.mode = to; this.onMode && this.onMode(q); return; } this.go(q, to);
+    if (this.abs < due - S.lead + S.jit * .5) return; if (!S.legs.length && (q.talk || !S.round?.wick && abs(this.abs - (S.arr ?? -9)) < .3 && D[k][1] !== 'mosque')) return; for (;;) { S.k = k; S.due = due; const [k2, d2] = this.next(q); if (d2 > this.abs) break; k = k2; due = d2; } S.lead = null; S.jit = (random() - .5) * .16; const to = this.want(q, D[k][1]); if (to === S.place) return; if (S.in && this.stayIn && this.stayIn(q, to)) return; if (S.in && S.legs.length === 0 && (to === 'home' || to === 'bed') && S.in === HOME[q.n]) { S.place = to; S.mode = to; this.onMode && this.onMode(q); return; } this.go(q, to);
   }
-  bound(q) { const S = q.L, t = S.to; return S.legs.length && !S.round && t ? t.d ? this.step(t.d) : t.ax !== undefined ? [t.ax, t.ay, t.az] : [q.x, q.y, q.z] : [q.x, q.y, q.z]; }
+  bound(q) { const S = q.L, t = S.to; if (S.round?.wick && this.h < 12) { const w = S.round.pts.at(-1); return [w[1], this.floor(w[1], w[2]), w[2]]; } return S.legs.length && !S.round && t ? t.d ? this.step(t.d) : t.ax !== undefined ? [t.ax, t.ay, t.az] : [q.x, q.y, q.z] : [q.x, q.y, q.z]; }
   look(q, name) { const S = q.L, seat = S.seat, to = this.dest(q, name); if (S.seat !== seat) { this.taken.delete(S.seat); S.seat = seat; } if (to.d) return this.step(to.d); if (to.k === 'round') { const s = this.roundAt(to, 0); return [s.x, s.y, s.z]; } if (to.k === 'wick') return [to.pts[0][1], this.floor(to.pts[0][1], to.pts[0][2]), to.pts[0][2]]; return [to.ax, to.ay, to.az]; }
   seen(q, r = 46) { if (this.G.in.at) return false; const c = this.G.camera.position; return hypot(c.x - q.x, c.z - q.z) < r; }
   // is anybody going to notice whether this one is drawn?
