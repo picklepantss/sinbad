@@ -14,6 +14,7 @@ import { Yard } from './yard.js';
 import { Harbour } from './harbour.js';
 import { Simsima } from './bird.js';
 import { Rod } from './rod.js';
+import { Sill } from './sill.js';
 import { sea } from './sea.js';
 import { wait, until } from './stage.js';
 const { PI, sin, cos, max } = Math;
@@ -22,8 +23,8 @@ const FIRST = [['ghali', 'cups'], ['badr', 'cups'], ['yunus', 'pots']];
 // The town going on by itself, whatever the story happens to be doing. Every door in it answers, from the first minute to
 // the last.   still: the clock waits (whole: but nothing's missing).   night: the story has borrowed half of them, and will give them back
 export async function town(G, h, day = 0, o = {}) {
-  G.life ??= new Life(G); await G.life.start(h, day, o); G.visits ??= new Visits(G); G.circle ??= new Circle(G); G.street ??= new Street(G); G.hours ??= new Hours(G); G.tag ??= new Tag(G); G.wander ??= new Wander(G); if (!o.night && (!o.still || o.whole)) { G.rod ??= new Rod(G); G.together ??= new Together(G); G.yard ??= new Yard(G); G.harbour ??= new Harbour(G); const n = o.shy ? 0 : G.season.lamps || 1; G.yard.stage(max(1, n)); G.harbour.stage(n); }
-  G.about = dt => { G.visits.tick(dt); if (!o.night) G.circle.tick(dt); if (G.tame !== false && !o.night) { G.street.tick(dt); G.tag.tick(dt); G.trays?.tick(dt); G.together?.tick(dt); G.yard?.tick(dt); G.harbour?.tick(dt); } G.rod?.tick(dt); G.hours.tick(dt); G.wander.tick(dt); };
+  G.life ??= new Life(G); await G.life.start(h, day, o); G.visits ??= new Visits(G); G.circle ??= new Circle(G); G.street ??= new Street(G); G.hours ??= new Hours(G); G.tag ??= new Tag(G); G.wander ??= new Wander(G); if (!o.night && (!o.still || o.whole)) { G.rod ??= new Rod(G); G.together ??= new Together(G); G.yard ??= new Yard(G); G.harbour ??= new Harbour(G); const n = o.shy ? 0 : G.season.lamps || 1; G.yard.stage(max(1, n)); G.harbour.stage(n); if (n > 1) Sill.on(G).then(s => s.stage(n)).catch(e => console.error(e)); }
+  G.about = dt => { G.visits.tick(dt); if (!o.night) G.circle.tick(dt); if (G.tame !== false && !o.night) { G.street.tick(dt); G.tag.tick(dt); G.trays?.tick(dt); G.together?.tick(dt); G.yard?.tick(dt); G.harbour?.tick(dt); } G.rod?.tick(dt); G.sill?.tick(dt); G.hours.tick(dt); G.wander.tick(dt); };
 }
 // and while there's nobody there to see it, it needn't
 export function away(G) { G.about = null; if (!G.life?.on) return; G.life.on = false; G.street?.hush(); G.visits?.endCall(); for (const n in G.folk.list) { const q = G.folk.list[n]; if (q.L && q.away) q.p.speed = 0; } }

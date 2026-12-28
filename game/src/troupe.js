@@ -9,7 +9,7 @@ export class Troupe {
   get tall() { return this.G.camera.aspect < 1; }
   get quiet() { return !this.G.chatting && !this.G.scripted && !this.G.player.locked; }
   who(n) { return this.G.folk.list[n]; }
-  floor(x, z, from = 3.6) { const { W } = this.G; return W.ground.drop(x, from, z, 24)?.point.y ?? W.land.at(x, z); }
+  floor(x, z, from = this.from ?? 3.6) { const { W } = this.G; return W.ground.drop(x, from, z, 24)?.point.y ?? W.land.at(x, z); }
   // every frame, until you call what it gives you
   each(f) { this.on.push(f); return () => { this.on = this.on.filter(q => q !== f); }; }
   // once, the first time that's true
@@ -19,7 +19,7 @@ export class Troupe {
   un(o) { if (!o) return null; this.own = this.own.filter(q => q !== o); this.G.unthing(o); return null; }
   // something said while everybody goes on walking. Whoever speaks next, speaks. [secs] is a pause
   async chat(lines, o = {}) {
-    const { G } = this, me = this.saying = {}; G.bird?.yield?.(); G.chatting = me; let r = 'done'; for (const [a, t, m, x] of lines) { if (this.saying !== me || G.scripted) { r = 'cut'; break; } if (typeof a === 'number') { await wait(a); continue; } if (typeof a === 'function') { a(); continue; } x?.cam?.(); if (await G.say(a, t, m, { aside: 1, ...o, ...x }) === 'cut') { r = 'cut'; break; } await wait(x?.gap ?? .14); }
+    const { G } = this, me = this.saying = {}; G.bird?.yield?.(); G.chatting = me; let r = 'done'; for (const l of lines) { const [a, t, m, x] = Array.isArray(l) ? l : [l]; if (this.saying !== me || G.scripted) { r = 'cut'; break; } if (typeof a === 'number') { await wait(a); continue; } if (typeof a === 'function') { a(); continue; } x?.cam?.(); if (await G.say(a, t, m, { aside: 1, ...o, ...x }) === 'cut') { r = 'cut'; break; } await wait(x?.gap ?? .14); }
     if (G.chatting === me) { G.chatting = null; G.tamra.face.set('calm'); } return this.saying === me ? r : 'cut';
   }
   hush() { if (this.G.chatting === this.saying) { this.G.chatting = null; this.G.lineId++; this.G.stage.clear(); } this.saying = null; }

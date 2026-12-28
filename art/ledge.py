@@ -116,7 +116,7 @@ def sewing():
             p = np.array((r * math.sin(t * 1.9) * math.cos(a) * .92, r * math.sin(t * 1.9) * math.sin(a) * .92, h * (.52 + .5 * math.cos(t * 1.9)) - .12)); d = np.array((math.cos(a) * ti, math.sin(a) * ti, 1.)); d /= np.linalg.norm(d); g.tube([p, p + d * L], [.034, .034], C('#cfd2d8'), 6, cap=False); g.blob(p + d * L, .17, C(c), 2, 0)
     # everybody's thread, and one of them has got away
     for x, z, col, s in ((-4.6, -56.4, INDIGO_, 1.35), (-2.6, -53.6, STRAW, 1.1), (-3.0, -50.2, C('#5f8f6a'), 1.25), (-12.6, -57.2, C('#efe3c8'), 1.45), (-14.6, -54.4, C('#a85a86'), 1.05), (-2.4, -45.6, C('#d9825a'), 1.0)): spool_(g, x, z, 0, col, s, rz=R(0, 6), h=2.0 if s < 1.3 else 2.6)
-    spool_(g, -12.8, -48.6, .98, C('#c8343c'), 1.25, rx=math.pi / 2, rz=1.15, solid=False); 
+    spool_(g, -12.8, -48.6, .98, C('#c8343c'), 1.25, rx=math.pi / 2, rz=1.15); 
     with g.on(-12.8, -48.6, 0, 1.15): g.solid([(sx * .95, sy * 1.25 - 1.25, q) for sx in (-1, 1) for sy in (-1, 1) for q in (0, 1.9)], BOXF)
     P = spline([B(-12.2, .10, -47.3), B(-11.0, .09, -45.6), B(-8.6, .09, -46.6), B(-6.4, .09, -45.4), B(-6.6, .09, -42.8), B(-9.6, .09, -42.0), B(-10.0, .09, -40.4), B(-8.8, .10, -38.6), B(-8.2, .26, -35.6), B(-7.4, .92, -32.2), B(-7.3, 2.5, -29.0), B(-7.7, 4.1, -26.4), B(-7.4, 4.86, -24.3)], 90); g.tube(P, .085, np.array([C('#c8343c') * (.86 if i % 2 else 1.08) for i in range(len(P))]).clip(0, 1), 6, cap=True, var=0, blotch=0)
     # buttons, off everything he owns
@@ -376,4 +376,4 @@ if __name__ == '__main__':
         if g.name in stay and g.cV: G_.cV += g.cV; G_.cF += [tuple(i + G_.cn for i in f) for f in g.cF]; G_.cn += g.cn
     extra = [collider(g) for g in L_ if g.name in ('knight', 'saucer', 'snail')]
     SPOTS['lattice'] = LAT; SPOTS['soil'] = dict(nx=40, nz=92, y=[round(soil(X0 + (X1 - X0) * i / 40, T0 + (T1 - T0) * j / 92), 2) for i in range(41) for j in range(93)])
-    export('ledge', list(obs.values()) + [collider(G_)] + extra, SPOTS); print('  done', round(time.time() - t, 1), 's')
+    small = obs.pop('sill'); export('ledge', list(obs.values()) + [collider(G_)] + extra, SPOTS); export('sill', [small], {}); print('  done', round(time.time() - t, 1), 's')

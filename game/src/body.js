@@ -224,6 +224,8 @@ export const ACTS = {
   cheer(T, t) { const q = abs(sin(t * 5)); T.hy = -this.b.hips.rest.y * .46; T.lLx = -1.35; T.lRx = -.35; T.kL = 1.55; T.kR = 1.75; T.fR = .5; T.spX = .34 - .12 * q; T.hdX = -.02; arms(T, -1.30 - .55 * q, -.10, 1.5 - .7 * q, -1.0, .30, 1.2); T.hdZ = sin(t * 2.4) * .08; },
   // an ear to the wall
   listen2(T, t) { T.spZ = -.16; T.hdZ = -.24; T.hdY = -.25; T.spX = .10; T.aRx = -1.30; T.aRz = .30; T.eR = 2.1; T.aLx = -1.25; T.aLz = -.10; T.eL = .35; T.hx = -.02; T.chX = .02 * sin(t * 1.7); T.kL = .1; },
+  // an ear to something on a shelf, on the other side, with a hand on the shelf
+  ear(T, t) { T.spZ = .17; T.hdZ = .20; T.hdY = .22; T.spX = .06; T.aLx = -.30; T.aLz = .20; T.eL = .5; T.aRx = -1.28; T.aRz = -.02; T.eR = .55; T.hx = .02; T.chX = .02 * sin(t * 1.7); T.kR = .12; T.lRx = -.05; },
   sniff(T, t) { const q = smooth(-.2, .8, sin(t * 1.1)); T.spX = .44 - .10 * q; T.hdX = -.02 - .18 * q; T.chX = -.08 * q; T.hz = -.05; this.put(T, 'back'); },
   // getting the tangles out of something that would rather be left alone
   fuss(T, t) { const q = sin(t * 3.4); T.spX = .38; T.hdX = .10; T.hdZ = .10 * sin(t * .8); T.hz = -.04; T.aRx = -.95 + .16 * q; T.aRz = .20 + .14 * q; T.eR = .70 - .25 * q; T.aLx = -.80; T.aLz = -.25; T.eL = .60; T.kL = T.kR = .18; T.lLx = T.lRx = -.12; },
