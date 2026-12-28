@@ -103,6 +103,10 @@ def button(g, x, z, y, r, col, rx=0, rz=0, holes=4, solid=True):
         t = .11 * r + .07; seg = 26; HR, hr = .30 * r, .13 * r; prof = [(0, 0), (r * .92, 0), (r, t * .4), (r * .98, t * .85), (r * .88, t), (r * .74, t * .80), (r * .62, t * .72), (0, t * .72)]; g.lathe(prof, np.array([col * .7, col * .7, col, mix(col, WHITE, .25), mix(col, WHITE, .3), col * .9, col, col]), seg, var=.02)
         for i in range(holes): a = TAU * (i + .5) / holes; g.lathe([(hr, t * .73), (hr * .8, t * .76), (0, t * .74)], np.array([col * .5, col * .22, col * .18]), 9, (HR * math.cos(a), HR * math.sin(a), 0), var=0)
         if solid: g.solid(*cyl(r * .96, t * .85))
+WICK = (-2.6, -47.8)
+def lamp_(g, d):
+    x, z = WICK; g.lathe([(0, .02), (.80, .02), (.88, .12), (1.22, .52), (1.34, .86), (1.28, .92), (1.10, .62), (.70, .40), (0, .38)], np.array([mix(CLAY, CLAY2, .5)] * 4 + [CLAY2, CLAY2, mix(CLAY, SOIL, .5), SOIL, SOIL]), 18 if d else 8, B(x, 0, z))
+    g.tube([B(x - 1.05, .74, z), B(x - 1.45, .90, z), B(x - 1.78, 1.02, z)], [.34, .27, .20], mix(CLAY, CLAY2, .7), 8 if d else 5, cap=False, squash=.6); g.tube([B(x - 1.5, .96, z), B(x - 1.80, 1.12, z), B(x - 1.90, 1.24, z)], [.10, .09, .05], SOIL, 5)
 def sewing():
     g = Tiny('sewing'); seed(11); x, z, r, h = CUSH; RD = MADDER_
     with g.on(x, z):                                                    # stuffed with sawdust, sewn into eight, and stabbed by everybody
@@ -123,6 +127,8 @@ def sewing():
     for x, z, y, r, c, rx, rz, k in ((-11.6, -51.2, 0, .85, '#efe3c8', 0, .3, 4), (-5.4, -48.6, 0, 1.05, '#3c5490', 0, 1.1, 4), (-5.2, -48.4, .19, .8, '#e0b45c', .06, .2, 2), (-15.2, -45.6, 0, .95, '#8a4a3c', 0, .5, 4), (-3.6, -42.4, 0, .7, '#efe3c8', 0, 1.9, 2), (-14.4, -41.0, 0, 1.15, '#4f9c8c', 0, .1, 4)): button(g, x, z, y, r, C(c), rx, rz, k)
     # a needle, standing in the crack between two boards, where you'd lose one
     with g.on(-11.0, -43.6, -.3, .4, 1, .12, .10): g.tube([(0, 0, 0), (0, 0, 1.2), (0, 0, 3.0)], [.03, .07, .085], C('#d6d9e0'), 7, cap=False); g.tube([(.10 * math.cos(a), 0, 3.32 + .34 * math.sin(a)) for a in np.linspace(-math.pi / 2, 1.5 * math.pi, 17)], .045, C('#d6d9e0'), 6, cap=False)
+    # what he mends by. He's gone out and left it on
+    lamp_(g, 1.); V, F = cyl(1.32, 1.0, 10); g.solid(np.array([tuple(q) for q in V], float) + [WICK[0], -WICK[1], 0], F)
     # scissors nobody has shut
     for s in (-1, 1):
         with g.on(-15.2, -50.0, .22 + .13 * (s > 0), .55 + s * .17): g.add([(-.42 * s, -3.2, 0), (.10 * s, -7.4, 0), (.26 * s, -3.2, 0), (-.42 * s, -3.2, .16), (.10 * s, -7.4, .05), (.26 * s, -3.2, .10), (0, 0, 0), (0, 0, .16), (.3 * s, 0, 0), (.3 * s, 0, .16)], [(3, 4, 5), (5, 4, 3), (0, 1, 4, 3), (3, 4, 1, 0), (1, 2, 5, 4), (4, 5, 2, 1), (3, 5, 9, 7), (7, 9, 5, 3), (0, 3, 7, 6), (6, 7, 3, 0), (2, 8, 9, 5), (5, 9, 8, 2)], C('#b9bcc6'), var=.02); g.tube([(s * .15, 0, .08), (s * .5, 1.4, .08)], .16, C('#8a8d98'), 7); g.tube([(s * .72 + .62 * math.cos(a), 2.25 + .95 * math.sin(a), .10) for a in np.linspace(0, TAU, 21)], .15, C('#8a8d98'), 7, cap=False)
@@ -275,11 +281,16 @@ def blanket():
 def gifts():
     """what people have left him, on the step. He'd have to come out to fetch it"""
     g = Tiny('gifts'); seed(57); SU, SD, CI, CD = C('#f7f0e2'), C('#e2d3bb'), C('#d8935a'), C('#a9623a'); x0, z0 = -6.4, 28.0
-    def lump(x, y, z, s, yaw):
-        with g.on(x, z, yaw, y): g.box((0, 0, s * .36), (s, s, s * .72), SU, .07, cell=.34, var=.05, blotch=.05); [g.blob((R(-.46, .46) * s, R(-.46, .46) * s, s * .72), (.05, .05, .035), pick([SU, SD, C('#ffffff')]), 1, .2) for _ in range(7)]; g.solid([(sx * s / 2, sy * s / 2, z_) for sx in (-1, 1) for sy in (-1, 1) for z_ in (0, s * .72)], BOXF)
-    H = .72 * 1.15
-    for i in range(3):                                                  # sugar, built like a flight of stairs by somebody who can't leave a thing alone
-        for j in range(i + 1): lump(-7.9 + .06 * math.sin(i * 7 + j), H * j, 27.0 + 1.18 * i + .03 * j, 1.15, .10 * math.sin(i * 3 + j * 5))
+    W1, D1, H1 = 1.02, .78, .40
+    def lump(x, y, z, yaw):
+        with g.on(x, z, yaw, y): g.box((0, 0, H1 / 2), (W1, D1, H1), mix(SU, SD, R(0, .5)), .06, cell=.5, var=.05, blotch=.05); [g.blob((R(-.44, .44) * W1, R(-.44, .44) * D1, H1), (.05, .05, .03), pick([SU, SD, C('#ffffff')]), 1, .2) for _ in range(4)]
+    for i in range(7):                                                  # sugar, built like a flight of stairs by somebody who can't leave a thing alone
+        z = 25.5 + D1 * i
+        for k in (-1, 0, 1):
+            for j in range(i + 1):
+                if k == 0 and j < i: continue                           # nobody will ever see that one
+                lump(-7.9 + k * (W1 + .03) + .035 * math.sin(i * 7 + j * 3 + k), H1 * j, z + .02 * math.sin(j * 5 + i + k), .035 * math.sin(i * 3 + j * 5 + k * 2))
+    a, b, z0, z1 = -7.9 - 1.5 * W1 - .03, -7.9 + 1.5 * W1 + .03, 25.5 - D1, 25.5 + D1 * 6.5; g.solid([(a, -z0, 0), (b, -z0, 0), (a, -z1, H1 * 7), (b, -z1, H1 * 7), (a, -z1, 0), (b, -z1, 0)], [(0, 1, 3, 2), (2, 3, 5, 4), (0, 2, 4), (1, 5, 3), (0, 4, 5, 1)])      # (feet go up it as if it were a ramp)
     # and the spoon the honey came on, which makes a very good bridge
     a, b = np.array(B(-4.7, .62, 25.2)), np.array(B(-6.0, 3.40, 33.2)); ax = b - a; L = np.linalg.norm(ax); ax /= L; side = np.cross(ax, (0, 0, 1)); side /= np.linalg.norm(side); up = np.cross(side, ax); hw = lambda v: .50 + .12 * math.sin(v * 3.1) + .16 * float(smooth(.86, 1., v))
     def stick(u, v): t = u * TAU; return tuple(a + ax * L * v + side * hw(v) * math.copysign(abs(math.cos(t)) ** .7, math.cos(t)) + up * .17 * math.copysign(abs(math.sin(t)) ** .8, math.sin(t)))
@@ -310,8 +321,19 @@ def snail():
     for s in (-1, 1): b.tube([(s * .10, -1.86, .92), (s * .17, -1.92, 1.22), (s * .22, -1.90, 1.46)], [.055, .045, .04], S1, 6); b.blob((s * .22, -1.90, 1.52), .115, C('#f7f0e0'), 2, 0); b.blob((s * .225, -2.00, 1.53), (.05, .03, .06), C('#2a1a1c'), 1, 0); b.tube([(s * .10, -2.0, .74), (s * .20, -2.18, .70)], [.035, .02], S2, 5)
     return [g, b]
 def moth():
-    out = []; M1, M2 = C('#e9dcc0'), C('#b99a72'); g = Tiny('moth'); g.lathe([(0, -.42), (.07, -.34), (.10, -.12), (.13, .10), (.11, .24), (.05, .32), (0, .33)], np.array([M2, M1, M2, M1, WHITE, M1, M1]), 9); V = g.V[-1]; g.V[-1] = np.c_[V[:, 0], -V[:, 2], V[:, 1]]; [g.tube([(s * .03, -.30, .04), (s * .12, -.52, .12), (s * .22, -.62, .10)], [.012, .010, .018], M2, 4) for s in (-1, 1)]; out.append(g)
-    w = Tiny('mothwing'); P = [(0, -.16), (.42, -.42), (.80, -.44), (.92, -.24), (.74, .06), (.52, .12), (.62, .36), (.44, .54), (.18, .42), (0, .14)]; V = [(x, y, .02) for x, y in P] + [(.40, -.02, .05)]; w.add(V, [(i, (i + 1) % 10, 10) for i in range(10)], np.array([M2, M1, M2, M2, M1, M2, M1, M2, M1, M1, WHITE]), var=0); w.blob((.62, -.24, .05), (.07, .07, .012), C('#7d5a48'), 1, 0); out.append(w); return out
+    out = []; M1, M2 = C('#fff1d2'), C('#a87a4c'); g = Tiny('moth'); g.lathe([(0, -.42), (.07, -.34), (.10, -.12), (.13, .10), (.11, .24), (.05, .32), (0, .33)], np.array([C('#7a5236'), M2, C('#7a5236'), M2, C('#7a5236'), M2, M2]), 9); V = g.V[-1]; g.V[-1] = np.c_[V[:, 0], -V[:, 2], V[:, 1]]; [g.tube([(s * .03, -.30, .04), (s * .12, -.52, .12), (s * .22, -.62, .10)], [.012, .010, .018], M2, 4) for s in (-1, 1)]; out.append(g)
+    w = Tiny('mothwing')
+    def lobe(P, z, spot, r):                                            # a round wing: pale, with a soft dark hem and one spot
+        P = np.array(P, float); n = len(P); T = []
+        for i in range(n):
+            a, b, c, d = P[(i - 1) % n], P[i], P[(i + 1) % n], P[(i + 2) % n]
+            for k in range(3): t = k / 3; T.append(.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t ** 3))
+        T = np.array(T); m = len(T); c = np.array(spot); V, K = [(c[0] * .6, c[1] * .6, z + .05)], [WHITE]
+        for f, col in ((.55, M1), (.84, M1), (1., M2)):
+            for q in T: p = c * .6 * (1 - f) + q * f; V.append((p[0], p[1], z + .05 * (1 - f * f))); K.append(mix(col, WHITE, .25 if f < .9 else 0))
+        F = [(0, 1 + i, 1 + (i + 1) % m) for i in range(m)] + [(1 + j * m + i, 1 + (j + 1) * m + i, 1 + (j + 1) * m + (i + 1) % m, 1 + j * m + (i + 1) % m) for j in range(2) for i in range(m)]
+        w.add(V, F, np.array(K), var=0); w.blob((spot[0], spot[1], z + .045), (r, r, .012), C('#8a5b48'), 1, 0); w.blob((spot[0], spot[1], z + .055), (r * .45, r * .45, .012), M1, 1, 0)
+    lobe([(0, -.10), (.30, -.42), (.74, -.56), (.98, -.34), (.86, -.02), (.50, .14), (.12, .10)], .035, (.62, -.24), .085); lobe([(0, .02), (.36, .04), (.62, .22), (.60, .50), (.34, .62), (.10, .40)], .012, (.40, .34), .06); out.append(w); return out
 def ant():
     """one of a great many, with a sesame seed"""
     g = Tiny('ant'); K_ = C('#3a2226'); g.blob((0, .24, .13), (.10, .17, .10), K_, 1, 0); g.blob((0, .02, .13), (.06, .09, .06), K_, 1, 0); g.blob((0, -.16, .16), (.085, .10, .08), K_, 1, 0); [g.tube([(s * .04, y, .13), (s * .17, y + d * .5, .17), (s * .24, y + d, .0)], .014, K_, 3, cap=False, sway=.3 * (1 if (i + (s > 0)) % 2 else -1)) for s in (-1, 1) for i, (y, d) in enumerate(((.10, .10), (.02, .0), (-.06, -.10)))]; [g.tube([(s * .03, -.23, .20), (s * .08, -.34, .28)], .010, K_, 3) for s in (-1, 1)]; g.blob((0, -.06, .38), (.11, .19, .09), C('#efdcae'), 1, 0); return g
@@ -349,6 +371,7 @@ def sill():
     with g.at(sc=k):
         g.box(B(-9., -.85, -2), (18.6, 120, 1.7), OAK, .3, cell=14); [g.box(B(-7.5, -3.4, z), (15, 2.0, 3.6), OAKD, .3, cell=20) for z in (-50, -2, 46)];
         x, z, r, h = CUSH; g.blob(B(x, h * .5, z), (r, r, h * .55), MADDER_, 2, .02); [g.tube([B(x + .9 * math.cos(a), h * .8, z + .9 * math.sin(a)), B(x + 1.8 * math.cos(a), h + 1.7, z + 1.8 * math.sin(a))], .05, C('#cfd2d8'), 4) or g.blob(B(x + 1.8 * math.cos(a), h + 1.75, z + 1.8 * math.sin(a)), .22, C(c), 1, 0) for a, c in ((.4, '#3c6fa8'), (1.9, '#eab03a'), (3.3, '#e9e2d4'), (4.8, '#c23a44'))]
+        lamp_(g, 0); g.blob(B(WICK[0] - 1.95, 1.8, WICK[1]), (.32, .32, .62), C('#ffd27a'), 1, 0, glow=1.)
         for x, z, col, s in ((-4.6, -56.4, INDIGO_, 1.35), (-2.6, -53.6, STRAW, 1.1), (-3.0, -50.2, C('#5f8f6a'), 1.25), (-12.6, -57.2, C('#efe3c8'), 1.45)): g.lathe([(.78 * s, 0), (.78 * s, .22), (.72 * s, .3), (.76 * s, 1.7 * s), (.78 * s, 1.75 * s), (.78 * s, 2 * s), (0, 2 * s)], np.array([PALEW, PALEW, col, col, PALEW, PALEW, PALEW]), 10, B(x, 0, z))
         Y1, Y2 = C('#46689e'), C('#d8a04a'); P = [sockat(t) for t in np.linspace(0, .97, 15)]; g.tube([p + [0, 0, r * .78] for p, T, r in P], [r * (.95 if i else 1.05) for i, (p, T, r) in enumerate(P)], np.array([Y2 if i < 2 or i > 12 else Y1 for i in range(15)]), 10, squash=.80); g.tube(spline([B(-12.2, .2, -47.3), B(-8.6, .2, -46.6), B(-6.6, .2, -42.8), B(-9.6, .2, -40.4), B(-8.4, .9, -38.4)], 14), .13, C('#c8343c'), 4)
         w, l, cx, cz = X1 - X0, T1 - T0, (X0 + X1) / 2, (T0 + T1) / 2; g.box(B(cx, 2.4, cz), (w - .7, l - .7, 4.8), mix(CLAY, CLAY2, .3), .5, cell=9); g.box(B(cx, 4.55, cz), (w, l, .9), mix(CLAY, CLAY2, .6), .3, cell=9); g.box(B(cx, 4.9, cz), (w - 1.6, l - 1.6, .5), SOIL, .1, cell=9); seed(41)
@@ -361,7 +384,7 @@ def sill():
         g.grid(f, 18, 5, BL, both=True, var=.01)
     return g
 
-SPOTS = dict(way=[[round(float(a), 2) for a in p] for p in _way[::3]], stems=[[x, z, h, r] for x, z, h, r in STEMS], trough=[X0, X1, T0, T1, TH], cush=CUSH, shrooms=[[x, round(soil(x, z), 2), z, w, h] for x, z, h, w in SHROOMS], bottle=dict(z=BZ, y=BY, x=-9.0, prof=BOTTLE), pillow=PIL, window=[WZ, WW, WH], sock=[[round(float(q), 3) for q in (p[0], p[2], -p[1], r)] for p, T, r in [sockat(t) for t in np.linspace(0, 1, 17)]])
+SPOTS = dict(wick=[WICK[0] - 1.95, 1.22, WICK[1]], way=[[round(float(a), 2) for a in p] for p in _way[::3]], stems=[[x, z, h, r] for x, z, h, r in STEMS], trough=[X0, X1, T0, T1, TH], cush=CUSH, shrooms=[[x, round(soil(x, z), 2), z, w, h] for x, z, h, w in SHROOMS], bottle=dict(z=BZ, y=BY, x=-9.0, prof=BOTTLE), pillow=PIL, window=[WZ, WW, WH], sock=[[round(float(q), 3) for q in (p[0], p[2], -p[1], r)] for p, T, r in [sockat(t) for t in np.linspace(0, 1, 17)]])
 if __name__ == '__main__':
     reset(); t = time.time(); L_ = []; solid = []
     for f in (board, wall, lattice_, sewing, knight, sock, darn, trough, mint, bedding, blanket, gifts, wedge, saucer, snail, moth, ant, chair, table, onecup, hooks, hammock, carpet, golden, sill):

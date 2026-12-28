@@ -6,6 +6,9 @@ import { light } from './paint.js';
 import { model } from './world.js';
 import { town, berths, hoopoe } from './living.js';
 import { cardOf } from './season.js';
+import { Ledge, cat } from './ledge.js';
+import { Bottle } from './bottle.js';
+import { Qandil } from './qandil.js';
 import { Troupe } from './troupe.js';
 import { wait, until, over } from './stage.js';
 import { damp, dampAng, clamp, smooth, lerp } from './body.js';
@@ -82,4 +85,81 @@ async function thimble(G) {
   goat.b.face.set('shock'); sound.hic(); goat.b.squash(2.4); await wait(.45); const J = tiny(-8.2, 2.3, -53.0), pop = (root, from, late, secs) => wait(late).then(() => { sound.tone('sine', 620, 1500, .22, .10); sound.boing?.(); W.puff(from.clone().setY(from.y + .5), { n: 5, size: .35, up: .6, d: .6, k: .6, spread: .4, col: '#cfd8f2' }); return over(secs, k => { const q = 1 - (1 - k) ** 2, sc = lerp(1, 1 / 40, 1 - (1 - k) ** 3); root.scale.setScalar(sc); S.fly.set(root, v3().lerpVectors(from, J, q).add(v3(0, 1.1 * sin(k * PI) * (1 - .3 * k), 0))); }); });
   S.fly = new Map(); const late = G.late; G.late = dt => { for (const [r, p] of S.fly) { r.position.copy(p); r.updateMatrixWorld(true); } }; const g0 = goat.b.root.position.clone(), t0 = tamra.root.position.clone(); pop(goat.b.root, g0, 0, .75); await wait(.40); chat([[T, 'Ful—', 'shock', { secs: .7 }]]); await wait(.25); pop(tamra.root, t0, 0, .75); await wait(.42); e(() => C.cut(t ? [9.95, 7.95, -68.66] : [9.55, 8.02, -68.9], [10.8, 7.74, -68.22], t ? [10.32, 7.85, -68.42] : [10.2, 7.86, -68.5], [10.8, 7.74, -68.22], .8, t ? 36 : 30)); await wait(.25); await stage.iris(false, .45); G.late = late; S.fly = null; for (const r of [tamra.root, goat.b.root]) r.scale.setScalar(1); e.end(); P.frozen = false; goat.follow();
 }
-export const parts = [queue];
+// ---------------------------------------------------------------- two: forty times too big
+// (the whole shelf is kept sixty metres up, out of everybody's way: see ledge.js)
+const UP = 60, STEP = [-9, 33.30], up = ([x, y, z]) => [x, y + UP, z];
+// the shelf, with his bottle set down on it, and himself somewhere inside
+async function big(G) {
+  if (S.L) return S.L; const { player: P } = G; S.sill.stage(2); P.place(G.W.ground, 10.33, -66.4, H, 6.72); G.cam.free(); G.cam.snap = 1; await wait(.15); const [L, q] = await Promise.all([Ledge.load(G), Qandil.load(G)]), b = new Bottle(G, L.spare);
+  L.sill = S.sill.all; L.remember(); L.first = 1; S.hung = null; G.lampAt = null; G.lampOn = 0; G.set = L; G.townOn = false; L.lay(b); b.want = b.on = .42; L.g.add(q.root); q.floor = () => 3.42; q.put(STEP[0], 34.6, PI, 3.42); q.root.visible = false; L.stars = () => { light.starPos.value.copy(b.at(V)); light.starK.value = .30 * b.on; }; G.late = dt => { L.late(dt); b.tick(dt); q.tick(dt); }; Object.assign(S, { L, b, q }); return L;
+}
+// the way along, for a goat who knows it
+const road = L => [[-8.2, -49.5], [-9.2, -46], [-9.6, -42.5], ...L.P.sock.filter((q, i) => i % 3 === 0).map(q => [q[0], q[2], q[1]]), ...L.P.way.filter((q, i) => i % 3 === 0), [-8.6, 2.2], [-8.4, 5], [-8.4, 10], [-7.6, 14], [-8.0, 18], [-8.0, 21.6], [-7.9, 24.4], [-7.9, 26.4], [-7.9, 28.4], [-7.9, 30.2], [-8.6, 31.8], [-9, 33.2]].map(([x, z, y]) => [x, (y ?? L.ground.y(x, z, 14)) + .02, z]);
+async function shelf(G, resumed) {
+  await start(G, 19.3, resumed); const L = await big(G), { player: P, goat, cam: C, stage, tamra, sound } = G, t = tall(), e = G.cues(), p = P.pos; P.place(L.ground, -8.2, -53.0, 0, 6.8); goat.place(L.ground, -6.9, -52.3, 0, 5.2); goat.follow(); goat.route = road(L); goat.goal = [-9, 4.4, 34.2]; tamra.act = 'idle'; tamra.face.set('shock'); sound.play('small');
+  e(() => C[t ? 'tall' : 'cut'](up([-13.2, 31, -70]), up([-8.8, 6, 12]), up([-11.6, 9, -61]), up([-8.4, 3.2, -34]), 8, t ? 66 : 46)); C.yaw = 0; C.pitch = .17; C.snap = 1; G.lock(false); P.frozen = false; evenings(L); await stage.iris(true, 1.1); await wait(1.0);
+  // first time anybody's seen it from here. (at: once, in passing)
+  const at = (test, l) => when(() => test(p) && !G.chatting && !G.scripted, () => chat(l)), k = L.P.trough, inside = z => { const s = L.inSock(z); return s && abs(p.x - s.x) < s.r && p.y < s.y + s.r * 1.4; };
+  await chat([[T, '…It’s only Daoud’s *shelf.*', 'wonder'], .5, [T, 'And that’s his *light.* Down at the other *end.*', 'calm']]); e.end();
+  at(p => near(p, -14.2, -43.0) < 3.2, [[T, 'That’s Zaki’s *knight!* He’s been looking for that since *spring.*', 'glad']]);
+  at(p => inside(p.z) && p.z > -38.6, [[T, '…It’s a *sock.*', 'calm'], .7, [T, '…It’s *Daoud’s* sock.', 'ow']]);
+  at(p => inside(p.z) && p.z > -26.2, [[T, 'He mends them *himself.* He must have run out of *blue.*', 'happy']]);
+  at(p => p.z > -20.4 && p.z < 2, [[T, '…It’s only the *mint.*', 'wonder']]);
+  when(() => (L.warmth || 0) > .5, () => { sound.sparkle(4, 91); return chat([[T, '…*Oh.*', 'glad']]); });
+  when(() => p.z > -8.5 && p.z < 1 && !G.chatting && !G.scripted, async () => { L.walk(1.02, 1, 11); await wait(2.2); const g = G.cues(); g(() => C[t ? 'tall' : 'cut'](up([-19.5, 10.4, -2.4]), up([0, 12.5, -11]), up([-19.5, 11, -2]), up([0, 17, -9.5]), 6.4, t ? 74 : 60)); await wait(2.2); await chat([[T, '…Somebody’s gone for a glass of *water.*', 'wonder']]); await wait(.9); g.end(); });
+  at(p => p.z > 4.5 && p.z < 22 && cat.at(p.x, p.z) > 2.2, [[T, '…It’s *warm.*', 'wonder'], 1.4, [T, 'That’s not a *hill.*', 'shock'], () => graze(G, L)]);
+  slowly(G, L); when(() => near(p, -8.2, 22.6) < 1.7 && !G.chatting, () => wink(G, L)); when(() => p.z > 27, () => { S.winked = 1; }); at(p => p.z > 26.6 && S.winked && near(p, -7.9, 27) < 4.6, [[T, 'People have left him *things.*', 'happy'], [T, '*Sugar.* A date. …A *spoon.*', 'think'], [T, 'He’d have to come *out* to fetch it.', 'sad']]);
+  at(p => p.y > 2.5 && p.z > 30.6 && S.winked, [[T, 'Look. It’s never been *used.*', 'wonder'], [T, '…He’s put it up *in case.*', 'sad']]);
+  await door(G);
+}
+// what a yard sounds like in the evening, from as near the bottom of it as you can get
+function evenings(L) {
+  const { G } = S, { sound, player: P } = G; let c = 1, k = 0, f = 0; const mid = v3(-8.3, UP + 3, 10), out = v3(-30, UP - 6, -20); L.onDrop = () => { sound.tone('sine', 700, 1500, .07, .05); sound.noise('highpass', 2600, 5200, .05, .03); }; L.onThud = () => { sound.tone('sine', 74, 42, .30, .16); sound.noise('lowpass', 260, 90, .16, .10); };
+  each(dt => { if ((c -= dt) < 0) { c = 2.4 + random(); sound.from(out, 40, s => s.crickets(1.3, .010)); } if ((k -= dt) < 0) { k = 2.21; f ^= 1; if (!S.pricked) sound.from(mid, 13, s => s.purr(f ? 1.9 : 1.6, f ? .15 : .10)); } });
+}
+// it isn't grass, either
+async function graze(G, L) { const { goat, sound, player: P } = G; if (P.ride || cat.at(goat.pos.x, goat.pos.z) < 1) return; goat.stay('eat', goat.yaw); goat.b.eatT = 1.2; sound.chew(); wait(.25).then(() => sound.chew()); await wait(.55); over(.5, k => { L.start = .055 * sin(k * PI) * (1 - .4 * k); }); for (const q of L.ears) q.userData.k = 1; sound.from(v3(-8, UP + 3, 10), 13, s => s.meow()); goat.follow(); await chat([[T, 'And that isn’t *grass,* Fulful.', 'worry']]); }
+// You can knock on his door as well. He'll come. You've just got to be somebody who's still there when he does
+function slowly(G, L) {
+  const { player: P, tamra, sound } = G, g = G.cues(), s = L.snail, u = s.userData, a = s.rotation.y + 1.05, x = s.position.x + sin(a) * 2.0, z = s.position.z + cos(a) * 2.0, spot = v3(x, UP + s.position.y + .3, z); let busy = 0, n = 0;
+  thing({ label: 'Knock', near: spot, r: 1.9, when: () => !busy && !P.ride && u.k < .1, go: async () => {
+    busy = 1; S.hush(); P.frozen = true; if (!P.ride) G.goat.goTo(-9.2, -16.2, 'idle', -.7); await G.visits.glide(x, z, 1.7, a + PI); P.vel.set(0, 0, 0); P.yaw = a + PI; tamra.act = 'knock'; for (let i = 0; i < 3; i++) { sound.tok(.10); sound.tone('triangle', 420, 330, .08, .08); await wait(.24); } tamra.act = 'idle'; P.frozen = false; { let k = 0; await until(dt => (k += dt) > 2.7); }
+    u.want = 1; sound.noise('lowpass', 900, 260, .7, .05, .8); await until(() => u.k > .8); const here = near(P.pos, s.position.x, s.position.z) < 4.4; if (here) { tamra.lookAt = null; const sy = s.position.y; g(() => G.cam[tall() ? 'tall' : 'cut'](up([-7.6, sy + 1.3, -12.4]), up([-11.6, sy + .95, -13.1]), up([-8.1, sy + 1.2, -12.5]), up([-11.6, sy + .95, -13.1]), 7, tall() ? 56 : 42)); await chat(n ? [[T, 'Only *me.*', 'happy']] : [[T, '…Oh! *Hello.*', 'glad'], 1.0, [T, 'Sorry. Wrong *house.*', 'happy']]); await wait(1.1); } else { chat([[T, '…Oh, he *was* in!', 'shock']]); await wait(3.4); }
+    u.want = 0; g.end(); G.goat.follow(); sound.noise('lowpass', 500, 200, .6, .04, .8); if (here && !n) { await wait(1.0); if (!G.chatting) chat([[T, 'He *was* in. He’s only *slow.*', 'calm']]); } n++; busy = 0;
+  } });
+}
+// the hill has stopped purring
+async function wink(G, L) {
+  if (S.winked) return; const { player: P, tamra, goat, cam: C, sound } = G, i = 1, at = L.eye[i].getWorldPosition(v3()), t = tall(), X0 = -8.3, Z0 = 22.4, far = () => near(P.pos, X0, Z0) > 3.4, e = G.cues(), m = sound.piece; S.winked = S.pricked = 1; sound.play(null, .3); tamra.face.set('worry'); if (!P.ride) goat.goTo(-7.0, 21.3, 'idle', -2.2); await wait(.35); P.frozen = true; await G.visits.glide(X0, Z0, 1.8, -1.0); P.vel.set(0, 0, 0); P.yaw = -1.0; await wait(.7);
+  goat.b.face.set('shock'); L.pupil = .22; L.open[i] = 1; sound.tone('sine', 96, 58, .7, .12); await wait(.45); tamra.lookAt = at; tamra.face.set('shock'); const w = P.wp.clone(), dx = w.x - at.x, dz = w.z - at.z, d = hypot(dx, dz), ux = dx / d, uz = dz / d, behind = (back, side, hi) => [w.x + ux * back - uz * side, w.y + hi, w.z + uz * back + ux * side], to = m => [lerp(w.x, at.x, m), lerp(w.y + 1.1, at.y, m), lerp(w.z, at.z, m)], mid = to(.5), beside = q => [mid[0] - uz * q + ux * 1.5, mid[1] + .4, mid[2] + ux * q + uz * 1.5];
+  e(() => C[t ? 'tall' : 'cut'](behind(5.2, 1.0, 1.0), to(.6), behind(4.6, .95, 1.0), to(.66), 12, t ? 50 : 34)); C.yaw = atan2(-dx, -dz); P.yaw = atan2(-dx, -dz); P.frozen = false; await wait(1.1); L.pupil = .8; chat([[T, '…Hello.', 'worry', { secs: 1.3 }]]);
+  let did = 0, k = 0; const o = thing({ label: 'Blink', near: () => P.wp, r: 3, pri: 3, go: () => { did = 1; } }); await until(dt => did || far() || (k += dt) > 16); S.un(o); S.hush();
+  if (did) { e(() => t ? C.tall(behind(3.6, -.95, 1.5), to(.72), behind(3.2, -.9, 1.5), to(.8), 9, 54) : C.cut(beside(6.4), mid, beside(6.0), mid, 9, 40)); await wait(.5); tamra.face.set('sleep'); await wait(1.05); tamra.face.set('happy'); await wait(.7); L.open[i] = 0; sound.noise('lowpass', 320, 140, .4, .05); await wait(1.1); L.open[i] = .62; L.pupil = .35; await wait(1.0); } L.open[i] = 0; S.pricked = 0; tamra.lookAt = null; goat.follow(); sound.play(m || 'small'); if (did) await chat([[T, 'That’s how you say hello to a *cat.*', 'happy']]); e.end();
+}
+// ---- the door
+// He's coming. He's been coming for sixty years, one way and another
+async function door(G) {
+  const { player: P, goat, cam: C, tamra, sound, stage } = G, { L, b, q } = S, p = P.pos, t = tall(), gone = () => near(p, ...STEP) > 10.5, mat = v3(STEP[0], UP + 3.1, STEP[1]); b.onRap = v => sound.noise('bandpass', 1900, 900, .03, min(.16, .03 * v), 1.6);
+  const ask = (label, o = {}) => new Promise(ok => { const w = thing({ label, near: mat, r: 1.9, y: 1.9, pri: 2, when: () => !P.ride, ...o, go: () => { S.un(w); ok(1); } }); }), rap = async () => { P.frozen = true; S.hush(); await G.visits.glide(...STEP, 1.6, 0); P.vel.set(0, 0, 0); P.yaw = 0; tamra.act = 'knock'; for (let i = 0; i < 3; i++) { b.knock(.85); wait(.16).then(() => { sound.tink(.05); sound.tone('triangle', 900, 760, .10, .10); }); await wait(.36); } tamra.act = 'idle'; P.frozen = false; }, pause = async secs => { let k = 0; await until(dt => (k += dt) > secs || gone()); return !gone(); };
+  // what it sounds like when somebody's looking for something in a bottle
+  const clatter = (n, v = 1) => { for (let i = 0; i < n; i++) wait(i * .19 + random() * .12).then(() => { [() => sound.clink(.05 * v), () => sound.clack(.10 * v), () => sound.tok(.12 * v), () => sound.noise('lowpass', 420, 160, .12, .14 * v), () => sound.tink(.05 * v)][(random() * 5) | 0](); S.jog = min(1, (S.jog || 0) + .35 * v); }); }, potter = async secs => { let k = 0, c = .5; await until(dt => { k += dt; if ((c -= dt) < 0) { c = .45 + random() * .8; clatter(1 + (random() * 2 | 0), .55); } return k > secs || gone(); }); return !gone(); };
+  each(dt => { S.jog = max(0, (S.jog || 0) - 2.2 * dt); b.turn = .028 * S.jog * sin(G.time * 31); b.k = 1 - .25 * S.jog * random(); });
+  // he got there. He always gets there
+  const late = async () => { S.hush(); clatter(3); const g = G.cues(); g(() => C[t ? 'tall' : 'cut'](up([-11.4, 5.3, 23.5]), up([-9, 4.5, 34]), up([-11.0, 5.1, 25]), up([-9, 4.5, 34]), 9, t ? 44 : 30)); b.ajar = .7; sound.creak(.5, .07, 480); await wait(.5); await chat([small('…I’m here! I’m *here,* I’m—', 'glad')]); await wait(1.0); await chat([small('…*Oh.*', 'sad')]); await wait(.8); b.ajar = 0; b.want = .42; sound.tone('triangle', 520, 300, .08, .08); await wait(.9); g.end(); chat([[T, '…He *came.*', 'shock']]); };
+  const still = async () => { let did = 0, k = 0, n = 0; const w = thing({ label: 'Still here', near: () => P.wp, r: 3, pri: 3, when: () => !gone(), go: () => { did = 1; } }); await until(dt => { if (!G.chatting && (k += dt) > 7 && n < 3) { k = 0; n++; chat([small(['…Hello?', '…I thought so.', '…*Hello?*'][n - 1], 'worry')]); } return did || gone(); }); S.un(w); S.hush(); return did; };
+  await ask('Knock'); await rap(); await wait(1.6); await chat([small('…Nobody’s *in.*', 'sad'), .5, [T, 'That’s what you said *last* time.', 'happy']]);
+  for (let go = 0; ; go++) {
+    await ask('Knock'); await rap(); await wait(.9); if (go) { goat.route = road(L); await chat([small('…Who *is* it?', 'worry'), [T, 'It’s *still* Tamra.', 'happy'], small('…*Still?*', 'wonder')]); } else await chat([small('…Who *is* it?', 'worry'), [T, 'Tamra.', 'happy'], small('I don’t *know* any Tamra.', 'worry'), [T, 'That’s why I *knocked.*', 'calm']]);
+    b.want = .62; await wait(.7); clatter(9, 1.2); await wait(1.9); await chat([small('…It’ll take me a *minute.*', 'worry')]); if (!await potter(3.2)) { await late(); continue; }
+    await chat([small('…Are you still *there?*', 'sad')]); if (!await still()) { await late(); continue; } b.want = .80; await chat([[T, 'Still *here.*', 'happy'], small('It’s only… there ought to be *two* of them.', 'worry'), [T, 'Two of *what?*', 'think'], small('*Slippers.*', 'sad')]); if (!await potter(3.0)) { await late(); continue; }
+    await chat([small('…You can go, if you like. People *do.*', 'sad')]); await ask('Sit down', { r: 6, y: 3 }); break;
+  }
+  // and this is all there is to it
+  S.hush(); P.frozen = true; const x = -7.45, z = 33.05, yaw = PI + .38, e = G.cues(), was = sound.piece; tamra.act = 'idle'; const go = G.visits.glide(x, z, 1.7, yaw); e(() => C[t ? 'tall' : 'cut'](up([-11.1, 4.5, 26.0]), up([t ? -7.6 : -8.2, 4.4, 33.4]), up([-10.6, 4.3, 27.0]), up([t ? -7.6 : -8.2, 4.4, 33.4]), 16, t ? 58 : 34)); await go; P.vel.set(0, 0, 0); P.yaw = yaw; tamra.act = 'sit'; if (!P.ride) goat.goTo(-6.1, 32.5, 'lie', PI + .9); await wait(.6); await chat([[T, '…I’ve sat *down,* now.', 'calm']]); b.want = .95; await potter(1.6); await wait(2.6); await chat([small('…*One* will do.', 'think')]); tamra.lookAt = b.porch.getWorldPosition(v3()).add(v3(0, -.5, -.4)); tamra.face.set('wonder');
+  for (let i = 0; i < 6; i++) { i % 2 ? sound.tone('sine', 230, 150, .05, .05 + .01 * i) : (sound.pat(.07 + .014 * i), sound.noise('bandpass', 1500, 700, .05, .05 + .01 * i, 1.2)); await wait(.46); } await wait(.35); for (let i = 0; i < 4; i++) { sound.clack(.09); await wait([.22, .30, .22, .1][i]); } await wait(.5);
+  q.feel(.55); q.size = .5; q.root.visible = true; q.act('idle'); q.p.face.set('worry'); b.ajar = .85; b.want = 1.1; sound.creak(.7, .08, 430); await wait(.35); q.go(STEP[0], 33.92, { v: .8, yaw: PI }); await wait(1.0);
+  tamra.act = 'idle'; tamra.face.set('happy'); G.visits.glide(-8.15, 32.6, 1.3, -.5).then(() => { P.vel.set(0, 0, 0); P.yaw = -.5; }); if (!P.ride) goat.goTo(-6.7, 32.2, 'idle', -.7); q.look(v3(-8.2, 0, 32.4)); q.p.lookAt = tamra.root.position.clone().add(v3(1, UP + 1.1, 0)); await wait(.5);
+  e(() => C[t ? 'tall' : 'cut'](up([-9.7, 4.45, 28.6]), up([t ? -8.4 : -8.7, 4.3, 33.6]), up([-9.5, 4.4, 29.4]), up([t ? -8.4 : -8.7, 4.25, 33.6]), 14, t ? 50 : 29)); q.feel(.8, 2); await chat([[Q, '…You *waited.*', 'wonder'], [T, 'You said a *minute.*', 'happy'], [Q, 'They’re generally gone by *half* of one.', 'sad'], .5, [Q, 'I’ve only got the one *chair.* But would you… would you like to come *in?*', 'worry'], [T, '*Yes.*', 'glad']]);
+  e.end(); P.frozen = false; q.p.lookAt = null; q.go(STEP[0], 34.6, { v: 1.2 }).then(() => { q.root.visible = false; }); await ask('Go in', { r: 4, y: 3 }); P.frozen = true; P.unride?.(); goat.goTo(-9, 33.0, 'idle', 0); await Promise.all([G.visits.glide(-9, 33.6, 1.6, 0), stage.iris(false, .7)]); P.vel.set(0, 0, 0); goat.route = null; sound.creak(.4, .05, 480);
+}
+export const parts = [queue, shelf];
