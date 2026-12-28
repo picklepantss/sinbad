@@ -190,6 +190,9 @@ faraj calm: I *clapped* at the end. I find you can’t do both.`],
 faraj glad: …No. It’s *gone.*`],
 ],
 halima: [
+['@bread l>2', `halima dry: *Nine,* now. There’s a gentleman on the *shelf.*
+T wonder: Can he eat a whole *loaf?*
+halima happy: Depends how he’s *feeling.*`],
 ['@bread h<6.4', `halima sleepy: It’s the middle of the *night,* habibti.
 T calm: It’s nearly *light.*
 halima dry: That’s what *I* said. Nine loaves ago.`],
@@ -284,6 +287,9 @@ salim happy: He uses a lot of *garlic.*`],
 ['came', `salim happy: He took five puddings up to that tree, and he brought home *none.* He’s been singing to the *onions.*`],
 ],
 shukri: [
+['@kettle l>2', `shukri proud: Two spoons, I’ve got now. *Small* ones.
+T wonder: Didn’t you want a *big* one?
+shukri happy: I’ve got two *hands.*`],
 ['@kettle dune', `shukri worry: I had *four* trays this morning.
 T sly: …What do they look *like?*
 shukri think: *Round.*`],
@@ -469,6 +475,9 @@ T shock: What did he *say?*
 sabir wonder: …He asked if they could be *introduced.*`],
 ],
 masud: [
+['@watch l>2', `masud calm: One o’clock, and all’s well. And there’s a light on, on the *shelf.*
+> wait .6
+masud happy: I *like* there to be a light on.`],
 ['@watch', `masud calm: Who goes there?
 T calm: Tamra.
 masud happy: All’s well, then.`],
@@ -496,6 +505,9 @@ T happy: All the way to the *nets.*
 masud worry: I only came to say good *morning.*`],
 ],
 porter: [
+['l>2', `porter happy: He let me hold it. The *bottle.*
+T wonder: Was he *in?*
+porter proud: He *waved.*`],
 ['@yard', `porter happy: One, two, *three,* lunch. Works every time.`],
 ['@yard', `T wonder: What’s the song about?
 porter calm: A man who’s pulling a *rope.*
@@ -556,6 +568,9 @@ rima calm: No.
 rima happy: …I haven’t.`],
 ],
 dunya: [
+['l>2', `dunya sly: He came to tell me I’d got it *wrong.*
+T wonder: Which *bit?*
+dunya happy: The *slippers.* I’d said they were *blue.*`],
 ['@ring', `dunya calm: I’m trying it out on the tree first.
 T wonder: What does it *think?*
 dunya sly: It thinks there should be more *birds* in it.`],
@@ -587,6 +602,9 @@ hadi proud: They’re getting *early.*`],
 hadi worry: They like it *mine.*`],
 ],
 samira: [
+['l>2', `samira happy: He *hums.* The gentleman in the bottle. She goes out like a lamp.
+T glad: The *baby?*
+samira sleepy: …*Both* of us.`],
 ['@balconyS by:amina', `samira cross: Tell my sister her washing’s *dripping.*
 amina cross: Tell my sister that’s what washing’s *for.*`],
 ['@balconyS', `samira sly: What’s she having for her lunch?
@@ -630,6 +648,10 @@ T calm: Couldn’t you walk *together?*
 zayd worry: He’d only want to *talk.*`],
 ],
 zaki: [
+['@chessE l>2 by:zayd', `zaki proud: Somebody’s found my *knight.*
+T wonder: Where *was* it?
+zayd shock: Nine *years* I’ve been winning against *fifteen?*
+zaki sly: I didn’t like to *say.*`],
 ['@chessE', `zaki sly: I’ve got him exactly where I want him.
 T wonder: Where’s that?
 zaki happy: …*There.* On the other side of the table.`],
@@ -644,6 +666,9 @@ T wonder: What about?
 zaki worry: His *cough.* I haven’t *noticed* it.`],
 ],
 daoud: [
+['@ledger l>2', `daoud calm: One bottle. *Claimed.*
+> wait .5
+daoud sly: …By the *contents.*`],
 ['@ledger', `daoud calm: Name?
 T dry: *Tamra.*
 daoud happy: I know. I just like the way it *looks.*`],
@@ -675,6 +700,9 @@ T shock: He was *asleep!*
 mimi cross: He got it *right,* as well.`],
 ],
 sami: [
+['l>2', `sami glad: Do you want to see my *CAMEL?*
+T wonder: You’ve got a *camel?*
+sami proud: You have to wait till it’s *dark.*`],
 ['@ball2', `sami glad: Watch this. Are you watching? *Watch.*
 T calm: I’m watching.
 sami proud: …That was *it.*`],
@@ -690,6 +718,9 @@ T wonder: Weren’t you five and three quarters *last* week?
 sami calm: It’s a very *long* quarter.`],
 ],
 jiddo: [
+['l>2', `jiddo happy: He did my *walk.* With his *fingers.*
+T worry: Did you *mind?*
+jiddo proud: I was *faster.*`],
 ['@ybench', `jiddo calm: Here it comes. Over Samira’s roof. It’s always very punctual, the sun.`],
 ['@bench', `jiddo happy: It’s moved.
 T wonder: What has?

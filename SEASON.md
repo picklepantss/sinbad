@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | The Island With Knees | made |
 | 2 | The Market Under the Tide | made |
-| 3 | The Jinni Who Wouldn't Come Out | planned below |
+| 3 | The Jinni Who Wouldn't Come Out | made |
 | 4 | The City That Whispers | planned below |
 | 5 | The Captain Who Wasn't Lost | planned below |
 | 6 | The Garden of Borrowed Shadows | planned below |
@@ -28,17 +28,9 @@ The goat has eaten a map. Then he eats a bubble (2), a thimble (3), an echo (4),
 
 ## 3. The Jinni Who Wouldn't Come Out · الجنّي الذي لا يخرج
 
-**Begins:** the bottle you brought home from the market is on a windowsill in the evening, glowing a little and snoring.
+Made. It's described in [PLAN.md](PLAN.md). What came out differently from the first idea: the bottle is on Daoud's shelf in the old yard and not on a windowsill, and he doesn't come out because he's cross. He comes out, sees thirty people, and goes back in. What gets him out for good is that they all sit down and wait.
 
-- Everybody rubs it. Nobody has ever *knocked*.
-- The goat eats a thimble, and the two of you are thimble-sized. (Nothing in the game hands him one yet. Nasrin the weaver would have one.) The table top is a landscape, and there's a cat's eye at the glass as big as a door.
-- Inside is a palace, and a jinni in slippers who grows and shrinks with how he feels. He thinks he's been forgotten.
-  "They tell your story every week." "...Do they get it *right?*" "There's a bit with a camel." "There was no *camel.*"
-- He won't come out, so the bottle has to go. **Run inside it, like a wheel,** and roll it through the town at ankle height, past feet and cats and down the steps, to the fig tree where people are sitting.
-- Dunya is telling his story, and telling it wrong. He can't bear it. He comes out to correct her.
-- Hers is better. He keeps the camel.
-
-**Afterwards** he's at the tea place in the evenings. The third lamp was in the bottle with him.
+**Afterwards** the bottle stays on the shelf with its door open. By day you can knock, and he comes. At dusk he walks down to the fig tree like anybody else and sits on the red cushion. The third lamp was in the bottle with him.
 
 ## 4. The City That Whispers · المدينة الهامسة
 
@@ -105,7 +97,7 @@ Then the names, and after that the town is yours for as long as you like. If the
 
 **In the town**
 - Umm Thamaniya's stall at the harbour steps, some evenings. Idris telling everybody about the bite he had. The goat hiccupping a bubble now and then.
-- The bottle snoring on the windowsill at home, and the carpet beside it. Episodes three and four begin with them, and neither is there yet.
+- The carpet from the market. Episode four begins with it, and it isn't in the town yet.
 - The ship on the beach growing by one stage with every lamp.
 - A rumour that starts with Simsima and comes back bigger than she told it.
 - The day it rains, when everybody runs *out*.
@@ -122,4 +114,4 @@ Then the names, and after that the town is yours for as long as you like. If the
 **Not tried**
 - A real phone. Everything has only been played on a computer, and in a window the shape of a phone.
 - Nobody has *listened*. The sound has been measured, not heard.
-- `tests/play.cjs` stops after the first voyage. Episode two was played through by other scripts, a part at a time and once in one go from the last bargain to the end.
+- `tests/play.cjs` stops after the first voyage. Episodes two and three were played through by other scripts, a part at a time and in long stretches, wide and upright, once with a player who does everything and once with one who never touches anything.

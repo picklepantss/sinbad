@@ -15,7 +15,7 @@ export const TALES = [null,
   { ar: 'القبطان الذي لم يَضِع', en: 'The Captain Who|Wasn’t Lost' },
   { ar: 'حديقة الظلال المُعارة', en: 'The Garden of|Borrowed Shadows' },
   { ar: 'أقصر طريق', en: 'The Shortest|Way' }];
-const MADE = 2, NTH = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Last'], COUNT = ['No lamps', 'One lamp', 'Two lamps', 'Three lamps', 'Four lamps', 'Five lamps', 'Six lamps', 'Seven lamps'], LEFT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const MADE = 3, NTH = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Last'], COUNT = ['No lamps', 'One lamp', 'Two lamps', 'Three lamps', 'Four lamps', 'Five lamps', 'Six lamps', 'Seven lamps'], LEFT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 export const nameOf = (n, br = '<br>') => TALES[n].en.replace('|', br);
 export const cardOf = n => `<span lang="ar" dir="rtl">${TALES[n].ar}</span>${nameOf(n)}`;
 const file = n => import(`./ep${n}.js`);

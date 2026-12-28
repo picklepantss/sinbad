@@ -92,7 +92,25 @@ What it taught us:
 - If somebody is too big for the picture, let each arm be a person.
 - The camera can stand anywhere, but it has to look for room first, and whatever comes too close to it melts.
 
-The next five are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
+## Voyage three: "The Jinni Who Wouldn't Come Out"
+
+There's a bottle on a shelf in the old yard with a queue in front of it. Everybody rubs it. Nobody has ever knocked.
+
+1. **The queue.** You stand in line like everybody else. When it's your turn you do the one thing nobody has tried, and somebody inside says "one moment". It's a long moment. The goat eats a thimble while you wait.
+2. **The shelf.** You're as big as the thimble now, and the shelf is a country: a sewing box, a flower box, a cat. At the far end there's a front door. You knock again, properly, and wait again.
+3. **Inside.** His lamp throws pictures of everybody on the wall, and he knows all of them by their sounds. He has never seen their fronts. He thinks nobody ever came.
+4. **Downhill.** The bottle rolls out of the yard, down two flights of stairs and through the gate, with the two of you running inside it and the town going past overhead.
+5. **The story.** It stops behind a bedsheet, with his lamp lit and everybody on the other side of the sheet. Dunya is telling his story and has it wrong. You're the camel.
+6. **One minute.** He can't bear it, and comes out to correct her, and there are thirty people, and he goes straight back in. So everybody does the hardest thing: they sit down and wait until he's ready.
+7. **Names.** You take him round.
+
+What it taught us:
+- Waiting can be the exciting part, if somebody is behind the door.
+- Tiny only works if you know the place at its real size first. You walk along the shelf before you're on it.
+- When everybody wants something from somebody, the kind thing is to want nothing. That's playable: sit down.
+- If a crowd looks at something, a face needs somewhere to look too. Half of making thirty people feel alive was their eyes.
+
+The next four are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
 
 ## After the voyage: a town that gets on without you
 The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.
