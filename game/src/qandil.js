@@ -10,6 +10,8 @@ export class Qandil {
   static async load(G) { CAST.qandil ??= { h: 1.50, paunch: .26, hang: .72, face: { iris: '#7a3f14', iris2: '#ffb63c', brow: '#fbf5ea', eye: 1.0, gap: .36, y: -.02, age: 1, browW: 1.7, mouthY: -.66, blushK: .5 } }; COL.Qandil = COL.Somebody = '#ffc56a'; await (there ??= model('qandil').then(m => { G.make.more(m); return new Promise(r => setTimeout(r)); })); return new Qandil(G); }
   constructor(G) {
     this.G = G; const p = this.p = G.make.person('qandil', { act: 'idle', townlit: false }); this.root = p.root; this.pos = p.root.position; this.root.rotation.order = 'YXZ'; this.yaw = 0; this.size = 1; this.sv = 0; this.want = 1; this.glow = this.glowK = .85; this.cx = this.cz = this.vx = this.vz = 0; this.last = v3(); this.vel = v3(); this.path = null; this.face = null; this.lift = this.liftK = 0; this.floor = null; this.mats = []; this.lines = []; p.meshes.forEach((m, i) => (i % 2 ? this.lines : this.mats).push(m.material)); G.guests.Qandil = G.guests.Somebody = p; p.name = 'Qandil';
+    // on the ground he sits the way a bell does: nobody has ever seen his knees
+    p.over = T => { const l = p.act === 'sitLamp'; if (!l && p.act !== 'listen') return; T.hy = -p.legLen * .5 - .04; T.hz = T.hipX = T.lLx = T.lRx = T.lLy = T.lRy = T.lLz = T.lRz = T.kL = T.kR = 0; T.spX = .03; T.aLx = T.aRx = l ? -.95 : -1.0; T.aLz = l ? -.62 : -.84; T.aRz = -T.aLz; T.eL = T.eR = l ? .80 : .94; T.aLy = l ? -.25 : -.44; T.aRy = -T.aLy; T.hdZ *= .5; };
   }
   // how he feels, in heads. One's ordinary
   feel(s, pop = 0) { const was = this.want; this.want = s; if (pop) this.sv += pop; if (abs(s - was) > .12) { const { sound } = this.G; s > was ? sound.tone('sine', 150, 90 + 170 / s, .34, .10) : sound.tone('sine', 420, 760, .20, .05); } return this; }

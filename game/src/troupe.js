@@ -24,7 +24,7 @@ export class Troupe {
   }
   hush() { if (this.G.chatting === this.saying) { this.G.chatting = null; this.G.lineId++; this.G.stage.clear(); } this.saying = null; }
   // somebody, over there, doing that. They stay until they're told
-  put(n, x, z, yaw = 0, act = 'stand', y) { const { G } = this, q = this.who(n), L = q.L; G.life.lend(n); q.p.over = null; q.r0 ??= q.r; Object.assign(q, { x, z, y: y ?? this.floor(x, z), yaw, away: true, i: 0, mien: null, lines: null, r: 0 }); L.to = { x, y: q.y, z, yaw }; L.far = 130; L.gait = null; L.rush = 0; q.p.act = q.base = act; q.p.edge = /Edge|doze/.test(act) ? .16 : 0; q.sits = /^(sit|doze|squat|stool)/.test(act); q.asleep = act === 'doze' ? 1 : 0; q.there = 1; this.lent.add(n); return q; }
+  put(n, x, z, yaw = 0, act = 'stand', y) { const { G } = this, q = this.who(n), L = q.L; G.life.lend(n); if (q.light) G.life.lights.drop(q); q.p.over = null; q.p.air = 0; q.p.vy = 0; q.r0 ??= q.r; Object.assign(q, { x, z, y: y ?? this.floor(x, z), yaw, away: true, i: 0, mien: null, lines: null, r: 0 }); L.to = { x, y: q.y, z, yaw }; L.far = 130; L.gait = null; L.rush = 0; q.p.act = q.base = act; q.p.edge = /Edge|doze/.test(act) ? .16 : 0; q.sits = /^(sit|doze|squat|stool)/.test(act); q.asleep = act === 'doze' ? 1 : 0; q.there = 1; this.lent.add(n); return q; }
   // what they'd say if she asked: a list of little talks, in turn
   lines(n, L) { const q = this.who(n); q.lines = L; q.i = 0; q.r = L ? 2.4 : 0; return q; }
   // a way across the sand: through these places, and none of them a corner
@@ -34,5 +34,5 @@ export class Troupe {
     const q = this.who(n), L = q.L, p = this.trail([[q.x, q.z], ...pts]), [x, z] = pts[pts.length - 1]; q.sits = false; q.asleep = 0; q.hidden = false; L.to = { x, z, y: this.floor(x, z), yaw }; L.side = side; L.rush = 1; L.gait = gait; L.wait = late; L.v = 0; q.p.act = 'idle'; q.there = 0; L.legs = [{ k: 'walk', p, s: 0, k2: v / L.pace }, { k: 'do', t: 0, act, secs: 1e9, yaw, first: () => { q.there = 1; q.base = act; then?.(q); } }]; return q;
   }
   // everybody home
-  done() { const { G } = this; for (const n of this.lent) { const q = this.who(n); if (q.light) G.life.lights.drop(q); q.lines = null; q.r = q.r0 ?? q.r; q.mien = null; q.p.over = null; q.p.lookAt = null; Object.assign(q.L, { far: 0, rush: 0, gait: null, side: 0, held: 0 }); } for (const o of this.own) G.unthing(o); this.lent.clear(); this.own = []; this.on = []; this.hush(); }
+  done() { const { G } = this; for (const n of this.lent) { const q = this.who(n); if (q.light) G.life.lights.drop(q); q.lines = null; q.r = q.r0 ?? q.r; q.mien = null; q.p.over = null; q.p.lookAt = q.stare = q.with = null; Object.assign(q.L, { far: 0, rush: 0, gait: null, side: 0, held: 0 }); } for (const o of this.own) G.unthing(o); this.lent.clear(); this.own = []; this.on = []; this.hush(); }
 }
