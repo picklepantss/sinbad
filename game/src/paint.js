@@ -12,6 +12,7 @@ export const light = {                                   // one light for everyt
   beamK: { value: 0 }, beamDir: { value: new THREE.Vector3(0, 0, 1) }, beamPos: { value: new THREE.Vector3(-61, 18.35, 17) },
   spotK: { value: 1 }, time: { value: 0 }, wind: { value: 1 }, passing: { value: [new THREE.Vector4(0, -99, 0, 0), new THREE.Vector4(0, -99, 0, 0)] }, brush: { value: null }, celLift: { value: 1 }, inkCol: { value: c('#241a2c') },
   under: { value: new THREE.Vector4(0, 0, 0, 0) },                                                   // inside the sea. x: 1 if that's where you're looking from; y: how high up the top of it is; z: how much day there is up there; w: how strongly it dances on things
+  magT: { value: null }, magPos: { value: new THREE.Vector4(0, -99, 0, 0) }, magO: { value: new THREE.Vector4(0, -.4, .5, 1) },      // a lamp with a paper shade that turns. magPos: where, and how bright; magO: how far round it is, how far down and up the paper goes (as slopes), how far the light gets
   glowT: { value: null }, glowBox: { value: new THREE.Vector4(0, 0, 1, 1) }, glowY: { value: new THREE.Vector4(0, 1, 0, 0) },                    // coloured lamps, for places that have any: a small picture of the ground with their light on it
 };
 light.sunBase = new THREE.Vector3(-.55, .5, .55).normalize(); light.sunP_ = 1;                       // sunP_: how high the disc itself is
@@ -92,7 +93,7 @@ float net(vec2 p, float t){ vec2 q = p + .35 * vec2(sin(p.y * .9 + t * .7), sin(
 float murk(float L){ return 1. - exp(-pow(L * .033, 1.25)); }`;
 const NOISE = `float hash1(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}`;
 const COMMON = `
-uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,spotK,starK,beamK,time,celLift; uniform sampler2D brush, glowT; uniform vec4 glowBox, glowY;
+uniform vec3 sunDir,sunCol,sky,ground,haze,hazeSun,warm,lampPos,starCol,starPos,beamDir,beamPos,inkCol; uniform float hazeK,night,lampK,spotK,starK,beamK,time,celLift; uniform sampler2D brush, glowT, magT; uniform vec4 glowBox, glowY, magPos, magO;
 ${UNDER}
 vec3 drowned(vec3 col, vec3 wp){                           // red is the first to go, then everything
   vec3 d = wp - cameraPosition; float L = length(d), day = under.z, h = under.y - wp.y; d /= L; col *= mix(vec3(.52, .82, 1.), vec3(.66, 1., 1.03), day);
@@ -102,6 +103,8 @@ vec3 drowned(vec3 col, vec3 wp){                           // red is the first t
 vec3 glowAt(vec3 p, vec3 n, float hard){ if (glowY.z < .002) return vec3(0.); vec2 u = (p.xz - glowBox.xy) * glowBox.zw; if (min(u.x, u.y) < 0. || max(u.x, u.y) > 1.) return vec3(0.); vec3 g = textureLod(glowT, u, 0.).rgb; if (g.r + g.g + g.b < .004) return vec3(0.); vec2 e = glowBox.zw * 1.1; const vec3 L = vec3(.3, .5, .3); vec2 w = vec2(dot(textureLod(glowT, u + vec2(e.x, 0.), 0.).rgb - textureLod(glowT, u - vec2(e.x, 0.), 0.).rgb, L), dot(textureLod(glowT, u + vec2(0., e.y), 0.).rgb - textureLod(glowT, u - vec2(0., e.y), 0.).rgb, L)); float s = length(w), a = dot(n.xz, w / (s + .02)) + n.y * .55 + .22; return g * mix(.45 + .55 * smoothstep(-.4, .9, a), .42 + .62 * smoothstep(-.03, .05, a), hard) * smoothstep(glowY.y, mix(glowY.x, glowY.y, .45), p.y) * glowY.z; }
 vec3 air(vec3 col, vec3 wp){                               // distance is painted too: paler, toward the sky's colour
   if (under.x > .5) return drowned(col, wp); vec3 d = wp - cameraPosition; float L = length(d); d /= L; float f = 1. - exp(-pow(L * hazeK, 1.35)); vec3 h = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, .0, d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); return mix(col, h, f); }
+// whoever is cut out of the paper goes walking along the walls, as big as life if the wall is far enough away
+float magic(vec3 p, vec3 n){ if (magPos.w < .002) return 0.; vec3 d = p - magPos.xyz; float L = length(d), h = max(.001, length(d.xz)), v = (d.y / h - magO.y) / (magO.z - magO.y); vec2 u = vec2(atan(d.x, d.z) * .15915494 + magO.x, clamp(v, 0., 1.)); float s = textureLod(magT, u, 1.1 + .10 * L).r; s = mix(v < .5 ? .52 : .26, s, smoothstep(-.03, .02, v) * smoothstep(1.06, .96, v)); return magPos.w * s * (.30 + .70 * max(0., -dot(n, d / L))) / (1. + L * L * .035 / (magO.w * magO.w)) * smoothstep(17. * magO.w, 8. * magO.w, L); }
 float beam(vec3 wp){ vec3 d = wp - beamPos; d.y *= .35; float L = length(d); return (1. - step(abs(wp.x), 17.4) * step(-84., wp.z) * (1. - smoothstep(-44., -42.8, wp.z)) * (1. - smoothstep(9.5, 11.5, wp.y))) * beamK * smoothstep(.955, .995, dot(d / L, beamDir)) * smoothstep(420., 40., L); }
 float lampSpots(vec3 wp, vec3 n){                           // the pierced lamp throws an eight-fold pattern of light on the ground
   vec3 d = wp - lampPos; float r = length(d.xz) + max(0., d.y) * .6; float a = atan(d.z, d.x) + time * .12; float ring = r * 1.15; float k = floor(ring); float m = 8. + 8. * mod(k, 2.);
@@ -133,9 +136,9 @@ const uni = extra => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), 
 export const holes = { n: 4, a: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1, 0, .5, 1)) } };
 
 export function painted(opt = {}) {
-  const u = uni({ ...(opt.defines?.FLOOR ? { floors: opt.floors } : {}), ...(opt.defines?.MIRAGE ? { going: { value: 0 } } : {}), glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 }, ...lampUni, winK: lamps.win, home: lamps.home, ...(opt.defines?.HOLES ? { holeA: holes.a, holeB: holes.b } : {}) });
+  const u = uni({ ...(opt.defines?.FLOOR ? { floors: opt.floors } : {}), ...(opt.defines?.PEEK ? { peek: opt.peek } : {}), ...(opt.defines?.MIRAGE ? { going: { value: 0 } } : {}), glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 }, ...lampUni, winK: lamps.win, home: lamps.home, ...(opt.defines?.HOLES ? { holeA: holes.a, holeB: holes.b } : {}) });
   const m = new THREE.ShaderMaterial({
-    uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true, defines: { ...(opt.defines || {}) },
+    uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true, defines: { BOUNCE: '1.', SHADE: '1.', ...(opt.defines || {}) },
     vertexShader: `
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -203,6 +206,9 @@ bool gone(vec3 p){ for (int i = 0; i < HOLES; i++) { vec3 d = p - holeA[i].xyz; 
 #ifdef MIRAGE
 uniform float going;
 #endif
+#ifdef PEEK
+uniform vec3 peek;
+#endif
 void main(){
 #ifdef HOLES
   if (gone(vW)) discard;
@@ -213,6 +219,12 @@ void main(){
 #ifdef NEAR
   vec3 off = vW - normalize(vN) * .24 - cameraPosition; float clear = smoothstep(1.25 * float(NEAR), 1.95 * float(NEAR), length(vec2(length(off.xz), max(0., abs(off.y) - 5.2 / float(NEAR) + 2.6)))); if (clear < .12) discard;      /* measured from the middle of the trunk, so that it goes all in one piece */                                 // too close to the lens to be anything but in the way
 #endif
+#ifdef PEEK
+#ifndef NEAR
+  float clear = 1.;
+#endif
+  { vec3 a = peek - cameraPosition, b = vW - cameraPosition; float L = max(.01, length(a)), t = dot(b, a) / (L * L), u = clamp(t, 0., 1.), d = length(b - a * u), r = mix(.42, float(PEEK), u); clear = min(clear, max(smoothstep(r * .72, r, d), smoothstep(.86, .97, t))); if (clear < .12) discard; }      /* a forest is no use if you lose her in it: whatever is between you and her parts */
+#endif
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); vec3 an = abs(n); vec2 q = an.y > .62 ? vW.xz : an.x > an.z ? vW.zy : vW.xy;
   vec3 b1 = texture2D(brush, q * .115).rgb - .5; vec3 b2 = texture2D(brush, q.yx * .43 + .31).rgb - .5; float big = b1.r, dry = b2.g, tooth = b2.b;
 #ifdef FLOOR
@@ -221,15 +233,19 @@ void main(){
   vec3 alb = vC.rgb;
 #endif
   alb *= 1. + big * .42 + dry * .20 + tooth * .10; alb *= mix(vec3(.95, .99, 1.07), vec3(1.05, 1., .93), clamp(.5 + big * 1.6, 0., 1.));      // strokes shift warm and cool, not only light and dark
-  float sh = softShadow(vec2(big, dry) * .0035, 0.); float ndl = dot(n, sunDir) + vSway * .15; float lit = smoothstep(-.02, .30, ndl + big * .45 + dry * .22) * sh;
-  vec3 amb = mix(ground, sky, n.y * .5 + .5) * (1. + .12 * dry) + sunCol * vec3(.19, .162, .150) * (1. - lit) * (1. - .55 * n.y) * (1. - .75 * night); vec3 col = alb * (amb + sunCol * lit);      // a sunlit street throws some of it back: shade in a bright place is never dark
+  float sh = softShadow(vec2(big, dry) * .0035, 0.); float ndl = dot(n, sunDir) + vSway * .15;
+#ifdef SHEER
+  { float thru = smoothstep(.05, .5, -ndl); ndl = max(ndl, -ndl * .80); alb = mix(alb, alb * vec3(1.18, 1.30, .55) + vec3(.02, .05, .0), thru); }      /* a leaf with a lamp behind it */
+#endif
+  float lit = smoothstep(-.02, .30, ndl + big * .45 + dry * .22) * sh;
+  vec3 amb = mix(ground, sky, n.y * .5 + .5) * SHADE * (1. + .12 * dry) + sunCol * vec3(.19, .162, .150) * (1. - lit) * (1. - .55 * n.y) * (1. - .75 * night) * BOUNCE; vec3 col = alb * (amb + sunCol * lit);      // a sunlit street throws some of it back: shade in a bright place is never dark
   col += alb * sky * .22 * smoothstep(.25, .0, abs(lit - .5)) ;                                                                                    // a wet edge where light meets shade
   float mn = smoothstep(.4, 1., night); float dye = (max(vC.r, max(vC.g, vC.b)) - min(vC.r, min(vC.g, vC.b))) / max(.05, max(vC.r, max(vC.g, vC.b))); dye *= 1. - smoothstep(.50, .62, vC.g / max(.02, vC.r)) * step(vC.g, vC.r); col = mix(col, dot(col, vec3(.25, .60, .15)) * vec3(.26, .74, 2.35), (.90 - .50 * smoothstep(.48, .92, dye)) * mn);      // by moonlight a pale wall, or a dune, is as blue as the sky; what has been dyed or has leaves keeps a little of itself
   float w = vC.a * smoothstep(.15, .9, night) * lampLit(vW); w = mix(w, w * w * 1.15, mn); col += alb * mix(warm, vec3(1., .66, .20), mn) * w * (1.25 + .5 * big);                             // and a lamp is a pool you walk through, not a wash over the wall
   vec3 dl = lampPos - vW; float L = length(dl); float near = lampK * (.35 + .65 * max(0., dot(n, dl / L))) / (1. + L * L * .16) * smoothstep(11., 3., L); col += alb * starCol * near * 1.15; col += alb * starCol * lampK * .55 * lampSpots(vW, n) * step(.25, n.y);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.4 + .6 * max(0., dot(n, ds / Ls))) / (1. + Ls * Ls * .10) * 2.2 * smoothstep(24., 5., Ls);
   col += alb * vec3(1., .86, .55) * beam(vW) * (.16 + .46 * max(0., dot(n, normalize(beamPos - vW))));      // it picks out the walls that face it, and leaves the night where it was
-  col += alb * glowAt(vW, n, 0.) * (1. + .5 * big);
+  col += alb * glowAt(vW, n, 0.) * (1. + .5 * big); col += alb * vec3(1., .66, .30) * magic(vW, n) * (1. + .3 * big);
   FIRELIGHT
   float g = vGlow * smoothstep(.2, .75, night);
 #ifdef TINTED
@@ -238,11 +254,11 @@ void main(){
   col = mix(col, glowCol * (.80 + .5 * big + .25 * dry) * (.55 + .55 * vC.r + .3 * vC.g), g);
 #endif
   col = mix(col, vec3(1.), flash); gl_FragColor = vec4(air(col, vW), 1.);
-#ifdef NEAR
+#if defined(NEAR) || defined(PEEK)
   gl_FragColor.a = clear;
 #endif
   #include <colorspace_fragment>
-}`.replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') }); if (opt.defines?.NEAR) m.alphaToCoverage = true;
+}`.replace('FIRELIGHT', opt.defines?.FIRES ? FIRELIGHT : '') }); if (opt.defines?.NEAR || opt.defines?.PEEK) m.alphaToCoverage = true;
   return m;
 }
 
@@ -312,7 +328,7 @@ void main(){
 }
 
 export function cel(opt = {}) {
-  const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
+  const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, own: { value: opt.own ?? 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
   return new THREE.ShaderMaterial({
     uniforms: u, lights: true, vertexColors: true, side: opt.side ?? THREE.FrontSide, shadowSide: opt.shadowSide ?? null, defines: { ...(opt.defines || {}) }, alphaToCoverage: !!opt.defines?.NEAR,
     vertexShader: `
@@ -338,7 +354,7 @@ void main(){ vX = position.x;
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 ${COMMON}${CLEAN}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
-uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
+uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks, own; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
 void main(){
 #ifdef NEAR
   float clear = smoothstep(.55 * float(NEAR), float(NEAR), length(vW - cameraPosition)); if (clear < .12) discard;
@@ -348,6 +364,7 @@ void main(){
   WITHINSIDE
   vec3 lightT = sunCol + mix(ground, sky, .75) * .85, shadeT = mix(ground, sky, .66) * 1.42; vec3 col = alb * mix(shadeT, lightT, l * (.35 + .65 * sh));
   THIN
+  if (own > .001) col = max(col, alb * vec3(1.16, .94, .70) * (.62 + .38 * l) * own) + alb * vec3(.16, .08, .02) * own * pow(1. - max(0., dot(n, normalize(cameraPosition - vW))), 2.);      // he doesn't need a light on him. He is one
   float w = smoothstep(.15, .9, night); vec3 dl = lampPos - vW; float L = length(dl); float k = lampK / (1. + L * L * .10) * smoothstep(12., 3., L); float ll = smoothstep(.0, .06, dot(n, dl / L) + .15); col += alb * starCol * k * (.35 + 1.0 * ll);
   vec3 ds = starPos - vW; float Ls = length(ds); col += alb * starCol * starK * (.3 + .9 * smoothstep(0., .06, dot(n, ds / Ls) + .1)) / (1. + Ls * Ls * .10) * 1.6 * smoothstep(24., 5., Ls); col += alb * vec3(1., .86, .55) * beam(vW) * (.2 + .4 * max(0., dot(n, normalize(beamPos - vW)))); col += alb * warm * w * TOWN;
   col = mix(col, mix(mix(vec3(1.25, .80, .30), vec3(1.0, .58, .17), soft), mix(vec3(1.25, 1.08, .72), vec3(1.02, .86, .48), soft), smoothstep(-.2, .8, dot(n, normalize(cameraPosition - vW)))) * mix(vec3(1.), vec3(1.55, .88, .52), under.x), lit * step(.5, vUv.y) * (1. - hasFace));                // a lamp's own glass; and the sea takes the gold out of it unless there's more to begin with
