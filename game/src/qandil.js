@@ -15,13 +15,14 @@ export class Qandil {
   feel(s, pop = 0) { const was = this.want; this.want = s; if (pop) this.sv += pop; if (abs(s - was) > .12) { const { sound } = this.G; s > was ? sound.tone('sine', 150, 90 + 170 / s, .34, .10) : sound.tone('sine', 420, 760, .20, .05); } return this; }
   act(a) { this.p.act = a; return this; }
   // walk there (inside whatever he's in)
-  go(x, z, o = {}) { return new Promise(ok => { this.path = { x, z, v: o.v || 1.5, yaw: o.yaw, act: o.act, ok }; this.p.act = 'idle'; }); }
-  put(x, z, yaw = this.yaw, y) { this.pos.set(x, y ?? (this.floor ? this.floor(x, z) : this.pos.y), z); this.yaw = yaw; this.path = null; this.last.copy(this.pos); return this; }
+  go(x, z, o = {}) { return new Promise(ok => { this.path = { x, z, v: o.v || 1.5, yaw: o.yaw, act: o.act, ok }; this.turnTo = undefined; this.p.act = 'idle'; }); }
+  put(x, z, yaw = this.yaw, y) { this.pos.set(x, y ?? (this.floor ? this.floor(x, z) : this.pos.y), z); this.yaw = yaw; this.path = null; this.turnTo = undefined; this.last.copy(this.pos); return this; }
   // look: somebody's place in his own frame, or null
-  look(q) { this.face = q; return this; }
+  look(q) { this.face = q; if (q) this.turnTo = undefined; return this; }
   tick(dt, ink = 1) {
     const { p, pos } = this, h = min(dt, .05); this.sv += ((this.want - this.size) * 120 - this.sv * 11) * h; this.size = max(.15, this.size + this.sv * h); this.glowK = damp(this.glowK, this.glow * (.8 + .2 * min(2, this.size)), 3, dt); let sp = 0;
-    if (this.path) { const q = this.path, dx = q.x - pos.x, dz = q.z - pos.z, d = hypot(dx, dz); if (d < .07) { this.path = null; if (q.yaw !== undefined) this.turnTo = q.yaw; if (q.act) p.act = q.act; q.ok(); } else { sp = min(q.v, .4 + d * 2.4); this.yaw = dampAng(this.yaw, atan2(dx, dz), 9, dt); pos.x += dx / d * min(d, sp * dt); pos.z += dz / d * min(d, sp * dt); } }
+    if (this.path) { const q = this.path, dx = q.x - pos.x, dz = q.z - pos.z, d = hypot(dx, dz); if (d < .07) { this.path = null; this.turnTo = q.yaw; if (q.act) p.act = q.act; q.ok(); } else { sp = min(q.v, .4 + d * 2.4); this.yaw = dampAng(this.yaw, atan2(dx, dz), 9, dt); pos.x += dx / d * min(d, sp * dt); pos.z += dz / d * min(d, sp * dt); } }
+    else if (this.turnTo !== undefined) this.yaw = dampAng(this.yaw, this.turnTo, 6, dt);
     else if (this.face) { const f = typeof this.face === 'function' ? this.face() : this.face; if (f) this.yaw = dampAng(this.yaw, atan2(f.x - pos.x, f.z - pos.z), 4, dt); }
     this.liftK = damp(this.liftK, this.lift, 4, dt); if (this.floor) pos.y = damp(pos.y, this.floor(pos.x, pos.z) + this.liftK + (this.liftK > .05 ? .06 * sin(p.t * 2.1) : 0), 22, dt);
     p.speed = sp / max(.5, this.size); p.yaw = this.yaw; this.root.rotation.y = this.yaw; this.root.scale.setScalar(this.size * (this.k || 1)); p.tick(dt); for (const m of this.mats) if (m.uniforms.own) m.uniforms.own.value = this.glowK; for (const m of this.lines) if (m.uniforms.width) m.uniforms.width.value = ink;
