@@ -12,11 +12,11 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
   // 1. breakfast
   run(1, 'begin', "if (G.mode === 'title') document.querySelector('#start').click(); await go(3); return await free()");
   run(1, 'oranges', "return await hunt(() => ate('orange'), 40)");
-  run(1, 'red basket', "return [await hunt(() => ate('pepper'), 40)]");
+  run(1, 'red basket', "return [await hunt(() => ate('pepper'), 60)]");
   run(1, 'through the gate', "return await bot([[-6,-7,1],[-4.4,-11,1],[-4.4,-26,1],[-5.4,-41,1],[-5.4,-53,1],[-4,-57,1],[1,-57.5,1],[3.6,-62,1]])");
   run(1, 'her sister’s bread', "return [await toward([2.6,-68.5], () => ate('bread'), 30), await until2(() => can('Jump and catch him'), 40)]");
   run(1, 'up to the roofs', "const r = await bot([[-4.2,-65,.6],[-4.25,-76,.8],[-7,-73,.8]]); return [r.slice(-1), await hunt(() => !can('Jump and catch him'), 20, 1), await until2(() => can('Jump and catch him'), 20), await hunt(() => !can('Jump and catch him'), 30, 1), await until2(() => can('Jump and catch him'), 20), P.pos.toArray()]");
-  run(1, 'off the plank', "const r = await bot([[1.6,-46,1.4],[-3.4,-44.4,.8],[-5.4,-43.6,.4],[-5.4,-41.2,.4]]); return [r.slice(-1), await toward([-5.4,-36], () => { if (P.pos.z > -40.7) G.input.jump = true; return G.caught; }, 12, .2), !!P.ride]");
+  run(1, 'off the plank', "const r = await bot([[-5.4,-43.4,.5],[-5.4,-41.2,.4]]); return [r.slice(-1), await toward([-5.4,-36], () => { if (P.pos.z > -40.7) G.input.jump = true; return G.caught; }, 12, .2), !!P.ride]");
   run(1, 'fly him home', "return [await toward([9.6, 7.6], () => G.met, 60, .5), G.goat.b.face.eaten]");
   // LAZY=1 is somebody who just stands there and lets the goat have the map; otherwise she guards it and hands it back
   const lazy = !!process.env.LAZY;

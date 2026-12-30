@@ -15,7 +15,7 @@ export class Crowd {
     const { G } = this, P = G.player, L = G.folk?.list, A = G.in?.at && G.visits?.at; this.t += dt; this.out.length = 0; if (!L) return;
     if (A) { if (!P.frozen) for (const q of A.cast) { const R = q.R; if (R && !R.wing && !q.hidden) this.one(q, R.x, R.y, R.z); } }
     else if (P.ground === G.W.ground && !P.frozen) for (const n in L) { const q = L[n]; if (q.hidden || q.L?.in || q.inside) continue; if (n === 'camel') { if (hypot(q.x - P.pos.x, q.z - P.pos.z) < 4) for (const f of [-.45, .1, .65]) this.add(q, q.x + sin(q.yaw) * f, q.y, q.z + cos(q.yaw) * f, .42 + (P.ride ? .4 : .2), 2); continue; } this.one(q, q.x, q.y, q.z); }
-    if (G.goat.mode === 'follow') this.him(A ? A.cast.filter(q => q.R && !q.R.wing && !q.hidden) : P.ground === G.W.ground ? Object.values(L).filter(q => !q.hidden && !q.L?.in && !q.inside) : []); else G.goat.folk = null;
+    if (G.goat.mode === 'follow' || G.goat.mode === 'wild') this.him(A ? A.cast.filter(q => q.R && !q.R.wing && !q.hidden) : P.ground === G.W.ground ? Object.values(L).filter(q => !q.hidden && !q.L?.in && !q.inside) : []); else G.goat.folk = null;
     // pushing, and not getting anywhere: they let you through
     const I = G.input, wants = !P.locked && (hypot(I.mx, I.my) > .3 || P.auto?.sp > .4), went = hypot(P.pos.x - this.x, P.pos.z - this.z) / max(dt, .001); this.x = P.pos.x; this.z = P.pos.z; this.v = damp(this.v || 0, went, 9, dt); const m = P.met; if (m) this.on = this.t;
     this.jam = wants && this.v < 1 && this.t - this.on < .15 ? this.jam + dt : max(0, this.jam - dt); if (this.jam > .35) { this.jam = 0; this.by = .9; } this.by = max(0, (this.by || 0) - dt); P.room = damp(P.room ?? 1, this.by ? .2 : 1, this.by ? 12 : 3, dt); P.folk = this.out.length ? this.out : null;

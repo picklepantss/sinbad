@@ -59,7 +59,8 @@ it the Pocket, because things go in and don't come out. Twelve people live there
   never further than one rooftop away.
 - **By day** the goat runs through it with a red pepper inside him, and leaves smoking hoofprints. He
   finds the lightest bread in Port Marjan, floats up past the washing with hiccups, and you go after him
-  over the roofs. You catch him by jumping off the end of the plank above the gate.
+  over the roofs. Twice you get him by the back legs and he carries you a roof further on; the third time you
+  jump off the end of the plank above the gate, and land on him.
 - **By night** the gate is shut, with the gatekeeper on the outside of it. A baby has not slept for four
   nights, so nobody is allowed to make a sound. Get in however you like: a rope and a red rag show where
   children have always climbed. Then make a noise. Any noise.
@@ -189,7 +190,7 @@ old Jiddo has been It for sixty-six years). Lamps coming down the hill. The tree
 - **A busy place needs people with nothing much to do there.** Everybody had a trade, so at market hour the stalls had sellers and
   no customers. Now some of them come out to shop, and the bread makes them stand about together with time to talk.
 - **People take up room.** You slip round them, they give a little, and if you were running they have something to say about it.
-  If there really is no other way past, they let you squeeze by. (The goat hasn't learned this yet.)
+  If there really is no other way past, they let you squeeze by. (So has the goat, now: he goes round them.)
 - **Hands go to places, not to angles.** Your own hip, your own heart, your own mouth. Everybody here has a different body, and the
   same three numbers that put the glass to one person's lips held it up behind another one's ear.
 - **Never ask a thumb to let go.** Somebody who holds "forward" the whole way through a door should end up beside the person
@@ -298,6 +299,17 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
   a second. `python3 repack.py` packs every one afresh without rebuilding any; `node plain.mjs in.glb out.glb` writes one
   out in full, for tools that can't read them packed. After either, or after building anything, run `python3 sizes.py`.
 - `art/paint.py` paints the skies and brush textures. No image-generating AI anywhere.
+
+## How the goat feels
+He's the heart of it, so he's allowed to be a lot of work. What went wrong, and what we hold on to now:
+- **A hoof that's on the ground stays there.** He used to be a rocking horse on ice: legs swinging to a rhythm while the
+  ground went by underneath. Now every hoof picks a spot, comes down on it and holds on to it until it's picked up again
+  (`gait.js`), and the body goes where the hooves let it. He has a walk, a trot and a gallop, and a back that bends.
+- **He can't turn on the spot at a run.** Neither can he stop dead. On his back you steer his nose, not a point on the floor.
+- **Nobody is moved without being seen to move.** You jump on, you hop off, you push past him and he says something about it.
+- **He should be a person to catch.** He looks at you, lets you get close, and goes. He dodges one way after leaning the
+  other. Every miss tires him a bit, and when he's blown he stands there puffing, so everybody gets him in the end.
+- **You catch him by doing something**, a dive, and then he's got you: he can smell the next thing and you're coming too.
 - `game/` is a plain Three.js page: no bundler, files you can read.
 - Music and sound are played live by the page (plucked oud, reed flute, frame drum), our own tunes.
 
