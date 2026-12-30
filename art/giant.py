@@ -128,7 +128,7 @@ def ankle(P, N):
 def lid(g, up, k):
     """Half of a very large eyelid, shut. It turns round the middle of the eye. k: 1 his left, -1 his right"""
     r, A = RE + (.24 if up else .16), 1.38; e = lambda a: .36 - .26 * (a / .98) ** 2 if abs(a) < 1.0 else .36 - .26 * (1 / .98) ** 2 - .30 * (abs(a) - 1.0); n, m = 26, 9
-    def f(u, v): a = -A + 2 * A * u; q = e(a); b = -1.25 + (q + 1.25) * v if up else 1.15 + (q - .02 - 1.15) * v; return B(H(np.array(EYE) * [k, 1, 1] + [r * math.sin(a), r * math.cos(a) * math.cos(b), r * math.cos(a) * math.sin(b)]))
+    def f(u, v): a = (-A + 2 * A * u) * (-1 if up else 1); q = e(a); b = -1.25 + (q + 1.25) * v if up else 1.15 + (q - .02 - 1.15) * v; return B(H(np.array(EYE) * [k, 1, 1] + [r * math.sin(a), r * math.cos(a) * math.cos(b), r * math.cos(a) * math.sin(b)]))
     g.grid(f, n, m, lambda u, v: mix(SKIN, ROSY, .30 + .25 * v) * (1 - .10 * float(smooth(.8, 1, v))), both=True, var=0, blotch=.02)
     if not up: return
     E = [(-.98 + 1.96 * u) for u in np.linspace(0, 1, 15)]; g.tube([B(H(np.array(EYE) * [k, 1, 1] + [(r + .05) * math.sin(a), (r + .05) * math.cos(a) * math.cos(e(a)), (r + .05) * math.cos(a) * math.sin(e(a))])) for a in E], [.10 + .26 * math.cos(a * 1.35) for a in E], LASH, 6, var=0)

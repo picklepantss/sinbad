@@ -67,7 +67,7 @@ def bolster(g, x, y, z, h=1.5, r=.24, k=0):
     a, b = WOOL[k % 5]; n = 5; prof, cs = [], []
     for i in range(n): t0, t1 = h * i / n, h * (i + 1) / n; prof += [(r * .84, t0 + .02), (r, (t0 + t1) / 2), (r * .84, t1 - .02)]; cs += [(a if i % 2 else b) * .86, a if i % 2 else b, (a if i % 2 else b) * .86]
     g.lathe([(r * .3, 0)] + prof + [(r * .3, h + .02)], np.array([a * .8] + cs + [a]), 9, (x, y, z)); [g.lathe([(r * .92, q), (r * 1.02, q + .03), (r * .92, q + .06)], WOOD, 9, (x, y, z)) for q in (h * .27, h * .70)]; g.colbox((x, y, z + h / 2), (r * 1.7, r * 1.7, h))
-def cosy(g, prof, k, seg=18, bob=.2):
+def cosy(g, prof, k, seg=18, bob=.38):
     """Knitted. prof: (r, z) from the hem up."""
     a, b = WOOL[k % 5]; P, cs = [], []
     for i, ((r0, z0), (r1, z1)) in enumerate(zip(prof[:-1], prof[1:])):

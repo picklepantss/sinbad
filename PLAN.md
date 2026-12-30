@@ -110,7 +110,26 @@ What it taught us:
 - When everybody wants something from somebody, the kind thing is to want nothing. That's playable: sit down.
 - If a crowd looks at something, a face needs somewhere to look too. Half of making thirty people feel alive was their eyes.
 
-The next four are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
+## Voyage four: "The City That Whispers"
+
+The carpet in the market pulls at its post every evening. So you let it go where it wants, and that's a city where nobody has raised their voice for nineteen years.
+
+1. **Boats.** Far out at sea, families are shouting at each other about salt. They can't do it at home.
+2. **Slippers.** Everybody whispers, because of who they're standing on. If something goes *clink*, you're furniture.
+3. **Out of bed.** Three children, one rule, a street with a man in it who listens for a living, and a goat with three socks and a hoof.
+4. **The square and the well.** Dust sheets that walk when nobody's counting them. The goat eats an echo.
+5. **The gate, the hill, the nose.** You give the echo back where it does the most good. Then grass, a chin, a sneeze that somebody holds, and a spring that isn't one.
+6. **The ear.** You breathe in for as long as you dare, and shout. It doesn't work. So you ask him nicely.
+7. **Good morning.** He's been lying still so as not to wake *them*.
+8. **Bells.** The goat has the loose end of a hat, and you have a flying carpet.
+
+What it taught us:
+- One rule, used five ways, is a whole episode. Hold still when it goes *clink*: frightening, then funny, then a tool, then a game, and in the end everybody shouts *Furniture!* for joy.
+- The joke and the sad thing can be the same fact. Two lots of people were being considerate at each other for nineteen years.
+- When somebody says the line that matters, show their face. The first time through, half of ours were said by the backs of heads.
+- A picture that only ends when you push the stick needs to end by itself too. Somebody polite will wait for ever.
+
+The next three are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
 
 ## After the voyage: a town that gets on without you
 The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { wait } from './stage.js';
 const { hypot, max, ceil } = Math, v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export class Troupe {
-  constructor(G) { Object.assign(this, { G, on: [], lent: new Set(), own: [], saying: null }); }
+  constructor(G) { Object.assign(this, { G, on: [], lent: new Set(), own: [], saying: null }); G.troupe = this; }
   tick(dt) { for (const f of [...this.on]) f(dt); }
   get tall() { return this.G.camera.aspect < 1; }
   get quiet() { return !this.G.chatting && !this.G.scripted && !this.G.player.locked; }
@@ -34,5 +34,5 @@ export class Troupe {
     const q = this.who(n), L = q.L, p = this.trail([[q.x, q.z], ...pts]), [x, z] = pts[pts.length - 1]; q.sits = false; q.asleep = 0; q.hidden = false; L.to = { x, z, y: this.floor(x, z), yaw }; L.side = side; L.rush = 1; L.gait = gait; L.wait = late; L.v = 0; q.p.act = 'idle'; q.there = 0; L.legs = [{ k: 'walk', p, s: 0, k2: v / L.pace }, { k: 'do', t: 0, act, secs: 1e9, yaw, first: () => { q.there = 1; q.base = act; then?.(q); } }]; return q;
   }
   // everybody home
-  done() { const { G } = this; for (const n of this.lent) { const q = this.who(n); if (q.light) G.life.lights.drop(q); q.lines = null; q.r = q.r0 ?? q.r; q.mien = null; q.p.over = null; q.p.lookAt = q.stare = q.with = null; Object.assign(q.L, { far: 0, rush: 0, gait: null, side: 0, held: 0 }); } for (const o of this.own) G.unthing(o); this.lent.clear(); this.own = []; this.on = []; this.hush(); }
+  done() { const { G } = this; for (const n of this.lent) { const q = this.who(n); if (q.light) G.life.lights.drop(q); q.lines = null; q.r = q.r0 ?? q.r; q.mien = null; q.p.over = null; q.p.lookAt = q.stare = q.with = null; Object.assign(q.L, { far: 0, rush: 0, gait: null, side: 0, held: 0 }); } for (const o of this.own) G.unthing(o); this.lent.clear(); this.own = []; this.on = []; this.hush(); if (G.troupe === this) G.troupe = null; }
 }

@@ -36,14 +36,18 @@ Made. It's described in [PLAN.md](PLAN.md). What came out differently from the f
 
 **Begins:** the carpet from the market is restless at sunset.
 
-- You fly there at dusk. The streets are padded, the bells are stuffed with wool, and everybody whispers, because there's a giant asleep under them. His profile *is* the skyline.
-- Three children sneak out of their windows and fall in behind you, in a line. This is the sneaking episode: waiting, signalling, holding a gate for each other, over the wall and through the laundry.
-- The goat eats an echo. After that you can put a bleat wherever you like, and the hush-guards go and look at it.
-- You reach his ear, and **you shout.**
-- He's been awake for years. He's been lying still so as not to disturb *them*.
-- The noise comes back to the city all at once.
+Made. Ten parts, about sixteen minutes if you listen to everybody and twelve if you don't.
 
-**Afterwards** there's a new hill beyond our dunes, with a nose, and his feet in the sea. The lamp was with him.
+- Out on the water you pass four boats full of people shouting at each other about nothing. They come out to sea to do it.
+- Slippers for you, socks for the goat. If anything goes *clink*, everybody holds still and is furniture. Tamra is a teapot. That's the one rule, and you use it all night.
+- Three children: Nagham, who has a drum she's never heard; Nadim, who can't sneeze; Hams, who is small and says what he thinks. Over the roofs, past a man who listens for a living, across the square under dust sheets while somebody counts them.
+- The goat eats an echo out of the well. It's nineteen years old and it says *good morning*. He gives it back when he's asked to say aah.
+- Up through the grass, over the chin, past a sneeze, to a spring that tastes of salt. **It isn't a spring.**
+- In his ear you breathe in for as long as you dare. The first time it goes in at one ear and out at the *other*. So you ask him quietly, and he says yes. He's awake.
+- He's been lying still so as not to wake *them*. Warda, who said good morning on the first day and never spoke again, says it again.
+- Then the goat pulls the hats off the bells by a loose thread, from a flying carpet.
+
+**Afterwards** he lives in our bay, with his feet in the sea. At sunrise he says good morning, and the street says it back. His name is Mishmish, which is Apricot. The lamp was in his hand: somebody your size put it there, the night he lay down.
 
 ## 5. The Captain Who Wasn't Lost · القبطان الذي لم يَضِع
 
@@ -89,7 +93,7 @@ Then the names, and after that the town is yours for as long as you like. If the
 - It exports `invite(G)`, which says where in the town it begins (`at`, `label`, `says`, `hint`, `tick`), and `parts`, a list of `async (G, resumed) => …`. Each part has to be able to set itself up from nothing, because that's how you stop in the middle and carry on tomorrow. The first one gives back the controls (`G.lock(true)` came before it) and opens the iris.
 - `troupe.js` borrows people from their evening. `put` stands them somewhere, `walk` sends them, `chat` lets them talk while everybody goes on walking, `each` runs every frame until you call what it returns, `when` does something once. `done` gives them back.
 - End with `season.home(n, lines, …)`, which lights the lamp.
-- `?ch=9` starts episode two, `?ch=10` episode three, and so on. `&part=2` begins at the third part, `&manual` lets a script turn the clock.
+- `?ch=9` starts episode two, `?ch=10` episode three, and so on. Write the steps for `tests/tale.cjs` as you go (`tests/tale4.js` is the pattern) and look at the strip of pictures: nothing else shows so quickly that somebody has their back to you. `&part=2` begins at the third part, `&manual` lets a script turn the clock.
 - Things that stand between the lens and what matters can be made to melt: `defines: { NEAR: 2 }` in `paint.js`, within two metres.
 - A camera has to look for room before it stands anywhere: `roomy` in `stalls.js` tries a few directions and takes the freest. Check every picture in an upright phone shape as well.
 
@@ -113,4 +117,4 @@ Then the names, and after that the town is yours for as long as you like. If the
 **Not tried**
 - A real phone. Everything has only been played on a computer, and in a window the shape of a phone.
 - Nobody has *listened*. The sound has been measured, not heard.
-- `tests/play.cjs` stops after the first voyage. Episodes two and three were played through by other scripts, a part at a time and in long stretches, wide and upright, once with a player who does everything and once with one who never touches anything.
+- `tests/play.cjs` stops after the first voyage. Episode four has `tests/tale.cjs`, which could play the others too if somebody wrote down the steps. Episodes two and three were played through by other scripts, a part at a time and in long stretches, wide and upright, once with a player who does everything and once with one who never touches anything.
