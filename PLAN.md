@@ -129,7 +129,26 @@ What it taught us:
 - When somebody says the line that matters, show their face. The first time through, half of ours were said by the backs of heads.
 - A picture that only ends when you push the stick needs to end by itself too. Somebody polite will wait for ever.
 
-The next three are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
+## Voyage five: "The Captain Who Wasn't Lost"
+
+There's a keel track in the sand, and it goes to a ship that has been sailing through the desert for forty years. Nobody's told the captain.
+
+1. **The track.** Bottles with letters in them, a barrel with feet, and a cook who is also a gull.
+2. **Making waves.** Mawja does the sea by shaking chickpeas in a sieve. You've heard the real one, so show her: it breathes.
+3. **The storm.** Run to whichever side is up. You're what tips the ship.
+4. **Below.** Four thousand charts of the same hill, and a captain who sits up at night. The goat eats the compass.
+5. **Stuck to a goat.** Pots, then a kettle, then three anchors, and the ship's on the other end of them. The captain comes up on deck and it isn't blue. He plays the sea on the sieve himself, very well. Then he asks a goat the way.
+6. **Over that.** You haul her up the hill he's been going round. He asks what everything is. "It's *marvellous.* People just *tell* you."
+7. **The top, and down.** Everybody to the front. Then you've got the tiller, and it's a dune, and then it's the sea.
+8. **The compass** comes back up that night, and it still doesn't point north.
+
+What it taught us:
+- Everybody in it knows, and nobody says. That's the whole comedy, and also why it hurts a bit when he says he did wonder about the camels.
+- The big moment had to wait for the small one. The ship can only go over the hill after somebody's said "Which *way?*"
+- A camera that's outside looking in through a hole makes a porthole of everything. Go up and look over the edge.
+- When you're the one doing it, you go in front and everybody else runs behind you.
+
+The next two are written down in [SEASON.md](SEASON.md) and not built yet. That page gives away every ending.
 
 ## After the voyage: a town that gets on without you
 The light is lit, you go to bed, and in the morning everybody has things to do. This part has no ending and nothing to win.

@@ -1,7 +1,7 @@
 """The Lentil, a trading dhow, a skiff, the tea raft and the sea arch."""
 from kit import *
 S = __import__('tempfile').gettempdir() + '/'
-def hull(g, L, B, D, col, inner, rim, bow=.55, stern=.3, n=26, m=9, fat=.62, z0=0., stripe=None, transom=0.):
+def hull(g, L, B, D, col, inner, rim, bow=.55, stern=.3, n=26, m=9, fat=.62, z0=0., stripe=None, transom=0., post=1.):
     """A planked shell. Bow looks south (-y). Returns the rim's outline function."""
     def f(u, v, k=1.):
         y = (u - .5) * -L; q = abs(2 * u - 1); wdt = B / 2 * max(1e-3, 1 - q ** (2.6 if u > .5 else 3.2)) ** fat; wdt = max(wdt, transom * B / 2 * (1 - u) * 2 * (u < .5)); a = v * math.pi / 2; sheer = (bow * max(0, 2 * u - 1) ** 2.2 + stern * max(0, 1 - 2 * u) ** 2.4); depth = D * (1 - .55 * q ** 3)
@@ -13,7 +13,7 @@ def hull(g, L, B, D, col, inner, rim, bow=.55, stern=.3, n=26, m=9, fat=.62, z0=
         if s < 0: g.grid(sk, n, m, cl); g.grid(lambda u, v: si(1 - u, v), n, m, inner)
         else: g.grid(lambda u, v: sk(1 - u, v), n, m, lambda u, v: cl(1 - u, v)); g.grid(si, n, m, inner)
         g.tube([[s * f(u, 1)[0], f(u, 1)[1], f(u, 1)[2] + .02] for u in np.linspace(0.0, 1.0, n + 1)], .055 * (L / 5) ** .5, rim, 6)
-    for u, sg in ((0., 1), (1., -1)): g.tube([(0, f(u, v)[1] + sg * .002 * L, f(u, v)[2] + (.05 * L / 5 if v > .97 else 0)) for v in np.linspace(0, 1, 9)], .0085 * L if L > 10 else .012 * L, mix(col, DARKW, .25), 7)              # stem and sternpost
+    for u, sg in ((0., 1), (1., -1)): g.tube([(0, f(u, v)[1] + sg * .002 * L, f(u, v)[2] + (.05 * L / 5 if v > .97 else 0)) for v in np.linspace(0, post if u == 0 else 1, 9)], .0085 * L if L > 10 else .012 * L, mix(col, DARKW, .25), 7)              # stem and sternpost
     return f
 def lateen(g, mast, yard_a, yard_b, tack, col, patches=(), stripes=None, nu=16, belly=.8):
     """A three-cornered sail hung from a long slanting yard; the third corner is `tack`."""

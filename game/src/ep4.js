@@ -159,7 +159,7 @@ async function bed(G) {
   // the sky goes over
   shot([m[0] - 1.9, m[1] + .42, m[2] + .4], [m[0] + 6, m[1] + 3.4, m[2] - 5], null, null, 5, tall() ? 78 : 62); S.till = 22.6; S.rate = 1.05; await over(3.4, q => { sky.t.value = -.62 * smooth(0, 1, q); }); tamra.face.set('sleep'); S.hour = S.till;
 }
-const press = (label, near, r = 2.4, o = {}) => new Promise(ok => { const q = thing({ label, near, r, pri: 2, when: () => S.G.player.grounded && !S.G.player.ride, go: () => { S.un(q); ok(); }, ...o }); });
+const press = (label, near, r = 2.4, o = {}) => new Promise(ok => { const q = thing({ label, near, r, pri: 2, when: () => S.G.player.grounded || S.G.player.ride, go: async () => { S.un(q); if (S.G.player.ride) { S.G.dismount(); await wait(.12); } ok(); }, ...o }); });
 // both of them in bed, more or less
 function lie(G) { const { him } = S, { player: P, goat, tamra } = G, m = him.h.bed2, g = him.h.bed3; P.unride?.(); P.frozen = true; P.place(him.ground, m[0], m[2], m[3], m[1] + .14); P.pos.y = m[1] + .14; P.sync(); tamra.act = 'sleep'; tamra.face.set('calm'); goat.place(him.ground, g[0] + .1, g[2], g[3] - 1.2, g[1] + .14); goat.stay('lie', g[3] - 1.2); }
 const overbed = secs => { const m = S.him.h.bed2; shot([m[0] + 2.3, m[1] + 1.5, m[2] + 1.6], [m[0] - .6, m[1] + .30, m[2] - .5], [m[0] + 2.1, m[1] + 1.3, m[2] + 1.5], [m[0] - .6, m[1] + .36, m[2] - .5], secs, tall() ? 62 : 44); };

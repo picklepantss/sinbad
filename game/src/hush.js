@@ -12,7 +12,7 @@ import { SQ, RING, at } from './giant.js';
 const { PI, sin, cos, max, min, abs, hypot, atan2, random, floor } = Math, TAU = PI * 2, v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V = v3(), U = v3();
 const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), DOWN = new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), -(PI / 2 - .06));
 const arms = (T, lx, lz, el, rx = lx, rz = -lz, er = el) => { T.aLx = lx; T.aLz = lz; T.eL = el; T.aRx = rx; T.aRz = rz; T.eR = er; };
-const WHO = {
+export const WHO = {
   nagham: ['Nagham', '#ff9fb4', 1.45, { h: 1.24, face: { iris: '#5a3a24', iris2: '#c08a4a', brow: '#33262c', eye: 1.12, lash: 1, gap: .385, mouthY: -.55, browW: .95, blushK: .5 } }],
   nadim: ['Nadim', '#a9d4f0', 1.18, { h: 1.06, paunch: .17, hang: .36, face: { iris: '#3a5a6a', iris2: '#8ab0c0', brow: '#5a3527', eye: 1.08, lash: 0, gap: .39, freckles: 1, mouthY: -.60, browW: .85, blushK: .8 } }],
   hams: ['Hams', '#9fe0c4', 1.85, { h: .80, face: { iris: '#3a2418', eye: 1.28, lash: 0, gap: .40, y: -.05, mouthY: -.56, browW: .65, blushK: .8 } }],

@@ -44,7 +44,7 @@ export class Street {
   state() { return { said: this.n }; }
   floor(s) { const f = this.life.floor(s.fx, s.fz); if (!s.y) s.y = f + (s.act === 'lean' ? 0 : .47); return f; }
   // is this a moment when somebody might say something?
-  free() { const { G } = this, C = G.circle; return !G.scripted && !G.in.at && G.mode === 'walk' && !G.player.locked && !G.player.frozen && G.player.ground === G.W.ground && !C.view && !C.big?.on && !G.visits.busy; }
+  free() { const { G } = this, C = G.circle; return !G.scripted && !G.in.at && G.mode === 'walk' && !G.player.locked && !G.player.frozen && (G.player.ground === G.W.ground || G.berth?.live && G.player.ground === G.berth.ship?.ground) && !C.view && !C.big?.on && !G.visits.busy; }
   // ---------------------------------------------------------------- when is a good time to say that
   is(t, q) {
     const { G, life } = this, L = G.folk.list; let m; if ((m = /^([hnl])([<>])([\d.]+)$/.exec(t))) { const v = m[1] === 'h' ? life.h : m[1] === 'l' ? G.yard?.n || 1 : G.circle.nights; return m[2] === '<' ? v < +m[3] : v > +m[3]; }

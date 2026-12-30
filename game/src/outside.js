@@ -9,7 +9,7 @@ export class Outside {
   constructor(W, A, cut) {
     this.W = W; const P = this.P = A.outsideP, place = W.place, g = this.g = new THREE.Group(), src = this.src = {}; W.town.add(g); this.plants = []; this.palms = []; this.posts = []; this.t = 0; this.steamT = 0;
     for (const o of [...A.outside.scene.children]) {
-      if (o.name === 'outside_solid') g.add(this.solid = o);
+      if (o.name === 'outside_solid') g.add(...this.part(o, P.ship));
       else if (o.name === 'outside_eye') g.add(this.eye = o);
       else if (o.name.startsWith('x_')) src[o.name.slice(2)] = o;
       else if (o.name === 'wet') { this.water_ = o.material = wet(A.sea, P.pool); o.renderOrder = 1; g.add(o); }
@@ -21,6 +21,11 @@ export class Outside {
     { const [x, y, z, r] = P.crack, c = this.crack = new THREE.Mesh(new THREE.PlaneGeometry(1.08, .04), new THREE.MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: 0, depthWrite: false })); c.position.set(x + sin(r) * .02, y + .012, z + cos(r) * .02); c.rotation.y = r; this.leak = glow('#ffb04e', 2.6, 0); this.leak.position.set(x + sin(r) * .3, y + .06, z + cos(r) * .3); g.add(c, this.leak); }
     this.fourth = this.piece('cushion'); this.fourth.position.fromArray(P.fourth); this.fourth.rotation.y = P.fourth[3]; this.fourth.visible = false; g.add(this.fourth); this.prints = new Prints(W.low ? 200 : KEPT); g.add(this.prints.mesh);
   }
+  // the ship is solid too, but she needn't be there for ever: her part of it comes away by itself
+  part(o, [sx, , sz]) { o.updateMatrix(); const p = o.geometry.attributes.position, x = [], z = [], ix = o.geometry.index.array, A = [], B = []; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(o.matrix); x.push(V.x); z.push(V.z); } for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]]; (hypot((x[a] + x[b] + x[c]) / 3 - sx, (z[a] + z[b] + z[c]) / 3 - sz) < 10 ? B : A).push(a, b, c); }
+    return [this.solid, this.wreck] = [A, B].map(L => { const m = o.clone(); m.geometry = o.geometry.clone().setIndex(L); return m; }); }
+  // she's gone to sea; or she's back where she was, for anybody who wants to hear it again
+  parted(v) { if (!!v === !!this.gone) return; this.gone = !!v; this.ship.visible = !v; const { ground } = this.W; v ? ground.lift('wreck') : ground.lay('wreck', this.wreck); }
   piece(n) { const g = new THREE.Group(), o = this.src[n].clone(); o.material = this.W.place; o.castShadow = o.receiveShadow = true; g.add(o); return g; }
   // everything that grows is one of nine drawings, turned about. They're put down in fields, so that a field you can't see costs nothing
   plant(T) {
@@ -46,7 +51,7 @@ export class Outside {
 // ---------------------------------------------------------------- footprints
 // The last few hundred of them. Each is a dent: dark on the side the light comes from, bright on the other
 export const FOOT = 0, HOOF = 1, SLED = 2;
-class Prints {
+export class Prints {
   constructor(n) {
     this.n = n; this.i = 0; const q = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(), I = (k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }; g.setIndex(q.index); g.setAttribute('position', q.attributes.position); this.a = I('at', 4); this.b = I('how', 4); this.c = I('nm', 3); for (let i = 0; i < n; i++) this.b.array[i * 4 + 3] = -999; g.instanceCount = n; this.mesh = new THREE.Mesh(g, prints()); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1;
   }

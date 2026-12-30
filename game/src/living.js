@@ -16,6 +16,7 @@ import { Simsima } from './bird.js';
 import { Rod } from './rod.js';
 import { Sill } from './sill.js';
 import { Bay } from './bay.js';
+import { Berth } from './berth.js';
 import { Friends } from './friends.js';
 import { sea } from './sea.js';
 import { wait, until } from './stage.js';
@@ -26,10 +27,10 @@ const FIRST = [['ghali', 'cups'], ['badr', 'cups'], ['yunus', 'pots']];
 // the last.   still: the clock waits (whole: but nothing's missing).   night: the story has borrowed half of them, and will give them back
 export async function town(G, h, day = 0, o = {}) {
   G.life ??= new Life(G); await G.life.start(h, day, o); G.visits ??= new Visits(G); G.circle ??= new Circle(G); G.street ??= new Street(G); G.hours ??= new Hours(G); G.tag ??= new Tag(G); G.wander ??= new Wander(G); if (!o.night && (!o.still || o.whole)) { G.rod ??= new Rod(G); G.together ??= new Together(G); G.yard ??= new Yard(G); G.harbour ??= new Harbour(G); const n = o.shy ? 0 : G.season.lamps || 1; G.yard.stage(max(1, n)); G.harbour.stage(n); if (n > 1) Sill.on(G).then(s => s.stage(n)).catch(e => console.error(e)); }
-  G.about = dt => { G.visits.tick(dt); if (!o.night) G.circle.tick(dt); if (G.tame !== false && !o.night) { G.street.tick(dt); G.tag.tick(dt); G.trays?.tick(dt); G.together?.tick(dt); G.yard?.tick(dt); G.harbour?.tick(dt); G.friends?.tick(dt); G.bay?.tick(dt); } G.rod?.tick(dt); G.sill?.tick(dt); G.hours.tick(dt); G.wander.tick(dt); };
+  G.about = dt => { G.visits.tick(dt); if (!o.night) G.circle.tick(dt); if (G.tame !== false && !o.night) { G.street.tick(dt); G.tag.tick(dt); G.trays?.tick(dt); G.together?.tick(dt); G.yard?.tick(dt); G.harbour?.tick(dt); G.friends?.tick(dt); G.bay?.tick(dt); G.berth?.tick(dt); } G.rod?.tick(dt); G.sill?.tick(dt); G.hours.tick(dt); G.wander.tick(dt); };
 }
 // and while there's nobody there to see it, it needn't
-export function away(G) { G.about = null; if (!G.life?.on) return; G.life.on = false; G.street?.hush(); G.visits?.endCall(); G.friends?.away(); G.bay?.away(); for (const n in G.folk.list) { const q = G.folk.list[n]; if (q.L && q.away) q.p.speed = 0; } }
+export function away(G) { G.about = null; if (!G.life?.on) return; G.life.on = false; G.street?.hush(); G.visits?.endCall(); G.friends?.away(); G.bay?.away(); G.berth?.away(); for (const n in G.folk.list) { const q = G.folk.list[n]; if (q.L && q.away) q.p.speed = 0; } }
 // fetched while the title is up, so that nobody waits for it later
 export function soon(G) { G.life ??= new Life(G); G.life.fetch().catch(() => {}); }
 // who and what lies where in the harbour, now that there's an island in it
@@ -38,7 +39,7 @@ export function berths(G) {
 }
 export async function living(G) {
   const { W, player: P, goat, cam: C, stage, sound } = G, s = G.save.get().town || {}, fresh = !s.woke, noon = s.h > 7 && s.h < 17.5; G.mode = 'walk'; G.townOn = true; G.lock(true); G.life ??= new Life(G); G.life.dune = 1; await town(G, G.day0 ?? (fresh ? 5.2 : s.h ?? 5.2), s.day || 0);
-  G.trays ??= new Trays(G); (G.friends ??= new Friends(G)).open(G.season.lamps).catch(e => console.error(e)); (G.bay ??= new Bay(G)).open(G.season.lamps).catch(e => console.error(e)); berths(G);
+  G.trays ??= new Trays(G); (G.friends ??= new Friends(G)).open(G.season.lamps).catch(e => console.error(e)); (G.bay ??= new Bay(G)).open(G.season.lamps).catch(e => console.error(e)); (G.berth ??= new Berth(G)).open(G.season.lamps).catch(e => console.error(e)); berths(G);
   hoopoe(G).catch(e => console.error(e)); P.place(W.ground, -54.4, 23.9, 1.9, 1.4); goat.place(W.ground, -54.2, 25.2, 1.6, 1.4); goat.route = null; goat.follow(); C.free(); C.yaw = 1.9; C.pitch = .12; C.at.copy(P.wp).y += 1.1; G.quiet = false; G.free = true; G.lock(false);
   if (G.part === 'out') { sound.play('town'); await stage.iris(true, 1.1); } else { if (fresh) G.visits.onOut = () => { G.visits.onOut = null; for (const [n, at] of FIRST) G.life.already(n, at); opening(G).catch(e => console.error(e)); }; await G.visits.wake(fresh ? { first: 1, day: 0 } : noon ? { nap: 1, h: s.h, day: s.day } : { day: (s.day || 0) + (s.h > 5.3 ? 1 : 0) }); }
   G.season.open().catch(e => console.error(e)); const n = await until(dt => { G.season.tick(dt); return G.season.off; }); G.lock(true); sound.play(null); await stage.iris(false, .9); G.street?.hush(); away(G); return 7 + n;

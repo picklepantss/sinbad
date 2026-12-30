@@ -15,7 +15,7 @@ export class Caravan {
   constructor(W) {
     this.W = W; this.way = 1; this.g = new THREE.Group(); W.scene.add(this.g); this.ways = WAYS.map(P => this.crest(P)); this.on(0, .30); this.mist = 0; this.seen = 0;
     const mat = this.mat = painted({ defines: { MIRAGE: 1 } }), piece = n => W.piece(n, false, mat);
-    this.line = ['w', 'c', 'c', 'c', 'w', 'c', 'c', 'c', 'c'].map((k, i) => { const g = new THREE.Group(), o = { g, k, at: 0, f: i * 1.7 }; if (k === 'c') { g.add(piece('farcamel')); o.a = piece('farlegs'); o.b = piece('farlegs2'); g.add(o.a, o.b); o.a.position.y = o.b.position.y = 1.6; for (const q of [o.a, o.b]) q.children.forEach(m => { m.position.y = -1.6; }); } else g.add(piece('farwalker')); g.traverse(m => { m.castShadow = m.receiveShadow = false; }); this.g.add(g); return o; }); let d = 0; for (const o of this.line) { o.at = d; d += o.k === 'c' ? 5.4 : 3.2; } this.len = d;
+    this.line = ['w', 'c', 'c', 'c', 'w', 'c', 'c', 'c', 'c'].map((k, i) => { const g = new THREE.Group(), o = { g, k, at: 0, f: i * 1.7 }; if (k === 'c') { g.add(piece('farcamel')); o.a = piece('farlegs'); o.b = piece('farlegs2'); g.add(o.a, o.b); o.a.position.y = o.b.position.y = 1.6; for (const q of [o.a, o.b]) q.children.forEach(m => { m.position.y -= 1.6; }); } else g.add(piece('farwalker')); g.traverse(m => { m.castShadow = m.receiveShadow = false; }); this.g.add(g); return o; }); let d = 0; for (const o of this.line) { o.at = d; d += o.k === 'c' ? 5.4 : 3.2; } this.len = d;
   }
   // camels walk along the very top: from a rough line on the map to the highest line near it
   crest(P) {

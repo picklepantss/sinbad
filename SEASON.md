@@ -7,8 +7,8 @@
 | 1 | The Island With Knees | made |
 | 2 | The Market Under the Tide | made |
 | 3 | The Jinni Who Wouldn't Come Out | made |
-| 4 | The City That Whispers | planned below |
-| 5 | The Captain Who Wasn't Lost | planned below |
+| 4 | The City That Whispers | made |
+| 5 | The Captain Who Wasn't Lost | made |
 | 6 | The Garden of Borrowed Shadows | planned below |
 | 7 | The Shortest Way | planned below |
 
@@ -51,15 +51,15 @@ Made. Ten parts, about sixteen minutes if you listen to everybody and twelve if 
 
 ## 5. The Captain Who Wasn't Lost · القبطان الذي لم يَضِع
 
-**Begins:** the ship that's stranded out in the desert has moved. There's a keel track in the sand, and it goes to the foot of the great dune.
+**Begins:** a bottle in the sand by the well, with a letter in it. "Day 14,611. Calm. No land in sight."
 
-- Captain Dalil won't ask the way. His crew love him, so they throw buckets of water past the windows and rock the lamps.
-- He borrowed Sitti's compass forty years ago.
-- The goat eats the compass. Now he's a magnet: pots follow him, then anchors, and he tows the ship up the great dune.
-- "...Which way?" He asks the goat first. It's easier.
-- **The ship goes over the top and surfs down into the sea.** "I wasn't *lost.* The *sea* was."
+Made. Nine parts, about ten minutes. It's described in [PLAN.md](PLAN.md). What came out differently from the first idea: his crew don't throw water past the windows. Mawja, who's small and has never seen the sea, plays it on a sieve full of chickpeas, and everybody else rocks the ship. The big moment isn't the haul. It's him coming on deck, and it isn't blue.
 
-**Afterwards** there's another sail in the harbour. The lamp was in his cabin, where nobody was to know that he'd been sitting up.
+- He did wonder. About the camels.
+- He borrowed the compass from a lady, the night he sailed. She laughed at his hat.
+- It only ever pointed at the hill. The lighthouse is behind the hill. When the goat brings the compass up again it points at Sitti, and she says it never would point north. Nobody explains that. The seventh episode can use it.
+
+**Afterwards** the ship's moored in the little bay east of the quay with her plank down. You can go aboard. The lamp was in his cabin, where nobody was to know that he'd been sitting up.
 
 ## 6. The Garden of Borrowed Shadows · حديقة الظلال المُعارة
 
