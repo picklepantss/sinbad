@@ -310,6 +310,8 @@ He's the heart of it, so he's allowed to be a lot of work. What went wrong, and 
 - **He should be a person to catch.** He looks at you, lets you get close, and goes. He dodges one way after leaning the
   other. Every miss tires him a bit, and when he's blown he stands there puffing, so everybody gets him in the end.
 - **You catch him by doing something**, a dive, and then he's got you: he can smell the next thing and you're coming too.
+- **You can always see who you're chasing.** The picture swings round to a little above and beside Tamra, so she isn't
+  standing in front of him. (She was, two thirds of the time.)
 - `game/` is a plain Three.js page: no bundler, files you can read.
 - Music and sound are played live by the page (plucked oud, reed flute, frame drum), our own tunes.
 
