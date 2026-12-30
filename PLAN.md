@@ -311,7 +311,7 @@ He's the heart of it, so he's allowed to be a lot of work. What went wrong, and 
   other. Every miss tires him a bit, and when he's blown he stands there puffing, so everybody gets him in the end.
 - **You catch him by doing something**, a dive, and then he's got you: he can smell the next thing and you're coming too.
 - **You can always see who you're chasing.** The picture swings round to a little above and beside Tamra, so she isn't
-  standing in front of him. (She was, two thirds of the time.)
+  standing in front of him. (She used to hide more than half of him a fifth of the time.)
 - `game/` is a plain Three.js page: no bundler, files you can read.
 - Music and sound are played live by the page (plucked oud, reed flute, frame drum), our own tunes.
 
