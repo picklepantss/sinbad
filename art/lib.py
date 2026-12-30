@@ -74,8 +74,9 @@ class Geo:
     def box(s, c, size, col, bevel=.04, cell=1.1, taper=0., edge=.16, solid=False, **k):
         """Chamfered block, centre c. Its chamfers are painted lighter: the dry highlight along an edge."""
         cx, cy, cz = c; hx, hy, hz = (q / 2 for q in size); b = min(bevel, hx * .45, hy * .45, hz * .45); fn = col if callable(col) else None; col = np.asarray((.5, .5, .5) if fn else col, float)         # (a colour may be a rule: corners in, colours out)
-        def lines(h): n = max(1, int(math.ceil((2 * h - 2 * b) / cell))); return np.linspace(-h + b, h - b, n + 1)
-        ax = [lines(hx), lines(hy), lines(hz)]; H = [hx, hy, hz]
+        cl = cell if hasattr(cell, '__len__') else (cell,) * 3         # (how far apart the knots are: one number, or one for each way)
+        def lines(h, k): n = max(1, int(math.ceil((2 * h - 2 * b) / cl[k]))); return np.linspace(-h + b, h - b, n + 1)
+        ax = [lines(hx, 0), lines(hy, 1), lines(hz, 2)]; H = [hx, hy, hz]
         def tp(p):
             p = np.asarray(p, float); q = p.copy()
             if taper: t = (p[:, 2] + hz) / (2 * hz) * taper; q[:, 0] *= 1 - t; q[:, 1] *= 1 - t * hx / max(hy, 1e-6) if hy > hx else 1 - t
@@ -249,7 +250,7 @@ def export(name, objs, extras=None, anim=False):
     if extras is not None: bpy.context.scene['spots'] = json.dumps(extras)
     os.makedirs(BLENDS, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLENDS, name + '.blend'), compress=True)
     os.makedirs(os.path.join(HERE, 'glb'), exist_ok=True); p = os.path.join(HERE, 'glb', name + '.glb')
-    bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_yup=True, export_apply=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_animations=anim, export_extras=True, export_skins=True)
+    bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_yup=True, export_apply=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_animations=anim, export_extras=True, export_skins=True, export_attributes=True)
     if extras is not None: json.dump(extras, open(os.path.join(ASSETS, name + '.json'), 'w'))
     squeeze(p)
     tris = sum(sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objs if o.type == 'MESH'); print(f'  {name}: {tris} triangles, {os.path.getsize(p) // 1024} KB')
@@ -257,12 +258,19 @@ def export(name, objs, extras=None, anim=False):
 def pack(p):
     """The game's copy: the same model, squashed, as text inside a .json, which every web host serves as an ordinary file."""
     import base64, gzip, json; n = os.path.basename(p)[:-4]
-    json.dump({'gz': base64.b64encode(gzip.compress(open(p, 'rb').read(), 9, mtime=0)).decode()}, open(os.path.join(ASSETS, n + '.model.json'), 'w'))
+    json.dump({'gz': base64.b64encode(gzip.compress(tight(p), 9, mtime=0)).decode()}, open(os.path.join(ASSETS, n + '.model.json'), 'w'))
+
+BITS = ['--quantize-position', '14', '--quantize-normal', '8', '--quantize-color', '8', '--quantize-generic', '8']
+def tight(p):
+    """The model with its numbers written down as differences (EXT_meshopt_compression): half the size, and game/lib/meshopt.js puts it back."""
+    import subprocess, tempfile; cli = os.path.join(HERE, 'node_modules', '.bin', 'gltf-transform')
+    if not os.path.exists(cli): return open(p, 'rb').read()
+    with tempfile.TemporaryDirectory() as d: q = os.path.join(d, 'q.glb'); subprocess.run([cli, 'meshopt', p, q, '--level', 'medium', *BITS, '--quantize-texcoord', '12'], check=True, stdout=subprocess.DEVNULL); return open(q, 'rb').read()
 
 def squeeze(p):
     """Store positions as 16-bit and colours and normals as 8-bit numbers (KHR_mesh_quantization)."""
     import subprocess; cli = os.path.join(HERE, 'node_modules', '.bin', 'gltf-transform')
-    if os.path.exists(cli): subprocess.run([cli, 'quantize', p, p, '--quantize-position', '14', '--quantize-normal', '8', '--quantize-color', '8', '--quantize-texcoord', '10'], check=True, stdout=subprocess.DEVNULL)
+    if os.path.exists(cli): subprocess.run([cli, 'quantize', p, p, *BITS, '--quantize-texcoord', '10'], check=True, stdout=subprocess.DEVNULL)
     pack(p)
 
 def shots():

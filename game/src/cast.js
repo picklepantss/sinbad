@@ -3,7 +3,7 @@ export const CAST = {
   tamra: { h: 1.36, face: { iris: '#6b3a22', iris2: '#c98a4a', brow: '#2d2838', eye: 1.12, lash: 1, freckles: 1, gap: .385, browW: .95, mouthY: -.55 } },
   sitti: { h: 1.36, face: { iris: '#3f6f68', iris2: '#7fb0a0', brow: '#ece8e4', eye: .78, age: 3, lash: 0, gap: .33, browW: 1.15, mouthY: -.60, y: .03, blushK: .4 } },
   nuri: { h: 1.94, face: { brow: '#3a2a2c', eye: .72, gap: .30, y: .10, lash: 0, mouthY: -.58, tiny: 1, browW: .9 } },
-  halima: { paunch: 0.27, h: 1.62, face: { iris: '#4a3326', eye: .88, lash: 2, gap: .36, mouthY: -.50, blushK: .75, browW: .9 } },
+  halima: { paunch: 0.27, hang: 0.36, h: 1.62, face: { iris: '#4a3326', eye: .88, lash: 2, gap: .36, mouthY: -.50, blushK: .75, browW: .9 } },
   idris: { h: 1.74, face: { brow: '#e6e0d8', eye: .72, tiny: 1, gap: .33, y: .06, age: 2, mouthY: -.60, browW: 1.4, blushK: .3 } },
   badr: { h: 1.70, face: { iris: '#3a4a7a', iris2: '#8aa0d0', brow: '#d9d4d6', eye: .74, gap: .37, y: .03, age: 2, lash: 0, mouthY: -.60, browW: 1.2, blushK: .35 } },
   yunus: { paunch: 0.23, h: 1.60, face: { brow: '#3a2a2c', eye: .8, tiny: 1, gap: .32, y: .04, mouthY: -.58, browW: 1.2, blushK: .7 } },

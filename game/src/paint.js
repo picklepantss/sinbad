@@ -136,7 +136,7 @@ const uni = extra => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), 
 export const holes = { n: 4, a: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1, 0, .5, 1)) } };
 
 export function painted(opt = {}) {
-  const u = uni({ ...(opt.defines?.FLOOR ? { floors: opt.floors } : {}), ...(opt.defines?.PEEK ? { peek: opt.peek } : {}), ...(opt.defines?.MIRAGE ? { going: { value: 0 } } : {}), glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 }, ...lampUni, winK: lamps.win, home: lamps.home, ...(opt.defines?.HOLES ? { holeA: holes.a, holeB: holes.b } : {}) });
+  const u = uni({ ...(opt.defines?.FLOOR ? { floors: opt.floors } : {}), ...(opt.defines?.PEEK ? { peek: opt.peek } : {}), ...(opt.defines?.MIRAGE ? { going: { value: 0 } } : {}), glowCol: { value: c(opt.glow || '#ffc566') }, flash: { value: 0 }, swayK: { value: opt.sway ?? 1 }, ...lampUni, winK: lamps.win, home: lamps.home, ...(opt.defines?.WOOL ? { wool: { value: new THREE.Vector4(0, 0, -99, .2) } } : {}), ...(opt.defines?.HOLES ? { holeA: holes.a, holeB: holes.b } : {}) });
   const m = new THREE.ShaderMaterial({
     uniforms: u, lights: true, side: THREE.DoubleSide, vertexColors: true, defines: { BOUNCE: '1.', SHADE: '1.', ...(opt.defines || {}) },
     vertexShader: `
@@ -146,7 +146,13 @@ attribute float wid; uniform float time, wind, swayK, winK, home[32]; uniform ve
 #ifdef FLOOR
 varying vec2 vKind;
 #endif
+#ifdef WOOL
+varying vec3 vO;
+#endif
 void main(){
+#ifdef WOOL
+  vO = position;
+#endif
   #include <beginnormal_vertex>
   #include <defaultnormal_vertex>
   vec3 transformed = position; vec3 on = objectNormal;
@@ -209,7 +215,13 @@ uniform float going;
 #ifdef PEEK
 uniform vec3 peek;
 #endif
+#ifdef WOOL
+uniform vec4 wool; varying vec3 vO;
+#endif
 void main(){
+#ifdef WOOL
+  if (vO.y < wool.z + wool.w * (atan(vO.x - wool.x, vO.z - wool.y) / 6.2831853 + .5)) discard;                                                              // knitting comes undone round and round, from the bottom
+#endif
 #ifdef HOLES
   if (gone(vW)) discard;
 #endif
@@ -327,6 +339,9 @@ void main(){
 }` });
 }
 
+// A scarf lies over a sleeve even when the arm inside it is lifted through where the scarf was: what is drawn as lying over things (figure.py marks it, by
+// how short its shading arrow is) counts as a hand's breadth nearer than it is.
+const ABOVE = `vec4 above(vec3 s, vec3 w, vec4 p){ float k = clamp(1.94 - 2. * length(s), 0., 1.); if (k <= 0.) return p; vec3 to = cameraPosition - w; float d = length(to); vec4 a = projectionMatrix * viewMatrix * vec4(w, 1.), q = projectionMatrix * viewMatrix * vec4(w + to / d * min(.026, d * .3) * k, 1.); p.z += (q.z / q.w - a.z / a.w) * p.w; return p; }`;
 export function cel(opt = {}) {
   const u = uni({ face: { value: opt.face || null }, hasFace: { value: opt.face ? 1 : 0 }, frontK: { value: opt.front ?? 1 }, tone: { value: c(opt.tone || '#ffffff') }, lit: { value: opt.lit ?? 0 }, soft: { value: 0 }, heat: { value: 0 }, own: { value: opt.own ?? 0 }, flanks: { value: opt.flanks ? 1 : 0 } });
   return new THREE.ShaderMaterial({
@@ -335,8 +350,12 @@ export function cel(opt = {}) {
 #include <common>
 #include <skinning_pars_vertex>
 #include <shadowmap_pars_vertex>
-varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
-void main(){ vX = position.x;
+varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX, vPen;
+#ifdef DRAWN
+attribute vec3 _shade;
+${ABOVE}
+#endif
+void main(){ vX = position.x; vPen = 1.;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -346,6 +365,17 @@ void main(){ vX = position.x;
   #include <project_vertex>
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
+#ifdef DRAWN
+  // people are drawn: they say themselves which way they would like to be lit, and here and there on them is a stroke of the pen, as thick as a stroke is from wherever you stand
+  vPen = color.a; vec3 along = objectNormal; objectNormal = _shade;
+  #ifdef USE_SKINNING
+  objectNormal = (skinMatrix * vec4(objectNormal, 0.)).xyz;
+  #endif
+  if (color.a < .01) { vec3 to = cameraPosition - worldPosition.xyz; float d = length(to); to /= d; vec3 up = normalize(mat3(modelMatrix) * objectNormal);
+    worldPosition.xyz += normalize(mat3(modelMatrix) * along) * uv.x * smoothstep(.0, .22, dot(up, to)) * clamp(d * .0014, .0026, .02); gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    vec4 near = projectionMatrix * viewMatrix * vec4(worldPosition.xyz + to * min(.016 + d * .0006, d * .3), 1.); gl_Position.z = near.z / near.w * gl_Position.w; }      // it lies on top of what it is drawn on
+  gl_Position = above(_shade, worldPosition.xyz, gl_Position);
+#endif
   vW = worldPosition.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); vC = color.rgb; vUv = uv;
 }`,
     fragmentShader: `
@@ -354,8 +384,13 @@ void main(){ vX = position.x;
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 ${COMMON}${CLEAN}${opt.defines?.FIRES ? 'uniform vec4 fires[FIRES];' : ''}
-uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks, own; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX;
+uniform sampler2D face; uniform float hasFace, frontK, lit, soft, heat, flanks, own; uniform vec3 tone; varying vec3 vW, vN; varying vec3 vC; varying vec2 vUv; varying float vX, vPen;
 void main(){
+#ifdef DRAWN
+  if (vPen < .01) { gl_FragColor = vec4(air(mix(inkCol, vC * inkCol * 3.2, .35), vW), 1.);
+  #include <colorspace_fragment>
+  return; }
+#endif
 #ifdef NEAR
   float clear = smoothstep(.55 * float(NEAR), float(NEAR), length(vW - cameraPosition)); if (clear < .12) discard;
 #endif
@@ -451,6 +486,10 @@ export function ink(opt = {}) {
 #include <skinning_pars_vertex>
 uniform float width; varying vec3 vC, vW;
 ${NOISE}
+#ifdef DRAWN
+attribute vec3 _shade;
+${ABOVE}
+#endif
 void main(){
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
@@ -458,7 +497,14 @@ void main(){
   #include <begin_vertex>
   #include <skinning_vertex>
   vec4 wp = modelMatrix * vec4(transformed, 1.); vec3 n = normalize(mat3(modelMatrix) * objectNormal); float d = length(wp.xyz - cameraPosition); float pen = .72 + .5 * sin(position.y * 9. + position.x * 7.) * sin(position.z * 8. + 1.);
-  wp.xyz += n * width * pen * clamp(d * .00165, .0032, .035); vW = wp.xyz; vC = color.rgb; gl_Position = projectionMatrix * viewMatrix * wp; gl_Position.z += .0002 * gl_Position.w;
+  wp.xyz += n * width * pen * clamp(d * .00165, .0032, .035)
+#ifdef DRAWN
+    * color.a
+#endif
+  ; vW = wp.xyz; vC = color.rgb; gl_Position = projectionMatrix * viewMatrix * wp; gl_Position.z += .0002 * gl_Position.w;
+#ifdef DRAWN
+  gl_Position = above(_shade, wp.xyz, gl_Position);
+#endif
 }`,
     fragmentShader: `${COMMON}
 varying vec3 vC, vW;
@@ -495,18 +541,18 @@ float stars(float az, float e){ if (e < 4.) return 0.; float R = floor(e / 7.), 
   vec2 p = vec2((fract(x) - (.25 + .5 * a)) * 360. / n * cos(e * .017453), e - (R + .25 + .5 * b) * 7.); float s; if (k > .885) { float tw = .72 + .28 * sin(time * (1.3 + 1.5 * a) + b * 40.), z = (1.1 + .9 * a) * tw; vec2 q = abs(p) / z, r = abs(vec2(p.x + p.y, p.x - p.y)) * .7071 / (z * .46); s = max(max(smoothstep(1.04, .90, sqrt(q.x) + sqrt(q.y)), smoothstep(1.06, .88, sqrt(r.x) + sqrt(r.y))), smoothstep(.24, .16, length(p))); }
   else s = smoothstep(.13 + .10 * a, .05 + .06 * a, length(p)) * (.50 + .50 * b); return s * smoothstep(5., 13., e); }
 `;
-export const skyUni = { skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn, skyG: sky.g, skyK: sky.k, skyC: sky.c, skyM: sky.m };
+export const skyUni = { skyT: sky.t ??= { value: 0 }, skyA: sky.a, skyB: sky.b, skyN: sky.n, skyMix: sky.mix, skyDawn: sky.dawn, skyG: sky.g, skyK: sky.k, skyC: sky.c, skyM: sky.m };
 export function skyDome() {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, defines: { CLOUDS: 1 }, uniforms: { ...light, ...skyUni, moon: sky.moon, moonR: huge.r, sunP: sky.sunP }, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`,
     fragmentShader: `${COMMON}${SKYFN}
 uniform vec3 moon, sunP; uniform float moonR; varying vec3 vD;
-float ridge(float a){ return 1. - abs(sin(a)); }
+uniform float skyT; float ridge(float a){ return 1. - abs(sin(a)); }
 ${STARS}void main(){ vec3 d = normalize(vD); vec3 col = skyAt(d); vec3 b = texture2D(brush, vec2(atan(d.x, d.z) * 3., d.y * 5.)).rgb - .5;
   float s = acos(clamp(dot(d, sunP), -1., 1.)) + b.g * .004; float low = smoothstep(.25, .9, skyMix) * smoothstep(1.75, 1.2, skyMix); col = mix(col, vec3(1., .93, .68), low * smoothstep(.072, .066, s)); col += vec3(1., .55, .2) * low * exp(-s * 7.) * .45;
   float mk = smoothstep(1.7, 2.4, skyMix); float r = acos(clamp(dot(d, moon), -1., 1.)); vec3 t = normalize(cross(vec3(0., 1., 0.), moon)), bt = cross(moon, t); vec2 p = vec2(dot(d, t), dot(d, bt)) / moonR; float disc = smoothstep(1.02, .97, length(p) + b.g * .05);
   float sea = smoothstep(.42, .36, length(p - vec2(-.3, .25)) + b.r * .3) * .5 + smoothstep(.30, .24, length(p - vec2(.32, -.05)) + b.r * .3) * .4 + smoothstep(.22, .17, length(p - vec2(-.12, -.42)) + b.r * .2) * .4; vec3 mc = mix(vec3(1., .96, .82), vec3(.78, .80, .74), sea); mc *= .92 + .12 * p.x * -1. + b.r * .25;
   col += vec3(.45, .62, .85) * mk * exp(-max(0., r - moonR) * 9.) * .30; col = mix(col, mc, disc * mk); 
-  float az = atan(d.x, d.z), e = asin(clamp(d.y, -1., 1.)) * 57.29578; if (skyK.z > .01) col = mix(col, vec3(1., .985, .93), stars(az, e) * skyK.z * mix(1. - smoothstep(.10, .20, dot(col, vec3(.3, .5, .2))), 1., smoothstep(.2, .7, skyK.x)));
+  float az = atan(d.x, d.z), e = asin(clamp(d.y, -1., 1.)) * 57.29578; if (skyK.z > .01) col = mix(col, vec3(1., .985, .93), stars(az + skyT, e) * skyK.z * mix(1. - smoothstep(.10, .20, dot(col, vec3(.3, .5, .2))), 1., smoothstep(.2, .7, skyK.x)));
   { float land = smoothstep(.34, -.30, d.z); if (land > 0. && e < 9.) { float w = (b.r + b.b) * .12, far = land * (1.2 + 2.9 * ridge(az * 1.5 + .4) + 1.2 * ridge(az * 4.5 + 1.) + .55 * ridge(az * 11.5 + 2.) + .22 * ridge(az * 29.5) + w) - 1.4 * (1. - land), close = land * (.3 + 1.9 * ridge(az * 2.5 + 2.2) + .8 * ridge(az * 7.5 + .3) + .40 * ridge(az * 17.5 + 1.) + .15 * ridge(az * 41.5) + w) - 1.4 * (1. - land); vec3 hz = mix(haze, hazeSun, pow(max(0., dot(normalize(vec3(d.x, 0., d.z)), normalize(vec3(sunDir.x, 0., sunDir.z)))), 3.)); float foot = mix(smoothstep(-1.3, 2.3, e), 1., .65 * skyK.x);      /* they stand in their own mist */
     col = mix(col, mix(hz, skyM, .62 * foot), smoothstep(.0, .09, far - e)); col = mix(col, mix(hz, skyM, .92 * foot) * (1. - .10 * smoothstep(.6, 3., close - e)), smoothstep(.0, .09, close - e)); } }
   if (under.x > .5) col = water(d); gl_FragColor = vec4(col, 1.);
@@ -528,7 +574,7 @@ let dot; const dotTex = () => { if (dot) return dot; const cv = document.createE
 // many small lights, drawn as one thing: a point each, with a colour and how bright it is just now
 export function sparks(most, own = .45) {
   const g = new THREE.BufferGeometry(), pos = new Float32Array(most * 3), col = new Float32Array(most * 3), k = new Float32Array(most); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('col', new THREE.BufferAttribute(col, 3)); g.setAttribute('k', new THREE.BufferAttribute(k, 1)); g.setDrawRange(0, 0);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: light.night, time: light.time, under: light.under, px: { value: 600 } }, vertexShader: `attribute vec3 col; attribute float k; uniform float night, time, px; uniform vec4 under; varying vec3 c; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * vec4(p.xyz * (1. - 1. / max(2., length(p.xyz))), 1.); float a = smoothstep(.2, .75, night) * k * (.88 + .12 * sin(time * 4.7 + position.x * 9.) * sin(time * 2.9 + position.z * 5.)) * smoothstep(300., 50., -p.z); if (under.x > .5) a *= exp(-pow(max(0., -p.z) * .033, 1.25)); c = mix(col, vec3(1., .74, .38), ${own.toFixed(2)}) * a; gl_PointSize = px * 1.7 / max(1., -p.z); }`, fragmentShader: `varying vec3 c; void main(){ float r = length(gl_PointCoord - .5) * 2.; float g = pow(max(0., 1. - r), 2.6) * .50 + smoothstep(.20, .02, r) * .35; gl_FragColor = vec4(c * g, 1.); }` }); const mesh = new THREE.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, pos, col, k };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: light.night, time: light.time, under: light.under, px: { value: 600 }, far: { value: 300 } }, vertexShader: `attribute vec3 col; attribute float k; uniform float night, time, px, far; uniform vec4 under; varying vec3 c; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * vec4(p.xyz * (1. - 1. / max(2., length(p.xyz))), 1.); float a = smoothstep(.2, .75, night) * k * (.88 + .12 * sin(time * 4.7 + position.x * 9.) * sin(time * 2.9 + position.z * 5.)) * smoothstep(far, far * .1667, -p.z); if (under.x > .5) a *= exp(-pow(max(0., -p.z) * .033, 1.25)); c = mix(col, vec3(1., .74, .38), ${own.toFixed(2)}) * a; gl_PointSize = px * 1.7 / max(1., -p.z); }`, fragmentShader: `varying vec3 c; void main(){ float r = length(gl_PointCoord - .5) * 2.; float g = pow(max(0., 1. - r), 2.6) * .50 + smoothstep(.20, .02, r) * .35; gl_FragColor = vec4(c * g, 1.); }` }); const mesh = new THREE.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, pos, col, k };
 }
 // Sweet water. uv.x: 0 lying in a pool, .5 running in a channel; uv.y: which way it runs
 export function wet(tex, [x, y, z]) {

@@ -3,12 +3,11 @@
 //   life.h     what time it is            life.days   how many mornings there have been
 //   q.L        somebody's day: what they are doing, where they are headed, whose house they are in
 import * as THREE from 'three';
-import { GLTFLoader } from '../lib/addons.js';
 import { Ways, along } from './ways.js';
 import { HOMES, HOME, PLACES, ROUNDS, DAYS, PACE, FREE, DUNE, DUNEFREE, VISITS } from './days.js';
 import { damp, dampAng, clamp, smooth } from './body.js';
 import { lamps } from './paint.js';
-import { bytes } from './world.js';
+import { bytes, parse } from './world.js';
 import { Lights } from './lights.js';
 import { Line } from './line.js';
 const { sin, cos, PI, hypot, atan2, random, max, min, abs, floor, ceil } = Math, V = new THREE.Vector3(), O = {}, O2 = {}, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -26,7 +25,7 @@ export class Life {
   // seconds to the hour. The night is shorter: most people spend it asleep
   secs(h = this.h) { return h >= 22 || h < 4.4 ? 26 : h > 17.2 && h < 19.6 ? 76 : 50; }           // nobody hurries a sunset
   fetch() {
-    return this.got ??= (async () => { const J = async n => { const r = await fetch('./assets/' + n); if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }, [m, w] = await Promise.all([J('neighbours.model.json'), J('ways.json')]); this.G.make.more(await new GLTFLoader().parseAsync(await bytes(m.gz), '')); this.ways = new Ways(w, await bytes(w.gz)); })().catch(e => { this.got = null; throw e; });
+    return this.got ??= (async () => { const J = async n => { const r = await fetch('./assets/' + n); if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }, [m, w] = await Promise.all([J('neighbours.model.json'), J('ways.json')]); this.G.make.more(await parse(m.gz)); this.ways = new Ways(w, await bytes(w.gz)); })().catch(e => { this.got = null; throw e; });
   }
   // still: the clock waits. night: a night out of the story, with its own sky, and everybody it needs already where it wants them
   async start(h = 5.6, day = this.days, o = {}) {
@@ -101,7 +100,7 @@ export class Life {
   floor(x, z) { return this.G.W.ground.y(x, z, z < -88 ? 15.4 : z < -46 ? 9.5 : z < -25 ? 7.6 : 3.6); }
   // the bread and the water both stop at Salim's. Whoever comes second stands next to the first, not in the same shoes
   beside(q, s) {
-    if (s.door || !s.act) { q.L.stop = null; return s; } const L = this.G.folk.list, N = this.ways, close = (o, x, z) => o && o.x !== undefined && hypot(o.x - x, o.z - z) < .62;
+    if (!s.act) { q.L.stop = null; return s; } const L = this.G.folk.list, N = this.ways, close = (o, x, z) => o && o.x !== undefined && hypot(o.x - x, o.z - z) < .62;
     const held = (x, z) => Object.values(L).some(o => { const O = o.L; return o !== q && O && !O.in && (close(O.round ? O.stop : O.to, x, z) || (!O.legs.length || O.legs[0].k === 'do') && close(o, x, z)); });
     if (held(s.x, s.z)) for (const d of [.78, -.78, 1.5, -1.5]) { const x = s.x + cos(s.yaw) * d, z = s.z - sin(s.yaw) * d, y = this.floor(x, z), m = N.near(x, y, z, 1); if (abs(y - s.y) < .15 && m >= 0 && N.W[m] > .3 && hypot(N.X[m] - x, N.Z[m] - z) < .3 && !held(x, z)) { s = { ...s, x, y, z }; break; } }
     return q.L.stop = s;

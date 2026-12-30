@@ -101,13 +101,18 @@ def build():
     pan = 1 - sm(24, 37, np.hypot(X - PAN[0], (Z - PAN[1]) * 1.12) + 6 * noise(X, Z, 1 / 14, 81))
     return h, np.clip(earth, 0, 1), np.clip(green, 0, 1), np.clip(pan, 0, 1)
 
+def plain(b):
+    """A packed model with its numbers written out in full (plain.mjs)."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d: p, q = os.path.join(d, 'p.glb'), os.path.join(d, 'q.glb'); open(p, 'wb').write(b); subprocess.run(['node', os.path.join(HERE, 'plain.mjs'), p, q], check=True); return open(q, 'rb').read()
+
 def standing(h):
     """The town, as far as the sun is concerned: how high whatever stands on each metre is. Read off the finished models, so build those first."""
     top = h.copy()
     for name in ('town', 'pocket', 'outside'):
         p = os.path.join(HERE, '..', 'game', 'assets', name + '.model.json')
         if not os.path.exists(p): continue
-        b = gzip.decompress(base64.b64decode(json.load(open(p))['gz'])); n = int.from_bytes(b[12:16], 'little'); J = json.loads(b[20:20 + n]); B = b[28 + n:]
+        b = plain(gzip.decompress(base64.b64decode(json.load(open(p))['gz']))); n = int.from_bytes(b[12:16], 'little'); J = json.loads(b[20:20 + n]); B = b[28 + n:]
         def acc(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; T = {5120: 'i1', 5121: 'u1', 5122: 'i2', 5123: 'u2', 5125: 'u4', 5126: 'f4'}[a['componentType']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]; w = np.dtype(T).itemsize; s = v.get('byteStride') or w * k; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); q = np.lib.stride_tricks.as_strided(np.frombuffer(B, 'u1', offset=o), (a['count'], w * k), (s, 1)); q = np.frombuffer(q.tobytes(), T).reshape(-1, k).astype(float); return q / {'i1': 127, 'u1': 255, 'i2': 32767, 'u2': 65535}.get(T, 1) if a.get('normalized') else q
         for o in J['nodes']:
             if o.get('name') != name + '_solid': continue

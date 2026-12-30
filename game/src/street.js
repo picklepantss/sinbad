@@ -60,6 +60,9 @@ safiya happy: I come for the *line.*`],
 ['@shop', `safiya calm: I only want half a melon. But it looks so *disappointed,* a half.`],
 ],
 idris: [
+['l>3', `idris dry: I used to be the quietest thing in this bay.
+T dry: You *snore.*
+idris calm: So does *he.* We take it in *turns.*`],
 ['@fisher', `T wonder: Idris? You’ve got a *bite.*
 idris sleep: …tell him I’m *out*…`],
 ['@fisher', `T think: What do you use for bait?
@@ -103,6 +106,12 @@ T wonder: Which half?
 nawal dry: Bits of *both.*`],
 ],
 nuri: [
+['@carpet l>2 l<4', `nuri worry: It’s pulling again. *That* way.
+T wonder: What’s *that* way?
+nuri worry: *Water.* I’ve tied it to something that can’t *swim.*`],
+['@carpet l>3', `nuri calm: It’s stopped pulling.
+T happy: It *got* there.
+nuri proud: And came home by *itself.* With *crumbs* on it.`],
 ['@carpet dune h>14', `nuri worry: Four trays went past my window at lunch.
 T wonder: With *legs?*
 nuri worry: *Eight.*`],
@@ -140,6 +149,9 @@ T wonder: What’s so different about *that?*
 nasrin sly: *“Halima.”*`],
 ],
 ghali: [
+['l>3', `ghali proud: Forty years I’ve said *ahoy* to hills.
+T sly: And?
+ghali shock: *That* one said it *back.*`],
 ['@yardM l<2', `ghali proud: That’s her *back.* You always start with the back.
 T wonder: Who’s she *for?*
 ghali calm: Nice *breeze,* today.`],
@@ -190,6 +202,9 @@ faraj calm: I *clapped* at the end. I find you can’t do both.`],
 faraj glad: …No. It’s *gone.*`],
 ],
 halima: [
+['@bread l>3', `halima proud: He asked for a big one. So I did him one like a *cartwheel.*
+T wonder: Did he like it?
+halima dry: He said it was a very good *crumb.*`],
 ['@bread l>2', `halima dry: *Nine,* now. There’s a gentleman on the *shelf.*
 T wonder: Can he eat a whole *loaf?*
 halima happy: Depends how he’s *feeling.*`],
@@ -287,6 +302,9 @@ salim happy: He uses a lot of *garlic.*`],
 ['came', `salim happy: He took five puddings up to that tree, and he brought home *none.* He’s been singing to the *onions.*`],
 ],
 shukri: [
+['@kettle l>3', `shukri worry: What does he take in his tea? The large gentleman.
+T happy: I don’t think he’s ever *had* any.
+shukri think: …I’d need the *fountain.*`],
 ['@kettle l>2', `shukri proud: Two spoons, I’ve got now. *Small* ones.
 T wonder: Didn’t you want a *big* one?
 shukri happy: I’ve got two *hands.*`],
@@ -475,6 +493,9 @@ T shock: What did he *say?*
 sabir wonder: …He asked if they could be *introduced.*`],
 ],
 masud: [
+['@watch l>3', `masud calm: One o’clock, and all’s well.
+T wonder: You’re *whispering.*
+masud worry: There’s somebody *asleep* out there. …No. He *likes* it. *ONE O’CLOCK!*`],
 ['@watch l>2', `masud calm: One o’clock, and all’s well. And there’s a light on, on the *shelf.*
 > wait .6
 masud happy: I *like* there to be a light on.`],
@@ -621,6 +642,9 @@ T glad: To *you?*
 samira proud: To the *bucket.* But I was *holding* it.`],
 ],
 amina: [
+['l>3', `amina cross: Who asked for a *hill?*
+T happy: He *waves.*
+amina dry: I *know* he waves. …I wave *back.* It’s rude not to.`],
 ['@balconyA', `amina dry: She’s moved her chair.
 T wonder: Is that bad?
 amina worry: It’s *nearer.*`],
@@ -687,6 +711,9 @@ daoud proud: *“Stopped for supper.”*`],
 daoud happy: He said, *“Soup.”*`],
 ],
 mimi: [
+['l>3', `mimi proud: He’s got ten *toes.* I counted.
+T wonder: You can only *see* two.
+mimi dry: I *asked* him.`],
 ['@ball by:sami', `mimi calm: That’s eleven we’ve lost. Over *that* wall.
 T wonder: Have you tried the green door?
 sami worry: There’s a *giant* in there.
@@ -718,6 +745,9 @@ T wonder: Weren’t you five and three quarters *last* week?
 sami calm: It’s a very *long* quarter.`],
 ],
 jiddo: [
+['l>3', `jiddo wonder: When I was a boy there wasn’t a hill there.
+T think: There wasn’t one last *week.*
+jiddo happy: It goes so *fast.*`],
 ['l>2', `jiddo happy: He did my *walk.* With his *fingers.*
 T worry: Did you *mind?*
 jiddo proud: I was *faster.*`],
@@ -767,6 +797,8 @@ T dry: It’s got twenty *lamps* on it.
 noor happy: That’s not the same as being *asked.*`],
 ],
 sitti: [
+['l>3', `T happy: Sitti, there’s a *giant* in the bay.
+sitti calm: I know, dear. I’ve told him to mind my *light.*`],
 ['@yardV l<3', `sitti calm: They tell me it’s a *cow-shed.*
 T worry: …Do they?
 sitti dry: You’ve gone the same colour as *Ghali.*`],

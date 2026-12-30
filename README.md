@@ -39,4 +39,4 @@ The third begins after that, on the shelf outside Daoud's house in the old yard,
 
 No image-generating AI was used for any picture.
 
-Made with three.js, three-mesh-bvh and, for older browsers, fflate (all MIT, licences in `game/lib/`), and the fonts Rakkas and Baloo Bhaijaan 2 (SIL Open Font License).
+Made with three.js, three-mesh-bvh, meshoptimizer's decoder and, for older browsers, fflate (all MIT, licences in `game/lib/`), and the fonts Rakkas and Baloo Bhaijaan 2 (SIL Open Font License).

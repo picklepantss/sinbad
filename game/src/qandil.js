@@ -8,7 +8,7 @@ import { along } from './ways.js';
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V = v3(), Q = new THREE.Quaternion(), O = {};
 let there = null;
 export class Qandil {
-  static async load(G) { CAST.qandil ??= { h: 1.50, paunch: .26, hang: .72, face: { iris: '#7a3f14', iris2: '#ffb63c', brow: '#fbf5ea', eye: 1.0, gap: .36, y: -.02, age: 1, browW: 1.7, mouthY: -.66, blushK: .5 } }; COL.Qandil = COL.Somebody = '#ffc56a'; await (there ??= model('qandil').then(m => { G.make.more(m); return new Promise(r => setTimeout(r)); })); return new Qandil(G); }
+  static async load(G) { CAST.qandil ??= { h: 1.50, paunch: .26, hang: .36, face: { iris: '#7a3f14', iris2: '#ffb63c', brow: '#fbf5ea', eye: 1.0, gap: .36, y: -.02, age: 1, browW: 1.7, mouthY: -.66, blushK: .5 } }; COL.Qandil = COL.Somebody = '#ffc56a'; await (there ??= model('qandil').then(m => { G.make.more(m); return new Promise(r => setTimeout(r)); })); return new Qandil(G); }
   constructor(G) {
     this.G = G; const p = this.p = G.make.person('qandil', { act: 'idle', townlit: false }); this.root = p.root; this.pos = p.root.position; this.root.rotation.order = 'YXZ'; this.yaw = 0; this.size = 1; this.sv = 0; this.want = 1; this.glow = this.glowK = .85; this.cx = this.cz = this.vx = this.vz = 0; this.last = v3(); this.vel = v3(); this.path = null; this.face = null; this.lift = this.liftK = 0; this.floor = null; this.mats = []; this.lines = []; p.meshes.forEach((m, i) => (i % 2 ? this.lines : this.mats).push(m.material)); G.guests.Qandil = G.guests.Somebody = p; p.name = 'Qandil';
     // on the ground he sits the way a bell does: nobody has ever seen his knees

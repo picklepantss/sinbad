@@ -97,7 +97,6 @@ Then the names, and after that the town is yours for as long as you like. If the
 
 **In the town**
 - Umm Thamaniya's stall at the harbour steps, some evenings. Idris telling everybody about the bite he had. The goat hiccupping a bubble now and then.
-- The carpet from the market. Episode four begins with it, and it isn't in the town yet.
 - The ship on the beach growing by one stage with every lamp.
 - A rumour that starts with Simsima and comes back bigger than she told it.
 - The day it rains, when everybody runs *out*.

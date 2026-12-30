@@ -34,7 +34,7 @@ export class Season {
   // ---------------------------------------------------------------- in the town
   // Fulful ate the map, so he knows. Stand about for a moment and he trots off a little way and points
   async open() {
-    this.off = 0; this.spot = null; const { G } = this, n = this.n = this.next; if (this.D) { G.unthing(this.D); this.D = null; } if (!n) return; const m = await file(n); if (this.n !== n || G.chapter !== 8) return; const s = this.spot = m.invite(G), me = this; this.at = v3(...s.at); this.said = 0;
+    this.off = 0; this.spot?.off?.(); this.spot = null; const { G } = this, n = this.n = this.next; if (this.D) { G.unthing(this.D); this.D = null; } if (!n) return; const m = await file(n); if (this.n !== n || G.chapter !== 8) return; const s = this.spot = m.invite(G), me = this; this.at = v3(...s.at); this.said = 0;
     this.D = G.thing({ stay: 1, get label() { return typeof s.label === 'function' ? s.label() : s.label; }, near: () => me.at, r: s.r || 2.4, y: s.y || 2.4, pri: 1.6, when: () => me.spot === s && G.chapter === 8 && !G.player.ride && (!s.when || s.when()), go: () => { me.off = n; } });
   }
   tick(dt) {
@@ -47,7 +47,7 @@ export class Season {
   hint() { const h = this.tips?.() || this.spot?.hint; return h ? h[(this.hinted = (this.hinted ?? -1) + 1) % h.length] : null; }
   // ---------------------------------------------------------------- having one
   async run(n) {
-    const { G } = this, m = await file(n), sv = G.save.get().tale, k0 = G.resume && sv?.n === n ? sv.k : +G.part || 0; G.resume = 0; G.part = null; this.spot = null; this.way = 0; G.goat.route = null; this.tale = n;
+    const { G } = this, m = await file(n), sv = G.save.get().tale, k0 = G.resume && sv?.n === n ? sv.k : +G.part || 0; G.resume = 0; G.part = null; this.spot?.off?.(); this.spot = null; this.way = 0; G.goat.route = null; this.tale = n;
     for (let k = min(k0, m.parts.length - 1); k < m.parts.length; k++) { { const was = G.save.get().tale; G.save.set({ tale: { ...(was?.n === n ? was : {}), n, k } }); } this.tips = null; G.things = G.things.filter(t => t.stay); G.extra = null; await m.parts[k](G, k === k0); }
     this.tale = 0; this.tips = null; const t = G.save.get().town || {}; G.save.set({ tale: null, lamps: max(n, this.lamps), home: 1, chap: 8, town: { ...t, h: 5.2, day: (t.day || 0) + 1, woke: 1 } }); this.fresh = n; return 8;
   }

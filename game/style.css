@@ -38,13 +38,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #who{display:block;font-size:.72em;font-weight:700;letter-spacing:.02em;margin-bottom:.05em}
 #sub.aside #line{font-style:normal;opacity:.96}
 #sub.low{font-size:clamp(18px,1.9vw,25px);font-style:italic}#sub.low #line{opacity:.90}
+#sub.hush{font-size:clamp(17px,1.75vw,23px)}#sub.hush #line{letter-spacing:.012em}#sub.hush em{font-style:italic}
+#sub.loud{font-size:clamp(30px,4.1vw,54px);line-height:1.1;font-weight:700}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}}
 #card{position:fixed;inset:0;display:grid;place-content:center;text-align:center;z-index:7;font:400 clamp(40px,7vw,92px)/1 Rakkas,serif;color:#fff6df;text-shadow:0 2px 0 #7b3328,0 4px 0 rgba(36,26,44,.6),0 8px 40px rgba(20,16,40,.7);pointer-events:none;animation:fade .9s;transition:opacity .7s;padding:6vw}
 #card small{display:block;font:500 clamp(18px,2.2vw,28px)/1.35 Baloo,sans-serif;margin-top:.5em;color:#ffe9bd;text-shadow:0 1px 10px rgba(20,16,40,.9),0 0 3px #1a1428}
 #card span{display:block;font-size:.72em;line-height:1.5;color:#ffe2a0;margin-bottom:.12em;text-shadow:0 2px 0 rgba(36,26,44,.7),0 6px 30px rgba(20,16,40,.6)}
 #card.tale{place-content:start center;padding-top:13vh}
 @media (min-aspect-ratio:1/1){#card.tale{place-content:start end;padding:9vh 13vw 0 0}}
+#card.shout{font-size:clamp(76px,min(21vw,38vh),330px);line-height:.86;animation:shout .5s cubic-bezier(.2,1.7,.4,1);transition:opacity .5s}#card.shout small{font:inherit;font-size:.5em;margin:0}
 #card.out{opacity:0}
+@keyframes shout{0%{transform:scale(.2) rotate(-6deg)}60%{transform:scale(1.08) rotate(1.5deg)}100%{transform:none}}
 @keyframes fade{from{opacity:0}}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2.5px solid rgba(255,244,220,.5);z-index:3;pointer-events:none}
 #stick i{position:absolute;inset:28px;border-radius:50%;background:rgba(255,244,220,.72)}

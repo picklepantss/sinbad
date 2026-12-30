@@ -39,7 +39,7 @@ export class Market {
     this.stocked = true;
   }
   carpet() {                                                                 // it only rises when Nuri looks away. So wait till he does
-    if (this.rugThing) G_un(this); const { G } = this, F = G.folk; this.rugThing = G.thing({ label: 'Hop on the carpet', near: () => V.copy(F.rug.position).clone(), r: 2.4, y: 3, when: () => F.rugY > .55 && !F.rugOut && !G.player.swim, go: () => this.board() });
+    if (this.rugThing) G_un(this); const { G } = this, F = G.folk; this.rugThing = G.thing({ label: 'Hop on the carpet', near: () => V.copy(F.rug.position).clone(), r: 2.4, y: 3, when: () => F.rugY > .55 && F.rug.visible && !F.rugOut && !G.player.swim, go: () => this.board() });
   }
   board() {
     const { G } = this, { W, player: P, goat: g, tamra, folk: F, sound } = G, R = F.rug; const both = P.ride || (g.ground === W.ground && hypot(g.pos.x - P.pos.x, g.pos.z - P.pos.z) < 9); P.unride(); F.rugOut = true; R.add(tamra.root); tamra.root.position.set(0, .03, .28); tamra.root.rotation.set(0, 0, 0); tamra.act = 'fly'; tamra.speed = 0; tamra.air = 0; tamra.lookAt = null; tamra.face.set('glad'); P.body.yaw = 0; if (both) { g.hot = g.float = 0; g.mode = 'show'; R.add(g.b.root); g.b.root.position.set(0, .0, -.42); g.b.root.rotation.set(0, 0, 0); g.b.act = 'lie'; g.b.speed = 0; g.b.air = 0; g.b.lookAt = null; g.b.face.set('shock'); wait(2.5).then(() => g.b.face.set('dry')); }

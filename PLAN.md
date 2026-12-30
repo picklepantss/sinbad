@@ -238,6 +238,12 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
 - Places: gouache. Visible brush, lights that break at the edge like dry paint, white walls that stay
   white, violet-blue shade. No orange or purple cast over everything.
 - People: two flat tones and an ink line that swells and thins. Faces are drawn, so they can act.
+- **Everybody was drawn again at the end of December 2026** (`art/figure.py`), the same people, from scratch: big heads on
+  small bodies, hair in locks that end in points, real hands, cloth that hangs from something. What makes it an old cartoon
+  is what a draughtsman would do: few lines, and each one there for a reason (a fold at the elbow, one at the knee, the
+  parting), thick in the middle and gone at both ends. They are shaded as if they were simple round things, so light falls
+  on them in two clean shapes and never in crumbs. From across the square they are a simpler drawing of the same person.
+- A scarf lies on a sleeve even when the arm under it goes through where the scarf was (`above` in `paint.js`).
 - The townspeople stay **plain**: a shape, two or three flat colours, a scarf, a cap or a turban. No badges, props or
   patterns on their clothes; who they are shows in what they do. (Tried in December 2026, and taken off.)
 - Skies: painted stroke by stroke by our own program, one each for afternoon, sunset and night.
@@ -249,6 +255,9 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
 ## How it is made
 - **Blender** (Python scripts in `art/`) makes every model: town, boat, island-crab, goat, people, Rukh, nest.
   Painted vertex colour and baked shade. `.blend` files are kept in `art/blend/`.
+- Models are packed with meshoptimizer, which halves them, and `game/lib/meshopt.js` opens them again in about a tenth of
+  a second. `python3 repack.py` packs every one afresh without rebuilding any; `node plain.mjs in.glb out.glb` writes one
+  out in full, for tools that can't read them packed. After either, or after building anything, run `python3 sizes.py`.
 - `art/paint.py` paints the skies and brush textures. No image-generating AI anywhere.
 - `game/` is a plain Three.js page: no bundler, files you can read.
 - Music and sound are played live by the page (plucked oud, reed flute, frame drum), our own tunes.

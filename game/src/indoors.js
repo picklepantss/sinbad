@@ -1,10 +1,9 @@
 // The other side of the door. A house is a small stage with its own light: what comes in at the window, and what is
 // burning on the table. While you are in one the town goes on without you, only nobody draws it.
 import * as THREE from 'three';
-import { GLTFLoader } from '../lib/addons.js';
 import { light, indoor, room, glow, setIndoor } from './paint.js';
 import { Ground } from './player.js';
-import { bytes } from './world.js';
+import { parse } from './world.js';
 import { damp, clamp, smooth } from './body.js';
 const { sin, cos, PI, abs, min, max, hypot, atan2, tan } = Math, V = new THREE.Vector3(), W_ = new THREE.Vector3(), RAY = new THREE.Raycaster(), K = new THREE.Color(), LAMP = new THREE.Color('#ffb765');
 const grab = async n => { const r = await fetch('./assets/' + n); if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); };
@@ -27,7 +26,7 @@ export class Indoors {
   // Fetch a house. Whoever is walking up to a door has usually started this before they get there.
   get(name) {
     const L = this.lately = [name, ...(this.lately || []).filter(n => n !== name)]; for (const n of L.splice(this.keep ??= matchMedia('(pointer: coarse)').matches ? 4 : 8)) if (n !== 'palace') this.forget(n); return this.rooms[name] ??= (async () => {
-      const got = await grab(`home-${name}.model.json`), I = got.info, src = await new GLTFLoader().parseAsync(await bytes(got.gz), ''), g = new THREE.Group(), leaf2 = {}, parts = {}; let solid, L, R, chair, front; g.name = name;
+      const got = await grab(`home-${name}.model.json`), I = got.info, src = await parse(got.gz), g = new THREE.Group(), leaf2 = {}, parts = {}; let solid, L, R, chair, front; g.name = name;
       for (const o of [...src.scene.children]) { if (o.name === 'solid') { solid = o; continue; } if (o.name === 'chair') { chair = o; continue; } if (o.name[0] === 'w') front = o; const bit = /^m_[a-z]+_(\w+)$/.exec(o.name); if (bit) { const p = parts[bit[1]] = new THREE.Group(), s = I.spots['m_' + bit[1]]; p.name = 'm_' + bit[1]; p.position.set(s[0], s[1], s[2]); p.rotation.y = s[3]; p.userData.at = [...s]; o.material = this.mat; o.castShadow = I.casts !== 0; o.receiveShadow = true; o.traverse(q => { if (q.isMesh) { q.material = this.mat; q.castShadow = true; q.receiveShadow = true; } }); p.add(o); g.add(p); continue; } const leaf = /^x([lrpq])_/.exec(o.name); o.material = leaf ? this.wood : this.mat; o.receiveShadow = true; o.castShadow = o.name[0] === 'f' || !!leaf || I.casts === 1; if (leaf) { const p = new THREE.Group(); const k = leaf[1], q = 'rq'.includes(k) ? 1 : -1; p.position.set((k === 'l' || k === 'r' ? I.door[0] : I.door2[0]) + q * I.door[1] / 2, 0, 0); p.add(o); g.add(p); if (k === 'r') R = p; else if (k === 'l') L = p; else leaf2[k] = p; } else g.add(o); }
       const stacks = []; const chairs = chair && this.stack(g, chair, I, stacks), [extra, grid] = furniture(g, I, stacks); g.add(solid, ...extra); const ground = new Ground(g, solid, ...extra); ground.dry = true; ground.rise = .16; ground.room = name; /* there's no wall on this side, because that's where you are */ ground.bound = (p, v) => { const w = I.W / 2 - .28, f = I.D - .1 - 1.8 * max(0, abs(p.x) - I.W / 2 + .95); if (abs(p.x) > w) { p.x = clamp(p.x, -w, w); v.x = 0; } if (p.z > f) { p.z = f; if (v.z > 0) v.z = 0; } }; g.remove(solid, ...extra);
       const hard = []; g.traverse(o => { if (o.isMesh) hard.push(o); }); const lamps = I.lamps.map(([x, y, z, k]) => { const s = glow('#ffc46a', .9 + k * 1.1, 0); s.position.set(x, y, z); g.add(s); s.userData.k = k; return s; });
