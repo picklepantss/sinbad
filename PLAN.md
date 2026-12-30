@@ -286,7 +286,8 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
   patterns on their clothes; who they are shows in what they do. (Tried in December 2026, and taken off.)
 - Skies: painted stroke by stroke by our own program, one each for afternoon, sunset and night.
 - The big moments freeze into a **painted still**, the way old TV cartoons did.
-- Words are film subtitles, not boxes. No HUD.
+- Words are film subtitles, not boxes. The one thing on the picture that isn't in the world is the guide: a line in the
+  corner, a gold mark, and hoofprints on the ground. No meters, no counters to fill, no map screen.
 - Port Marjan is a coral-stone harbour under a palace: lime-washed walls, tiled doorways, carved wooden
   windows, wind towers, green and gold domes, plain dyed awnings, washing on the line.
 
@@ -314,5 +315,8 @@ The rule of old cel animation: **inked, flat-coloured people in front of soft pa
 - Riding the goat with nowhere to go should be a pleasure too.
 - So should sitting on a bench in the town all day, saying nothing.
 - Pick anybody and follow them from dawn to bed. It should look like a life.
-- Nobody should ever have to ask "where do I go?" The goat is always looking at the answer.
+- Nobody should ever have to ask "where do I go?" or "what do I do?" The goat looking at the answer wasn't enough: the
+  first person who really played it got lost. So the guide says it in words, all the time, for every single thing the
+  story is waiting for. If it can't be said in one plain line, it isn't clear yet.
+- `tests/guide.cjs` knows nothing and does only what the guide says. It has to be able to finish every voyage.
 - Any frame, paused, should look like a painted background with a cel laid over it.

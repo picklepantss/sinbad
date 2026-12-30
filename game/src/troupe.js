@@ -15,7 +15,7 @@ export class Troupe {
   // once, the first time that's true
   when(test, then) { const off = this.each(dt => { if (test(dt)) { off(); Promise.resolve(then()).catch(e => console.error(e)); } }); return off; }
   // something to press, that goes when the story does
-  thing(o) { this.own.push(o); return this.G.thing(o); }
+  thing(o) { o.voyage = 1; this.own.push(o); return this.G.thing(o); }
   un(o) { if (!o) return null; this.own = this.own.filter(q => q !== o); this.G.unthing(o); return null; }
   // something said while everybody goes on walking. Whoever speaks next, speaks. [secs] is a pause
   async chat(lines, o = {}) {

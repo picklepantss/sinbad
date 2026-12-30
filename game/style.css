@@ -50,6 +50,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #card.out{opacity:0}
 @keyframes shout{0%{transform:scale(.2) rotate(-6deg)}60%{transform:scale(1.08) rotate(1.5deg)}100%{transform:none}}
 @keyframes fade{from{opacity:0}}
+#now{position:fixed;left:var(--l);top:var(--t);z-index:5;max-width:min(calc(100vw - var(--l) - var(--r) - 58px),25em);display:flex;gap:10px;align-items:center;padding:9px 18px 7px 12px;border-radius:18px;background:rgba(36,26,44,.72);font-size:clamp(17px,1.5vw,21px);line-height:1.22;pointer-events:none;text-wrap:balance}
+#now svg{flex:none;color:var(--gold)}#now em{font-style:normal;font-weight:700;color:var(--gold)}#now.new{animation:now 1.5s ease-out}
+@keyframes now{0%{opacity:0;transform:translateX(-14px)}18%{opacity:1;transform:none;box-shadow:0 0 0 0 rgba(255,210,94,.95)}100%{box-shadow:0 0 0 20px rgba(255,210,94,0)}}
+#mark{position:fixed;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;will-change:transform}
+#mark svg{position:absolute;left:-20px;top:-46px;overflow:visible;filter:drop-shadow(0 2px 5px rgba(20,16,40,.5));animation:bob 1.3s ease-in-out infinite alternate}#mark.off svg{top:-23px;animation:none}
+#mark b{position:absolute;left:-60px;width:120px;top:3px;text-align:center;font:700 15px/1 Baloo,sans-serif;text-shadow:0 0 3px #1a1428,0 0 3px #1a1428,0 1px 2px #1a1428}#mark.off b{top:28px}
+#mark.nudge svg{animation:nudge .5s ease-in-out 3 alternate}
+@keyframes bob{from{margin-top:0}to{margin-top:-7px}}@keyframes nudge{to{margin-top:-16px;filter:drop-shadow(0 0 14px #ffd25e)}}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2.5px solid rgba(255,244,220,.5);z-index:3;pointer-events:none}
 #stick i{position:absolute;inset:28px;border-radius:50%;background:rgba(255,244,220,.72)}
 #act,#jump,#mute{position:fixed;z-index:5;border:0;color:var(--cream);cursor:pointer;font:700 19px/1 Baloo,sans-serif}
@@ -76,4 +84,4 @@ body.dark :is(#act,#goat){opacity:0!important;pointer-events:none!important}
 /* a phone held sideways: the words go under the picture, beside the button, and not across people's faces */
 .touch #act{max-width:138px;min-height:50px;box-sizing:border-box;padding:12px 18px 9px;white-space:normal;line-height:1.08;text-align:center;text-wrap:balance}.touch #sub{bottom:calc(var(--b) + 72px)}}
 @media (orientation:landscape) and (max-height:450px) and (min-width:800px){.touch:not(.scene) #sub{bottom:calc(var(--b) - 6px);width:calc(100vw - 2*(var(--r) + 238px))}}
-@media (prefers-reduced-motion:reduce){#sub,#card{animation:none}}
+@media (prefers-reduced-motion:reduce){#sub,#card,#now.new,#mark svg{animation:none}}

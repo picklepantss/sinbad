@@ -92,10 +92,15 @@ Then the names, and after that the town is yours for as long as you like. If the
 - `game/src/season.js` runs it. Write `game/src/epN.js` and raise `MADE`.
 - It exports `invite(G)`, which says where in the town it begins (`at`, `label`, `says`, `hint`, `tick`), and `parts`, a list of `async (G, resumed) => …`. Each part has to be able to set itself up from nothing, because that's how you stop in the middle and carry on tomorrow. The first one gives back the controls (`G.lock(true)` came before it) and opens the iris.
 - `troupe.js` borrows people from their evening. `put` stands them somewhere, `walk` sends them, `chat` lets them talk while everybody goes on walking, `each` runs every frame until you call what it returns, `when` does something once. `done` gives them back.
+- Say what to do, always: `G.aim('Climb up to his *nose*', place, { way })` the moment she can move, and `G.aim()` when it's done. A `thing` with `pri: 2` or more speaks for itself, with `aim: '…'` if its button isn't plain enough. Then `node tests/guide.cjs 13 0 9` has to finish the episode knowing nothing else.
 - End with `season.home(n, lines, …)`, which lights the lamp.
 - `?ch=9` starts episode two, `?ch=10` episode three, and so on. Write the steps for `tests/tale.cjs` as you go (`tests/tale4.js` is the pattern) and look at the strip of pictures: nothing else shows so quickly that somebody has their back to you. `&part=2` begins at the third part, `&manual` lets a script turn the clock.
 - Things that stand between the lens and what matters can be made to melt: `defines: { NEAR: 2 }` in `paint.js`, within two metres.
 - A camera has to look for room before it stands anywhere: `roomy` in `stalls.js` tries a few directions and takes the freest. Check every picture in an upright phone shape as well.
+
+## Where it stopped
+
+Five are made and finished. The sixth is begun and put away on the branch `episode-six`: its garden, the first scenes and its own plan (`EPISODE-SIX.md`) are there, and none of it is in the game. It hasn't got a guide yet.
 
 ## Still to do
 
@@ -117,4 +122,5 @@ Then the names, and after that the town is yours for as long as you like. If the
 **Not tried**
 - A real phone. Everything has only been played on a computer, and in a window the shape of a phone.
 - Nobody has *listened*. The sound has been measured, not heard.
+- Whether somebody who isn't a machine finds the guide clear. The test that only follows the guide has finished all five voyages, wide and upright.
 - `tests/play.cjs` stops after the first voyage. Episode four has `tests/tale.cjs`, which could play the others too if somebody wrote down the steps. Episodes two and three were played through by other scripts, a part at a time and in long stretches, wide and upright, once with a player who does everything and once with one who never touches anything.

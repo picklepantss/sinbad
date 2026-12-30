@@ -43,12 +43,14 @@ export class Season {
     if (!this.way && out && P.idle > 1.1 && this.t < 0) { const p = G.life.ways.path(P.wp.x, P.wp.y, P.wp.z, ...s.at); this.t = 6; if (p) { g.route = p.P.length > 3 ? p.P.map(q => [q[0], q[1], q[2]]) : [[...s.at], [...s.at]]; g.goal = s.goal || s.at; this.way = 1; this.show = near < 6 ? 1e9 : 9; } }
     if (near < (s.near || 9) && !this.said && out && s.says && G.street?.free() && P.grounded) { this.said = 1; G.street.aside(s.says(), { aside: 1 }); }
   }
+  // for anybody who'd like to know what to do next. There's always something; it needn't be done now
+  aim() { const { G } = this, s = this.spot; if (G.chapter !== 8 || G.player.locked) return null; if (s) { const near = hypot(G.player.wp.x - this.at.x, G.player.wp.z - this.at.z) < (s.r || 2.4) + 1; return this.here ??= { text: () => this.near ? s.aim?.[1] || s.D?.label || 'Press the button to begin' : `Next adventure: ${s.aim?.[0] || 'follow the hoofprints'}`, at: () => this.at }, this.near = near, this.here; } if (this.next) return null; /* (it's on its way) */ return this.done ??= { text: 'Nothing you have to do today. Knock on any door, or talk to anybody' }; }
   // for a bird who's been asked
   hint() { const h = this.tips?.() || this.spot?.hint; return h ? h[(this.hinted = (this.hinted ?? -1) + 1) % h.length] : null; }
   // ---------------------------------------------------------------- having one
   async run(n) {
     const { G } = this, m = await file(n), sv = G.save.get().tale, k0 = G.resume && sv?.n === n ? sv.k : +G.part || 0; G.resume = 0; G.part = null; this.spot?.off?.(); this.spot = null; this.way = 0; G.goat.route = null; this.tale = n;
-    for (let k = min(k0, m.parts.length - 1); k < m.parts.length; k++) { { const was = G.save.get().tale; G.save.set({ tale: { ...(was?.n === n ? was : {}), n, k } }); } this.tips = null; G.things = G.things.filter(t => t.stay); G.extra = null; await m.parts[k](G, k === k0); }
+    for (let k = min(k0, m.parts.length - 1); k < m.parts.length; k++) { { const was = G.save.get().tale; G.save.set({ tale: { ...(was?.n === n ? was : {}), n, k } }); } this.tips = null; G.aim(); G.things = G.things.filter(t => t.stay); G.extra = null; await m.parts[k](G, k === k0); }
     this.tale = 0; this.tips = null; const t = G.save.get().town || {}; G.save.set({ tale: null, lamps: max(n, this.lamps), home: 1, chap: 8, town: { ...t, h: 5.2, day: (t.day || 0) + 1, woke: 1 } }); this.fresh = n; return 8;
   }
   // The last minute of every one of them: up on the gallery, one more of them where it belongs, and the light going out over the sea
